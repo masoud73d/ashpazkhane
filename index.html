@@ -1,1565 +1,1127 @@
-
 <!DOCTYPE html>
 <html lang="fa" dir="rtl">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#160a06">
-<title>اتاق جعبه‌ابزار | مسعود</title>
-<link rel="preload" as="image" href="./library-bg.png" fetchpriority="high">
-
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>دانشنامه آشپزی ایران</title>
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
-* { box-sizing: border-box; }
-html { scroll-behavior: smooth; }
-
-body {
-  margin: 0;
-  background: #160a06;
-  color: #f8e4bd;
-  font-family: Tahoma, Arial, sans-serif;
-  overflow-x: hidden;
-}
-
-button {
-  font: inherit;
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-}
-
-/* صفحه خوش‌آمدگویی */
-.splash-screen {
-  position: fixed;
-  inset: 0;
-  z-index: 9999;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 13px;
-  padding: 28px;
-  text-align: center;
-  color: #f8e4bd;
-  background:
-    radial-gradient(ellipse at 50% 42%, rgba(126,79,37,.34), transparent 48%),
-    linear-gradient(145deg,#24130b 0%,#100805 58%,#1d100a 100%);
-  opacity: 1;
-  visibility: visible;
-  transition: opacity .45s ease, visibility .45s ease;
-}
-
-.splash-screen.hide {
-  opacity: 0;
-  visibility: hidden;
-  pointer-events: none;
-}
-
-.splash-emblem {
-  position: relative;
-  width: 116px;
-  height: 116px;
-  display: grid;
-  place-items: center;
-  margin-bottom: 8px;
-}
-
-.splash-emblem::before,
-.splash-emblem::after {
-  content: "";
-  position: absolute;
-  inset: 4px;
-  border: 1px solid rgba(226,184,112,.7);
-  border-radius: 50%;
-  animation: emblemPulse 2.4s ease-in-out infinite;
-}
-
-.splash-emblem::after {
-  inset: -7px;
-  border-color: rgba(226,184,112,.25);
-  animation-delay: .6s;
-}
-
-.splash-book {
-  width: 78px;
-  height: 78px;
-  display: grid;
-  place-items: center;
-  border: 1px solid #bd8a43;
-  border-radius: 24px;
-  color: #f7d99e;
-  font-size: 43px;
-  background: linear-gradient(145deg,#684323,#29170d);
-  box-shadow: 0 8px 35px #0009, inset 0 1px 0 #ffffff30;
-}
-
-.splash-title {
-  margin: 8px 0 0;
-  color: #f8d99f;
-  font-size: clamp(22px,6vw,29px);
-  font-weight: bold;
-}
-
-.splash-subtitle {
-  margin: 0;
-  color: #c9ad83;
-  font-size: 13px;
-}
-
-.splash-loader {
-  width: 148px;
-  height: 3px;
-  margin-top: 17px;
-  overflow: hidden;
-  border-radius: 10px;
-  background: #62472d;
-}
-
-.splash-loader span {
-  display: block;
-  width: 42%;
-  height: 100%;
-  border-radius: inherit;
-  background: linear-gradient(90deg,#b47b36,#ffe3a1,#b47b36);
-  animation: loadingSweep 1.15s ease-in-out infinite;
-}
-
-.splash-status {
-  color: #bda17b;
-  font-size: 11px;
-}
-
-@keyframes loadingSweep {
-  0% { transform: translateX(160%); }
-  100% { transform: translateX(-260%); }
-}
-
-@keyframes emblemPulse {
-  0%,100% { transform: scale(1); opacity: .5; }
-  50% { transform: scale(1.08); opacity: 1; }
-}
-
-/* صفحه اصلی */
-.page {
-  width: 100%;
-  min-height: 0;
-  display: flex;
-  justify-content: center;
-  align-items: flex-start;
-  background: #160a06;
-}
-
-.scene {
-  position: relative;
-  width: 100%;
-  max-width: 1024px;
-  line-height: 0;
-  overflow: hidden;
-  isolation: isolate;
-}
-
-.scene-image {
-  display: block;
-  width: 100%;
-  height: auto;
-  user-select: none;
-  -webkit-user-drag: none;
-  pointer-events: none;
-}
-
-/* محدوده‌های شفاف کلیک */
-.hotspot {
-  position: absolute;
-  display: block;
-  padding: 0;
-  margin: 0;
-  border: 0;
-  border-radius: 5px;
-  background: transparent;
-  appearance: none;
-  -webkit-appearance: none;
-  touch-action: manipulation;
-  z-index: 5;
-  line-height: normal;
-}
-
-.hotspot:focus-visible {
-  outline: 2px solid #ffe3a1;
-  background: #ffffff12;
-}
-
-/* قفسه اول: پنج کتاب جدید */
-.book-1 { left: 9.55%; top: 16.18%; width: 14.45%; height: 9.62%; }
-.book-2 { left: 27.35%; top: 16.18%; width: 13.10%; height: 9.62%; }
-.book-3 { left: 42.90%; top: 16.18%; width: 14.10%; height: 9.62%; }
-.book-4 { left: 60.15%; top: 16.18%; width: 13.20%; height: 9.62%; }
-.book-5 { left: 78.35%; top: 16.18%; width: 12.10%; height: 9.62%; }
-
-/* قفسه دوم */
-.book-6 { left: 7.75%; top: 29.82%; width: 15.65%; height: 10.05%; }
-.book-7 { left: 26.75%; top: 29.82%; width: 13.35%; height: 10.05%; }
-.book-8 { left: 43.20%; top: 29.82%; width: 13.60%; height: 10.05%; }
-.book-9 { left: 60.05%; top: 29.82%; width: 13.35%; height: 10.05%; }
-.book-10 { left: 77.20%; top: 29.82%; width: 13.30%; height: 10.05%; }
-
-/* قفسه سوم */
-.book-11 { left: 9.55%; top: 44.28%; width: 14.40%; height: 10.35%; }
-.book-12 { left: 27.45%; top: 44.28%; width: 12.85%; height: 10.35%; }
-.book-13 { left: 43.80%; top: 44.28%; width: 13.10%; height: 10.35%; }
-.book-14 { left: 60.65%; top: 44.28%; width: 13.10%; height: 10.35%; }
-.book-15 { left: 77.95%; top: 44.28%; width: 12.45%; height: 10.35%; }
-
-/* قفسه چهارم */
-.book-16 { left: 17.75%; top: 59.15%; width: 14.45%; height: 10.45%; }
-.book-17 { left: 35.95%; top: 59.15%; width: 13.35%; height: 10.45%; }
-.book-18 { left: 53.20%; top: 59.15%; width: 13.10%; height: 10.45%; }
-.book-19 { left: 70.75%; top: 59.15%; width: 13.10%; height: 10.45%; }
-
-/* دکمه‌های روی تصویر */
-/* محدوده لمس محدود به بخش داخلی دکمه‌های چاپ‌شده روی تصویر */
-.list-hotspot {
-  left: 65.2%;
-  top: 4.85%;
-  width: 20.8%;
-  height: 3.45%;
-  border-radius: 16px;
-}
-
-.about-hotspot {
-  left: 88.25%;
-  top: 5.12%;
-  width: 10.55%;
-  height: 4.45%;
-  border-radius: 16px;
-}
-
-/* کتابخانه دوم و انتقال سینمایی */
-.second-library-entry{position:absolute;left:50%;bottom:8.1%;transform:translateX(-50%);z-index:9;min-width:190px;padding:10px 22px;border:1px solid #e8bd72;border-radius:13px;color:#fff0d2;font-size:14px;font-weight:bold;white-space:nowrap;background:linear-gradient(145deg,rgba(132,79,29,.98),rgba(40,19,9,.98));box-shadow:0 5px 20px #000b,inset 0 1px 0 #ffffff45}
-.second-library-entry:active{transform:translateX(-50%) scale(.97)}
-.scene{transition:transform .42s cubic-bezier(.2,.8,.2,1);transform-style:preserve-3d;will-change:transform}
-body.second-library-active .scene{transform:translate3d(0,0,0) perspective(1200px) scale(.97) rotateY(-2deg)}
-.second-library-screen{position:fixed;inset:0;z-index:10020;display:flex;align-items:center;justify-content:center;overflow:hidden;background:radial-gradient(circle at 50% 50%,#9b5b19 0%,#241006 55%,#080402 100%);opacity:0;visibility:hidden;pointer-events:none;transition:opacity .42s cubic-bezier(.2,.8,.2,1),visibility .42s;overscroll-behavior:contain;touch-action:pan-y;contain:paint}
-.second-library-screen.active{opacity:1;visibility:visible;pointer-events:auto}
-.second-library-screen:before{content:"";position:fixed;inset:-30%;pointer-events:none;opacity:0;background:radial-gradient(ellipse at center,rgba(255,204,112,.34),rgba(255,145,35,.09) 32%,transparent 65%);transform:translate3d(0,0,0) scale(.7);transition:transform .46s ease,opacity .38s ease}
-.second-library-screen.active:before{opacity:1;transform:translate3d(0,0,0) scale(1.08)}
-.second-library-image{position:relative;z-index:1;display:block;width:100%;max-width:754px;height:auto;min-height:100dvh;object-fit:contain;object-position:top center;opacity:0;transform:translate3d(0,10px,0) scale(1.025);transition:opacity .4s ease .03s,transform .46s cubic-bezier(.16,1,.3,1) .02s;will-change:transform,opacity;user-select:none;-webkit-user-drag:none;pointer-events:none}
-.second-library-screen.active .second-library-image{opacity:1;transform:translate3d(0,0,0) scale(1)}
-.second-library-scene{position:relative;z-index:1;width:min(100vw,calc(100dvh * .4906));height:100dvh;max-width:754px;flex:0 0 auto;line-height:0;overflow:hidden}
-.second-library-image{display:block;width:100%;max-width:none;height:100%;min-height:0;object-fit:fill;object-position:center}
-/* [publish-apk] تایپوگرافی و نمادهای کتابخانه دوم؛ هماهنگ با جلدهای صفحه اول */
-.second-library-book{position:absolute;z-index:2;display:flex;box-sizing:border-box;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:5px 3px 7px;border:0!important;outline:0!important;border-radius:0;background:transparent!important;box-shadow:none!important;color:#fff8df;font-family:"Noto Naskh Arabic","Noto Serif Arabic","Times New Roman",serif;font-size:clamp(14px,2.9vw,18px);font-weight:900;line-height:1.25;text-align:center;text-shadow:0 2px 2px #160a06,0 0 5px #160a06,0 0 9px #160a06;cursor:pointer;overflow:hidden;-webkit-appearance:none;appearance:none}
-/* [publish-apk] اندازه متعادل‌تر عنوان روی جلد کتاب‌ها */
-.second-library-book:before,.second-library-book:after{content:none!important;display:none!important}
-.second-library-book svg{display:block;width:clamp(36px,6.1vw,46px);height:clamp(36px,6.1vw,46px);flex:0 0 auto;margin:0 auto 2px;overflow:visible;filter:drop-shadow(0 2px 2px #160a06) drop-shadow(0 0 5px #f4d18a88);transition:transform .2s ease,filter .2s ease}
-.second-library-book span{display:block;position:relative;z-index:1;width:100%;max-width:100%;padding:0;margin:0;border:0;border-radius:0;background:transparent!important;box-shadow:none!important;color:#fff8df;text-shadow:0 2px 2px #160a06,0 0 5px #160a06,0 0 9px #160a06!important;white-space:normal;overflow-wrap:normal;word-break:keep-all;line-break:strict;line-height:1.22;font-size:inherit;font-weight:900;flex:0 0 auto}
-.second-library-book:active{filter:brightness(1.3);transform:scale(.96)}
-.second-library-book.herbs{left:8.5%;top:11.5%;width:16.4%;height:11.2%}
-.second-library-book.moein{left:27.5%;top:11.5%;width:13.6%;height:11.2%}
-.second-library-book.iran{left:44%;top:11.5%;width:13.4%;height:11.2%}
-.second-library-book.cooking{left:61.5%;top:11.5%;width:15.5%;height:11.2%}
-.second-library-book.cooking svg{filter:drop-shadow(0 2px 3px #3a1708) drop-shadow(0 0 8px #ffc47dcc)}
-.second-library-book.iran{gap:2px;padding:2px 3px 4px;font-size:clamp(14px,2.9vw,17px)}
-.second-library-book.iran svg{width:clamp(29px,4.7vw,35px);height:clamp(29px,4.7vw,35px);margin-bottom:0}
-.second-library-book.iran span{line-height:1.12}
-.second-library-book.herbs svg{filter:drop-shadow(0 2px 3px #081b08) drop-shadow(0 0 8px #9eea82cc)}
-.second-library-book.moein svg{filter:drop-shadow(0 2px 3px #281707) drop-shadow(0 0 8px #f8d78ccc)}
-.second-library-book.iran svg{filter:drop-shadow(0 2px 3px #062323) drop-shadow(0 0 8px #8ce9e1cc)}
-@media(max-width:380px){.second-library-book{font-size:clamp(13px,3vw,16px);gap:3px}.second-library-book svg{width:clamp(31px,7vw,38px);height:clamp(31px,7vw,38px)}}
-#appOverlay{z-index:10030}
-.second-library-back{position:fixed;top:max(14px,env(safe-area-inset-top));right:14px;z-index:3;padding:10px 16px;border:1px solid #e8bd72;border-radius:11px;color:#fff0d2;font-size:13px;font-weight:bold;background:linear-gradient(145deg,#70451f,#29170c);box-shadow:0 3px 14px #000b}
-@media(prefers-reduced-motion:reduce){.scene,.second-library-screen,.second-library-screen:before,.second-library-image{transition-duration:.01ms!important}}
-
-/* دکمه خروج */
-.exit-button {
-  position: absolute;
-  left: 50%;
-  bottom: 2.2%;
-  transform: translateX(-50%);
-  z-index: 8;
-  min-width: 170px;
-  padding: 11px 25px;
-  border: 1px solid #d0a35e;
-  border-radius: 12px;
-  color: #ffe7bd;
-  font-size: 13px;
-  font-weight: bold;
-  line-height: 1.5;
-  white-space: nowrap;
-  background: linear-gradient(145deg,rgba(104,67,35,.97),rgba(43,25,15,.98));
-  box-shadow: 0 5px 18px #0009, inset 0 1px 0 #ffffff30;
-}
-
-.exit-button:active {
-  transform: translateX(-50%) scale(.97);
-}
-
-/* پنجره تأیید خروج */
-.exit-confirm {
-  position: fixed;
-  inset: 0;
-  z-index: 10001;
-  display: none;
-  align-items: center;
-  justify-content: center;
-  padding: 20px;
-  background: rgba(0,0,0,.82);
-  backdrop-filter: blur(7px);
-  -webkit-backdrop-filter: blur(7px);
-}
-
-.exit-confirm.show {
-  display: flex;
-}
-
-.exit-confirm-box {
-  width: min(100%, 340px);
-  padding: 24px 20px 18px;
-  text-align: center;
-  border: 1px solid #bd8a43;
-  border-radius: 16px;
-  color: #f8e4bd;
-  background: linear-gradient(145deg,#2b190f,#160a06);
-  box-shadow: 0 18px 55px #000c;
-}
-
-.exit-confirm-title {
-  margin: 0 0 10px;
-  color: #f8d99f;
-  font-size: 18px;
-}
-
-.exit-confirm-message {
-  margin: 0 0 22px;
-  color: #e5d3b7;
-  font-size: 13px;
-  line-height: 1.9;
-}
-
-.exit-confirm-actions {
-  display: flex;
-  justify-content: center;
-  gap: 10px;
-}
-
-.exit-confirm-actions button {
-  min-width: 105px;
-  padding: 10px 15px;
-  border-radius: 9px;
-  font-size: 13px;
-  font-weight: bold;
-}
-
-.exit-cancel {
-  border: 1px solid #987044;
-  color: #f5dfbd;
-  background: #382316;
-}
-
-.exit-accept {
-  border: 1px solid #d0a35e;
-  color: #fff0d2;
-  background: linear-gradient(145deg,#80552c,#4c2d18);
-}
-
-/* پنجره‌ها */
-.overlay {
-  position: fixed;
-  inset: 0;
-  width: 100%;
-  height: 100vh;
-  height: 100dvh;
-  z-index: 100;
-  display: none;
-  align-items: center;
-  justify-content: center;
-  padding: 12px;
-  background: rgba(0,0,0,.88);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-}
-
-.overlay.show {
-  display: flex;
-}
-
-.dialog {
-  width: min(100%, 1100px);
-  max-height: 94vh;
-  max-height: 94dvh;
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-  border: 1px solid #bd8a43;
-  border-radius: 14px;
-  background: #20130d;
-  box-shadow: 0 20px 70px #000;
-}
-
-.app-dialog {
-  height: 88vh;
-  height: 88dvh;
-  min-height: 0;
-}
-
-.dialog-head {
-  min-height: 52px;
-  flex: 0 0 auto;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  padding: 9px 13px;
-  background: linear-gradient(90deg,#553018,#24150d);
-  border-bottom: 1px solid #a8793e;
-  position: relative;
-  z-index: 2;
-}
-
-.dialog-title {
-  font-size: 14px;
-  font-weight: bold;
-  color: #ffe0a1;
-}
-
-.actions {
-  display: flex;
-  gap: 7px;
-  flex-shrink: 0;
-}
-
-.action-btn {
-  border: 1px solid #c39755;
-  border-radius: 8px;
-  padding: 8px 11px;
-  color: #ffe9c2;
-  background: #58371d;
-  font-size: 11px;
-  white-space: nowrap;
-}
-
-.action-btn:active {
-  transform: scale(.97);
-}
-
-/* iframe */
-#appFrame {
-  display: block;
-  width: 100%;
-  flex: 1 1 auto;
-  min-height: 0;
-  height: auto;
-  border: 0;
-  margin: 0;
-  padding: 0;
-  background: white;
-  overflow: auto;
-  -webkit-overflow-scrolling: touch;
-}
-
-/* اعلان کوچک نسخه جدید؛ بالای تمام کتاب‌ها و بدون پوشاندن قفسه‌ها */
-.update-banner {
-  position: absolute;
-  z-index: 7;
-  top: 10.3%;
-  left: 8%;
-  width: 84%;
-  min-height: 6.4%;
-  padding: 5px 9px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 9px;
-  border: 1px solid #e0b66e;
-  border-radius: 12px;
-  color: #17345e;
-  text-align: center;
-  line-height: 1.25;
-  background: linear-gradient(180deg,#ffffff 0%,#dce8ff 100%);
-  box-shadow: 0 3px 10px #0008, inset 0 1px 0 #ffffff;
-}
-.update-banner[hidden] { display: none; }
-.update-banner-icon {
-  flex: 0 0 auto;
-  font-size: clamp(16px, 3.4vw, 25px);
-  line-height: 1;
-}
-.update-banner-copy {
-  min-width: 0;
-  flex: 1 1 auto;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-wrap: wrap;
-  column-gap: 5px;
-  row-gap: 2px;
-}
-.update-banner-title {
-  color: #17345e;
-  font-size: clamp(9px, 2.1vw, 13px);
-  font-weight: bold;
-}
-.update-banner-version {
-  color: #294c7b;
-  font-size: clamp(8px, 1.8vw, 11px);
-  font-weight: bold;
-}
-.update-banner-notes,
-.update-banner-guide { display: none; }
-.update-banner-download {
-  flex: 0 0 auto;
-  display: inline-block;
-  padding: 5px 10px;
-  border: 1px solid #168d27;
-  border-radius: 8px;
-  color: #fff;
-  text-decoration: none;
-  white-space: nowrap;
-  font-size: clamp(8px, 1.9vw, 11px);
-  font-weight: bold;
-  line-height: 1.4;
-  background: linear-gradient(180deg,#20c83a,#07931e);
-  box-shadow: 0 2px 4px #0003;
-}
-.update-banner-close {
-  flex: 0 0 auto;
-  width: 25px;
-  height: 25px;
-  padding: 0;
-  border: 0;
-  border-radius: 50%;
-  color: #fff;
-  font-size: 18px;
-  font-weight: bold;
-  line-height: 25px;
-  background: #aabbd5;
-}
-@media (max-width: 380px) {
-  .update-banner { left: 5%; width: 90%; gap: 5px; padding: 4px 6px; }
-  .update-banner-icon { display: none; }
-  .update-banner-download { padding: 4px 7px; }
-  .update-banner-close { width: 21px; height: 21px; line-height: 21px; }
-}
-
-/* بخش به‌روزرسانی */
-.update-entry {
-  grid-column: 1 / -1;
-  width: 100%;
-  padding: 13px 10px;
-  border: 1px solid #c39755;
-  border-radius: 10px;
-  color: #ffe9c2;
-  background: linear-gradient(145deg,#684323,#2b190f);
-  font-size: 13px;
-  font-weight: bold;
-}
-.update-content {
-  padding: 24px 20px 28px;
-  text-align: center;
-  color: #e5d3b7;
-  line-height: 2;
-  overflow-y: auto;
-}
-.update-version {
-  color: #f5d293;
-  font-weight: bold;
-  font-size: 17px;
-  margin: 8px 0;
-}
-.update-notes {
-  white-space: pre-wrap;
-  font-size: 13px;
-  margin: 12px 0 20px;
-}
-.update-download {
-  display: inline-block;
-  padding: 10px 22px;
-  border: 1px solid #d0a35e;
-  border-radius: 9px;
-  color: #fff0d2;
-  text-decoration: none;
-  font-size: 13px;
-  font-weight: bold;
-  background: linear-gradient(145deg,#80552c,#4c2d18);
-}
-.update-download[hidden] { display: none; }
-
-/* درباره من */
-.about-content {
-  padding: 28px 20px 30px;
-  text-align: center;
-  line-height: 2.2;
-  overflow-y: auto;
-}
-
-.about-content h3 {
-  color: #f5d293;
-  font-size: 20px;
-  margin: 0 0 14px;
-}
-
-.about-content p {
-  color: #e5d3b7;
-  font-size: 13px;
-  margin: 8px 0;
-}
-
-.about-content .developer {
-  color: #f4d49c;
-  font-size: 13px;
-  font-weight: bold;
-  direction: ltr;
-  display: block;
-  margin-top: 14px;
-}
-
-.email-link {
-  display: inline-block;
-  direction: ltr;
-  color: #f5d293;
-  text-decoration: none;
-  font-size: 14px;
-  font-weight: bold;
-  border: 1px solid #987044;
-  border-radius: 9px;
-  padding: 7px 13px;
-  margin-top: 5px;
-  background: linear-gradient(145deg,#54351e,#28170e);
-}
-
-.email-link:hover {
-  background: #80552c;
-}
-
-/* فهرست کتاب‌ها */
-.book-list {
-  display: grid;
-  grid-template-columns: repeat(2,minmax(0,1fr));
-  gap: 9px;
-  padding: 15px;
-  overflow-y: auto;
-}
-
-.list-item {
-  padding: 12px 8px;
-  border: 1px solid #987044;
-  border-radius: 9px;
-  color: #ffe4b4;
-  background: linear-gradient(145deg,#54351e,#28170e);
-  font-size: 12px;
-  text-align: center;
-}
-
-.list-item:active {
-  background: #80552c;
-}
-
-/* موبایل */
-@media (max-width: 600px) {
-  /* منوی اول: قاب تصویر با ارتفاع پایدار و بدون جابه‌جایی هنگام تغییر نوارهای مرورگر */
-  body { min-height: 100svh; }
-  .page {
-    min-height: 100svh;
-    align-items: center;
-    overflow: hidden;
-  }
-  .scene {
-    width: min(100vw, calc(100svh * 0.4908));
-    max-height: 100svh;
-    aspect-ratio: 878 / 1791;
-    flex: 0 0 auto;
-    overflow: hidden;
-  }
-  .scene-image {
-    width: 100%;
-    height: 100%;
-    object-fit: fill;
-  }
-
-  .overlay {
-    padding: 0;
-    align-items: stretch;
-    justify-content: stretch;
-    height: 100vh;
-    height: 100dvh;
-  }
-
-  .app-dialog {
-    width: 100%;
-    height: 100vh;
-    height: 100dvh;
-    max-height: 100vh;
-    max-height: 100dvh;
-    min-height: 0;
-    border-radius: 0;
-    border: 0;
-    box-shadow: none;
-  }
-
-  .app-dialog .dialog-head {
-    min-height: 54px;
-    padding-top: max(9px, env(safe-area-inset-top));
-    padding-right: 10px;
-    padding-left: 10px;
-  }
-
-  .app-dialog .dialog-title {
-    font-size: 12px;
-  }
-
-  .app-dialog .action-btn {
-    padding: 7px 8px;
-    font-size: 10px;
-  }
-
-  #appFrame {
-    width: 100%;
-    flex: 1 1 0;
-    min-height: 0;
-    height: 0;
-  }
-
-  .overlay:not(#appOverlay) {
-    padding: 12px;
-    align-items: center;
-    justify-content: center;
-  }
-
-  .overlay:not(#appOverlay) .dialog {
-    width: 100%;
-    max-height: 85vh;
-    max-height: 85dvh;
-  }
-
-  .book-list {
-    grid-template-columns: 1fr 1fr;
+:root{
+  --bg:#fdf8f3;--sf:#f6ece2;--sf2:#efe0d0;--pr:#9c3d1f;--onpr:#fff;
+  --pc:#ffdbcf;--tx:#201a17;--tx2:#5a4a42;--sh:0 6px 24px #3b1a0a22;
+  --okbg:#e8f5e9;--oktx:#1b5e20
+}
+@media(prefers-color-scheme:dark){
+  :root{
+    --bg:#18120f;--sf:#251c17;--sf2:#33271f;--pr:#ffb59c;--onpr:#5a1c05;
+    --pc:#7a2f14;--tx:#f1dfd6;--tx2:#c9b2a6;--sh:0 6px 24px #0008;
+    --okbg:#1e3523;--oktx:#a5d6a7
   }
 }
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{
+  font-family:Vazirmatn,Tahoma,sans-serif;background:var(--bg);color:var(--tx);
+  overflow:hidden;padding-top:env(safe-area-inset-top,0px)
+}
+.blob{
+  position:fixed;width:340px;height:340px;background:var(--pc);opacity:.65;
+  filter:blur(34px);z-index:0;animation:morph 15s ease-in-out infinite alternate
+}
+.b1{top:-120px;right:-100px}
+.b2{bottom:60px;left:-140px;animation-delay:-6s;background:var(--sf2)}
+@keyframes morph{
+  0%{border-radius:60% 40% 55% 45%;transform:rotate(0)}
+  100%{border-radius:35% 65% 40% 60%;transform:rotate(75deg) scale(1.12)}
+}
+#app{position:relative;z-index:1;height:100%;display:flex;flex-direction:column;max-width:840px;margin:auto}
+header{padding:16px 20px 4px}
+h1{font-size:28px;font-weight:800;color:var(--pr)}
+.sub{color:var(--tx2);font-size:13.5px;margin-top:3px}
+.search{
+  margin:10px 20px 2px;display:flex;align-items:center;gap:10px;
+  background:var(--sf);border-radius:28px;padding:0 18px;height:50px;
+  box-shadow:0 2px 10px #00000010
+}
+.search input{
+  flex:1;border:0;background:none;font:inherit;color:var(--tx);
+  outline:none;font-size:15px
+}
+select{
+  margin:10px 20px 0;height:52px;border-radius:20px;border:2px solid var(--pc);
+  background:var(--sf);color:var(--tx);font:inherit;font-size:15px;
+  font-weight:600;padding:0 16px;outline:none
+}
+select:focus{border-color:var(--pr)}
+#chips{
+  display:flex;gap:8px;overflow-x:auto;padding:10px 20px;scrollbar-width:none
+}
+#chips::-webkit-scrollbar{display:none}
+.chip{
+  flex:none;border:0;background:var(--sf);color:var(--tx);font:inherit;
+  font-size:13px;padding:8px 16px;border-radius:14px;cursor:pointer;
+  transition:all .3s cubic-bezier(.34,1.56,.64,1)
+}
+.chip.on{
+  background:var(--pr);color:var(--onpr);border-radius:20px;
+  transform:scale(1.05);font-weight:600
+}
+main{
+  flex:1;overflow-y:auto;padding:10px 16px 110px;
+  display:grid;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));
+  gap:13px;align-content:start
+}
+.card{
+  background:var(--sf);border:0;text-align:right;font:inherit;color:inherit;
+  cursor:pointer;overflow:hidden;display:flex;flex-direction:column;
+  box-shadow:var(--sh);transition:transform .35s cubic-bezier(.34,1.56,.64,1),border-radius .35s
+}
+.card:nth-child(4n+1){border-radius:30px 12px 30px 12px}
+.card:nth-child(4n+2){border-radius:12px 30px 12px 30px}
+.card:nth-child(4n+3){border-radius:26px}
+.card:nth-child(4n){border-radius:36px 36px 14px 14px}
+.card:active{transform:scale(.96)}
+.card:hover{border-radius:34px;transform:translateY(-2px)}
+.ph{height:154px;position:relative;overflow:hidden;display:grid;place-items:center;isolation:isolate;background:radial-gradient(ellipse at 50% 70%,#fff4df 0%,#ead3b1 52%,#c9a47e 100%)}
+.ph:before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(ellipse at 50% 0%,#fff9ee 0%,transparent 68%),radial-gradient(circle at 12% 18%,#fff 0 1px,transparent 2px),radial-gradient(circle at 88% 78%,#fff 0 1px,transparent 2px);opacity:.8}
+.dish-art{width:100%;height:100%;display:block;filter:drop-shadow(0 10px 9px #55351e35);transform:scale(1.04)}
+.dish-art .steam{transform-origin:center;animation:steam 3s ease-in-out infinite}
+.dish-art .steam:nth-child(2){animation-delay:.7s}
+@keyframes steam{0%,100%{opacity:.15;transform:translateY(3px)}50%{opacity:.8;transform:translateY(-5px)}}
+.top-banner .dish-art{width:100%;height:100%;max-height:230px}
+.top-banner{background:radial-gradient(ellipse at 50% 72%,#fff5e4 0%,#e8d1b1 58%,#c5a17b 100%)}
+.card h3{font-size:14.5px;padding:10px 12px 4px;line-height:1.45;font-weight:700}
+.card .meta{font-size:11.5px;color:var(--tx2);padding:0 12px 12px}
 
-@media (min-width: 601px) {
-  .scene {
-    box-shadow: 0 0 50px #000;
-  }
+nav{
+  position:fixed;bottom:calc(14px + env(safe-area-inset-bottom,0px));
+  left:50%;transform:translateX(-50%);z-index:5;background:var(--sf);
+  box-shadow:var(--sh);border-radius:32px;padding:6px;display:flex;gap:4px
+}
+nav button{
+  border:0;background:none;font:inherit;color:var(--tx2);padding:10px 22px;
+  border-radius:26px;cursor:pointer;font-size:14px;
+  transition:all .35s cubic-bezier(.34,1.56,.64,1)
+}
+nav button.on{
+  background:var(--pc);color:var(--tx);font-weight:700;padding:10px 28px
 }
 
-/* تثبیت قاب منوی اول روی ارتفاع کوچکِ پایدار نمایشگر موبایل */
-@media (max-width: 600px) {
-  html, body { height: 100%; min-height: 100%; }
-  body { height: 100svh; min-height: 100svh; overflow: hidden; }
-  .page {
-    height: 100svh;
-    min-height: 100svh;
-    max-height: 100svh;
-    align-items: center;
-    overflow: hidden;
-  }
-  .scene {
-    max-height: 100svh;
-    flex: 0 0 auto;
-  }
+#sheet{
+  position:fixed;inset:0;z-index:10;background:#0007;opacity:0;
+  pointer-events:none;transition:opacity .3s
 }
+#sheet.open{opacity:1;pointer-events:auto}
+#sheet>div{
+  position:absolute;bottom:0;left:0;right:0;max-width:840px;margin:auto;
+  max-height:92%;overflow-y:auto;background:var(--bg);
+  border-radius:36px 36px 0 0;transform:translateY(100%);
+  transition:transform .45s cubic-bezier(.34,1.25,.64,1)
+}
+#sheet.open>div{transform:none}
+
+.top-banner{
+  position:relative;height:220px;width:100%;
+  background:linear-gradient(135deg,var(--sf2),var(--pc));
+  display:flex;align-items:center;justify-content:center;
+  overflow:hidden;border-bottom:1px solid var(--sf2)
+}
+.top-banner.empty-banner{display:none}
+.top-banner img.hero-img{
+  width:100%;height:100%;
+  object-fit:cover;
+  transition:transform .4s ease, opacity .35s ease;
+  opacity:0;
+}
+.top-banner img.hero-img.loaded{
+  opacity:1;
+}
+.banner-status{
+  font-size:12.5px;color:var(--tx2)
+}
+
+.body{padding:18px 20px 46px}
+.body h2{font-size:24px;color:var(--pr);line-height:1.35}
+.body .origin{color:var(--tx2);font-size:13px;margin-top:4px}
+.body h4{
+  margin:20px 0 10px;font-size:16px;color:var(--pr);
+  display:flex;align-items:center;gap:6px
+}
+.ing{display:flex;flex-wrap:wrap;gap:8px}
+.ing span{
+  background:var(--pc);color:var(--tx);padding:7px 14px;border-radius:16px;
+  font-size:13px;line-height:1.5;cursor:pointer;transition:.2s;user-select:none
+}
+.ing span.done{
+  background:var(--okbg);color:var(--oktx);text-decoration:line-through;opacity:.85
+}
+ol{padding-right:22px;line-height:2.25;font-size:14.8px}
+ol li{
+  margin-bottom:11px;padding:8px 12px;border-radius:12px;
+  cursor:pointer;transition:.2s
+}
+ol li::marker{color:var(--pr);font-weight:800}
+ol li.done{
+  background:var(--okbg);color:var(--oktx);text-decoration:line-through;opacity:.8
+}
+.x{
+  position:sticky;top:12px;float:left;margin:12px;z-index:12;border:0;
+  width:42px;height:42px;border-radius:15px;background:var(--bg);
+  color:var(--tx);font-size:19px;cursor:pointer;box-shadow:0 4px 14px #0003
+}
+.tip-box{
+  margin-top:16px;padding:13px 15px;border-radius:18px;
+  background:var(--sf);font-size:12.8px;color:var(--tx2);line-height:1.85
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
-
 <body>
-
-<!-- صفحه خوش‌آمدگویی -->
-<div class="splash-screen" id="splashScreen" role="status" aria-live="polite">
-  <div class="splash-emblem">
-    <div class="splash-book" aria-hidden="true">📖</div>
-  </div>
-
-  <h1 class="splash-title">درحال ورود به کتابخانه</h1>
-  <p class="splash-subtitle">کتابخانه‌ای از ابزارهای کاربردی</p>
-
-  <div class="splash-loader" aria-hidden="true">
-    <span></span>
-  </div>
-
-  <small class="splash-status">در حال آماده‌سازی کتابخانه...</small>
+<div class="blob b1"></div><div class="blob b2"></div>
+<div id="app">
+  <header>
+    <h1>دانشنامه آشپزی ایران</h1>
+    <div class="sub" id="sub"></div>
+  </header>
+  <label class="search">
+    <input id="q" type="search" placeholder="جستجو در تمام غذاهای اصیل و ۳۱ استان…">
+  </label>
+  <select id="sel"></select>
+  <div id="chips"></div>
+  <main id="grid"></main>
 </div>
 
-<main class="page">
-  <div class="scene">
+<nav>
+  <button id="t0" class="on">غذاهای اصیل</button>
+  <button id="t1">غذاهای محلی استان‌ها</button>
+</nav>
 
-    <img
-      class="scene-image"
-      src="./library-bg.png"
-      alt="کتابخانه دیجیتال"
-      fetchpriority="high"
-      loading="eager"
-      decoding="async"
-      draggable="false"
-    >
-
-    <!-- اعلان نسخه جدید؛ فقط پس از انتشار تأییدشده نمایش داده می‌شود -->
-    <section class="update-banner" id="updateBanner" hidden aria-live="polite">
-      <span class="update-banner-icon" aria-hidden="true">🚀</span>
-      <div class="update-banner-copy">
-        <span class="update-banner-title" id="bannerTitle">نسخه جدید منتشر شد!</span>
-        <span class="update-banner-version" id="bannerVersion"></span>
-      </div>
-      <a class="update-banner-download" id="bannerDownload" href="#" target="_blank" rel="noopener noreferrer">⬇ دانلود نسخه جدید</a>
-      <button class="update-banner-close" type="button" aria-label="بستن اعلان" onclick="document.getElementById('updateBanner').hidden=true">×</button>
-    </section>
-
-    <!-- فهرست و درباره من -->
-    <button
-      class="hotspot list-hotspot"
-      type="button"
-      aria-label="فهرست کتاب‌ها"
-      onclick="showList()">
-    </button>
-
-    <button
-      class="hotspot about-hotspot"
-      type="button"
-      aria-label="درباره من"
-      onclick="showAbout()">
-    </button>
-
-    <!-- قفسه اول: کتاب‌های جدید -->
-    <button class="hotspot book-1" type="button" aria-label="جدول تناوبی" onclick="openBook(0)"></button>
-    <button class="hotspot book-2" type="button" aria-label="داروشناس" onclick="openBook(1)"></button>
-    <button class="hotspot book-3" type="button" aria-label="تقویم" onclick="openBook(2)"></button>
-    <button class="hotspot book-4" type="button" aria-label="اطلاعات سیستمی" onclick="openBook(3)"></button>
-    <button class="hotspot book-5" type="button" aria-label="جواب آزمایش" onclick="openBook(4)"></button>
-
-    <!-- قفسه دوم -->
-    <button class="hotspot book-6" type="button" aria-label="قرعه کشی" onclick="openBook(5)"></button>
-    <button class="hotspot book-7" type="button" aria-label="ماشین حساب" onclick="openBook(6)"></button>
-    <button class="hotspot book-8" type="button" aria-label="اطلس خودشناسی" onclick="openBook(7)"></button>
-    <button class="hotspot book-9" type="button" aria-label="عدد خوان" onclick="openBook(8)"></button>
-    <button class="hotspot book-10" type="button" aria-label="تاس دیجیتال" onclick="openBook(9)"></button>
-
-    <!-- قفسه سوم -->
-    <button class="hotspot book-11" type="button" aria-label="استودیو QR Code" onclick="openBook(10)"></button>
-    <button class="hotspot book-12" type="button" aria-label="استودیو رنگ" onclick="openBook(11)"></button>
-    <button class="hotspot book-13" type="button" aria-label="استخراج متن از عکس" onclick="openBook(12)"></button>
-    <button class="hotspot book-14" type="button" aria-label="مترجم چند زبانه" onclick="openBook(13)"></button>
-    <button class="hotspot book-15" type="button" aria-label="زبان‌های رمزی" onclick="openBook(14)"></button>
-
-    <!-- قفسه چهارم -->
-    <button class="hotspot book-16" type="button" aria-label="آب و هوا" onclick="openBook(15)"></button>
-    <button class="hotspot book-17" type="button" aria-label="دانشنامه جهان شناسی" onclick="openBook(16)"></button>
-    <button class="hotspot book-18" type="button" aria-label="مرکز زمان" onclick="openBook(17)"></button>
-    <button class="hotspot book-19" type="button" aria-label="فاصله یاب" onclick="openBook(18)"></button>
-    <button class="second-library-entry" type="button" onclick="openSecondLibrary()">📚 کتاب خونه دوم</button>
-    <button class="exit-button" type="button" onclick="showExitConfirm()">
-      خروج از برنامه
-    </button>
-
-  </div>
-</main>
-
-<div class="second-library-screen" id="secondLibraryScreen" aria-label="کتابخانه دوم">
-  <div class="second-library-scene">
-    <img class="second-library-image" id="secondLibraryImage" alt="کتابخانه دوم" draggable="false">
-    <button class="second-library-book herbs" type="button" aria-label="گیاهان دارویی" onclick="openBook(19)">
-      <svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="leafGold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#eaffc4"/><stop offset=".48" stop-color="#7ed56f"/><stop offset="1" stop-color="#287c48"/></linearGradient></defs><path d="M12 49C10 22 28 8 54 9 54 35 40 55 12 49Z" fill="url(#leafGold)" stroke="#efffd1" stroke-width="2"/><path d="M13 51C25 39 34 29 50 15M28 37l-2-14m12 4 9-1M22 44l-9-3" fill="none" stroke="#f4ffd8" stroke-width="2.4" stroke-linecap="round"/></svg>
-      <span>گیاهان دارویی</span></button>
-    <button class="second-library-book moein" type="button" aria-label="دانشنامه معین" onclick="openBook(20)">
-      <svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="bookGold" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff0bd"/><stop offset="1" stop-color="#c88a37"/></linearGradient></defs><path d="M7 15Q20 9 31 17v36Q19 29 7 37Z" fill="url(#bookGold)" stroke="#fff1c8" stroke-width="2"/><path d="M57 15Q44 9 33 17v36Q45 29 57 37Z" fill="#e2ad55" stroke="#fff1c8" stroke-width="2"/><path d="M32 17v36M13 22q8-2 14 2m-14 5q8-2 14 2m11-7q8-4 14-2m-14 9q8-4 14-2" fill="none" stroke="#80501e" stroke-width="2" stroke-linecap="round"/></svg>
-      <span>دانشنامه معین</span></button>
-    <button class="second-library-book iran" type="button" aria-label="ایران‌شناسی" onclick="openBook(21)">
-      <svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="archGold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#d9fff6"/><stop offset=".5" stop-color="#6ac9c1"/><stop offset="1" stop-color="#277c82"/></linearGradient></defs><path d="M7 27 32 9l25 18H7Z" fill="url(#archGold)" stroke="#e1fff7" stroke-width="2"/><path d="M12 30h40v5H12zM15 37h34v15H15zM9 55h46v4H9z" fill="#4aaba8" stroke="#d7fffa" stroke-width="1.7"/><path d="M21 39v12m11-12v12m11-12v12" stroke="#e8fffb" stroke-width="3" stroke-linecap="round"/></svg>
-      <span>ایران<br>شناسی</span></button>
-    <button class="second-library-book cooking" type="button" aria-label="دانشنامه آشپزی ایران" onclick="openBook(22)">
-      <svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="foodGold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff0bd"/><stop offset=".55" stop-color="#e7a64d"/><stop offset="1" stop-color="#a94b22"/></linearGradient></defs><path d="M12 27h40c-1 14-8 24-20 24S13 41 12 27Z" fill="url(#foodGold)" stroke="#fff0d0" stroke-width="2.5"/><path d="M8 25h48M18 18c-4-5 4-7 0-12m14 12c-4-5 4-7 0-12m14 12c-4-5 4-7 0-12" fill="none" stroke="#fff0d0" stroke-width="3" stroke-linecap="round"/><path d="M20 33c5 4 19 4 24 0" fill="none" stroke="#8c3d1c" stroke-width="2.5" stroke-linecap="round"/></svg>
-      <span>آشپزی ایران</span></button>
-  </div>
-  <button class="second-library-back" type="button" onclick="closeSecondLibrary()">‹ بازگشت به کتابخانه اول</button>
-</div>
-
-<!-- تأیید خروج -->
-<div class="exit-confirm" id="exitConfirm" role="dialog" aria-modal="true" aria-labelledby="exitConfirmTitle">
-  <div class="exit-confirm-box">
-    <h2 class="exit-confirm-title" id="exitConfirmTitle">خروج از برنامه</h2>
-    <p class="exit-confirm-message">آیا مطمئن هستید که می‌خواهید از برنامه خارج شوید؟</p>
-    <div class="exit-confirm-actions">
-      <button class="exit-cancel" type="button" onclick="hideExitConfirm()">انصراف</button>
-      <button class="exit-accept" type="button" onclick="confirmExit()">خروج</button>
-    </div>
+<div id="sheet" role="dialog" aria-modal="true">
+  <div>
+    <button class="x" id="cl" aria-label="بستن">✕</button>
+    <div class="top-banner" id="hero"></div>
+    <div class="body" id="bd"></div>
   </div>
 </div>
-
-<!-- پنجره اجرای ابزارها -->
-<div class="overlay" id="appOverlay" onclick="outsideClose(event,'appOverlay')">
-  <div class="dialog app-dialog">
-    <div class="dialog-head">
-      <span class="dialog-title" id="appTitle">عنوان برنامه</span>
-
-      <div class="actions">
-        <button class="action-btn" type="button" onclick="closeApp()">
-          بستن ✕
-        </button>
-      </div>
-    </div>
-
-    <iframe
-      id="appFrame"
-      title="برنامه انتخاب‌شده"
-      allow="clipboard-read; clipboard-write; fullscreen">
-    </iframe>
-  </div>
-</div>
-
-<!-- فهرست کتاب‌ها -->
-<div class="overlay" id="listOverlay" onclick="outsideClose(event,'listOverlay')">
-  <div class="dialog">
-    <div class="dialog-head">
-      <span class="dialog-title">فهرست کتاب‌های من</span>
-
-      <button class="action-btn" type="button" onclick="hideList()">
-        بستن ✕
-      </button>
-    </div>
-
-    <div style="padding:15px 15px 0">
-      <button class="update-entry" type="button" onclick="showUpdate()">به‌روزرسانی برنامه</button>
-    </div>
-    <div class="book-list" id="bookList"></div>
-  </div>
-</div>
-
-<!-- پنجره به‌روزرسانی -->
-<div class="overlay" id="updateOverlay" onclick="outsideClose(event,'updateOverlay')">
-  <div class="dialog">
-    <div class="dialog-head">
-      <span class="dialog-title">به‌روزرسانی برنامه</span>
-      <button class="action-btn" type="button" onclick="hideUpdate()">بستن ✕</button>
-    </div>
-    <div class="update-content">
-      <div id="updateStatus">در حال بررسی نسخه‌های جدید...</div>
-      <div class="update-version" id="updateVersion" hidden></div>
-      <div class="update-notes" id="updateNotes" hidden></div>
-      <a class="update-download" id="updateDownload" href="#" target="_blank" rel="noopener noreferrer" hidden>دانلود نسخه جدید</a>
-    </div>
-  </div>
-</div>
-
-<!-- درباره من -->
-<div class="overlay" id="aboutOverlay" onclick="outsideClose(event,'aboutOverlay')">
-  <div class="dialog">
-    <div class="dialog-head">
-      <span class="dialog-title">درباره من</span>
-
-      <button class="action-btn" type="button" onclick="hideAbout()">
-        بستن ✕
-      </button>
-    </div>
-
-    <div class="about-content">
-      <h3>درباره من</h3>
-      <p>توسعه‌دهنده وب و طراح پروژه‌های دیجیتال</p>
-
-      <span class="developer">
-        Developer: Masoud delavar
-      </span>
-
-      <p>راه ارتباطی:</p>
-
-      <a class="email-link" href="mailto:masoud0098d@gmail.com">
-        masoud0098d@gmail.com
-      </a>
-    </div>
-  </div>
-</div>
-
 
 <script>
-/* ورود به کتابخانه دوم با انیمیشن و سوایپ */
-let secondLibraryOpen=false,secondLibraryHistoryEntry=false;
-function openSecondLibrary(){
- if(secondLibraryOpen)return;
- const screen=document.getElementById("secondLibraryScreen"),image=document.getElementById("secondLibraryImage");
- if(!image.getAttribute("src"))image.src="./second-library-image.webp";
- if(!image.src){console.error("Second library image asset is missing.");return;}
- secondLibraryOpen=true;document.body.classList.add("second-library-active");screen.classList.add("active");document.body.style.overflow="hidden";
- try{history.pushState({secondLibrary:true},"",location.href);secondLibraryHistoryEntry=true;}catch(e){}
-}
-function closeSecondLibrary(fromHistory=false){
- if(!secondLibraryOpen)return;
- secondLibraryOpen=false;document.getElementById("secondLibraryScreen").classList.remove("active");document.body.classList.remove("second-library-active");document.body.style.overflow="";
- if(!fromHistory&&secondLibraryHistoryEntry){secondLibraryHistoryEntry=false;try{history.back();}catch(e){}}else secondLibraryHistoryEntry=false;
-}
-window.addEventListener("popstate",()=>{if(secondLibraryOpen)closeSecondLibrary(true);});
-(function(){
- let sx=0,sy=0;const scene=document.querySelector(".scene"),screen=document.getElementById("secondLibraryScreen");if(!scene||!screen)return;
- scene.addEventListener("touchstart",e=>{if(e.touches.length===1){sx=e.touches[0].clientX;sy=e.touches[0].clientY;}},{passive:true});
- scene.addEventListener("touchend",e=>{if(secondLibraryOpen||!e.changedTouches.length)return;const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;if(dx< -70&&Math.abs(dx)>Math.abs(dy)*1.35)openSecondLibrary();},{passive:true});
- screen.addEventListener("touchstart",e=>{if(e.touches.length===1){sx=e.touches[0].clientX;sy=e.touches[0].clientY;}},{passive:true});
- screen.addEventListener("touchend",e=>{if(!secondLibraryOpen||!e.changedTouches.length)return;const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;if(dx>75&&Math.abs(dx)>Math.abs(dy)*1.35)closeSecondLibrary();},{passive:true});
-})();
+const MAIN = {}, LOC = {};
 
-const books = [
-  { name: "جدول تناوبی", url: "https://masoud73d.github.io/jadval-tanavobi/" },
-  { name: "داروشناس", url: "https://masoud73d.github.io/darooshenas/" },
-  { name: "تقویم", url: "https://masoud73d.github.io/taghvim/" },
-  { name: "اطلاعات سیستمی", url: "https://masoud73d.github.io/etela-ate-system-/" },
-  { name: "جواب آزمایش", url: "https://masoud73d.github.io/azmayeshgah/" },
-  { name: "قرعه کشی", url: "https://masoud73d.github.io/ghoree-keshi/" },
-  { name: "ماشین حساب", url: "https://masoud73d.github.io/calculator/" },
-  { name: "اطلس خودشناسی", url: "https://masoud73d.github.io/Khodshenasi-va-taghvim/" },
-  { name: "عدد خوان", url: "https://masoud73d.github.io/adad-khan/" },
-  { name: "تاس دیجیتال", url: "https://masoud73d.github.io/Taas/" },
-  { name: "استودیو QR Code", url: "https://masoud73d.github.io/Qr.Code/" },
-  { name: "استودیو رنگ", url: "https://masoud73d.github.io/Colors/" },
-  { name: "استخراج متن از عکس", url: "https://masoud73d.github.io/Text-reader/" },
-  { name: "مترجم چند زبانه", url: "https://masoud73d.github.io/dictionary/" },
-  { name: "زبان‌های رمزی", url: "https://masoud73d.github.io/motarjeme-ramzi/" },
-  { name: "آب و هوا", url: "https://masoud73d.github.io/weather/" },
-  { name: "دانشنامه جهان‌شناسی", url: "https://masoud73d.github.io/Jaahaan-shenasi/?v=20261121-contrast-fix" },
-  { name: "مرکز زمان", url: "https://masoud73d.github.io/markaz-zaman/" },
-  { name: "فاصله‌یاب", url: "https://masoud73d.github.io/fasle-yab/" },
-  { name: "گیاهان دارویی", url: "https://masoud73d.github.io/attari/" },
-  { name: "دانشنامه معین", url: "https://masoud73d.github.io/daneshnameye-moein/" },
-  { name: "ایران‌شناسی", url: "https://masoud73d.github.io/iran-shenasi/" },
-  { name: "دانشنامه آشپزی ایران", url: "https://masoud73d.github.io/library/ashpazi/index.html" }
+MAIN["غذاهای مرغی"] = [
+"زرشک‌پلو با مرغ|Zereshk polo|برای ۴ نفر،برنج ایرانی ۳ لیوان،مرغ کامل یا ران و سینه ۶۰۰ تا ۷۰۰ گرم،پیاز متوسط ۱ عدد،زرشک سیاه یا قرمز ۱ لیوان،شکر ۱٫۵ تا ۲ قاشق غذاخوری،کره ۵۰ گرم،زعفران دم‌کرده غلیظ ۳ تا ۴ قاشق غذاخوری،زردچوبه ½ قاشق چای‌خوری،نمک ۲ قاشق چای‌خوری،فلفل سیاه ¼ قاشق چای‌خوری،رب گوجه‌فرنگی ۱ قاشق غذاخوری،روغن مایع ۴ قاشق غذاخوری|ابتدا پوست اضافی و چربی‌های زاید مرغ را جدا کنید، تکه‌های مرغ را زیر آب خنک بشویید و با دستمال آشپزخانه کاملاً خشک کنید تا هنگام سرخ شدن روغن نپاشد؛ در قابلمه مناسب ۲ قاشق روغن مایع را روی حرارت متوسط داغ کنید و مرغ‌ها را هر طرف حدود ۳ تا ۴ دقیقه سرخ کنید تا سطح آن‌ها طلایی شود و آب داخل بافت مرغ حفظ گردد.؛½ قاشق چای‌خوری زردچوبه و ¼ قاشق چای‌خوری فلفل سیاه را روی مرغ‌ها بپاشید و ۳۰ ثانیه هم بزنید تا ادویه‌ها در روغن باز شوند؛ پیاز نگینی بسیار ریز خردشده و ۱ قاشق غذاخوری رب گوجه‌فرنگی را کنار مرغ در کف قابلمه قرار دهید و ۲ تا ۳ دقیقه تفت دهید تا بوی خامی رب گرفته شود و رنگ سرخ خوشایندی بگیرد.؛۱٫۵ لیوان آب جوش به همراه ۱ قاشق چای‌خوری نمک به آرامی به قابلمه اضافه کنید، صبر کنید تا قل بزند و کف روی آن را با قاشق بگیرید، سپس حرارت را کاملاً ملایم کنید، درِ قابلمه را بگذارید و ۴۰ تا ۴۵ دقیقه بپزید تا مرغ کاملاً نرم شود؛ در ۱۵ دقیقه پایانی ۲ قاشق غذاخوری زعفران دم‌کرده غلیظ و ۲۰ گرم کره را اضافه کنید تا سس غلیظ، براق و خوش‌عطر شود.؛در این فاصله زرشک را پاک کنید، سنگ و چوب‌های احتمالی را بگیرید و ۱۵ دقیقه در آب سرد خیس دهید تا شن‌های ریز ته‌نشین شوند، سپس در آبکش بریزید؛ در تابه کوچک ۳۰ گرم کره باقی‌مانده را روی حرارت بسیار ملایم ذوب کنید، زرشک آبکش‌شده، ۱٫۵ تا ۲ قاشق غذاخوری شکر و ۱ قاشق غذاخوری زعفران را اضافه کنید و فقط ۱ تا ۲ دقیقه آرام هم بزنید تا زرشک براق و خوش‌رنگ شود و نسوزد یا له نشود.؛برنج را از قبل با ۳ قاشق نمک و آب ولرم ۱٫۵ ساعت خیس کنید، سپس در آب جوش با ۱ قاشق چای‌خوری نمک ۷ تا ۹ دقیقه بجوشانید تا اطراف دانه نرم و مغز آن کمی سفت باشد و آبکش کنید؛ کف قابلمه را چرب کنید، ته‌دیگ نان یا سیب‌زمینی بچینید، برنج را بریزید، ۵ سوراخ برای خروج بخار ایجاد کنید و پس از گذاشتن دم‌کنی ۳۰ تا ۴۰ دقیقه روی حرارت ملایم دم کنید و در دیس همراه با برنج زعفرانی، مرغ سس‌دار و زرشک سرو نمایید.",
+"اکبرجوجه اصیل|Akbar joojeh|برای ۳ تا ۴ نفر،جوجه مرغ یا مرغ درسته کوچک ۸۰۰ گرم تا ۱ کیلوگرم،پیاز متوسط ۲ عدد،رب انار ترش یا ملس ۳ تا ۴ قاشق غذاخوری،کره یا روغن حیوانی ۶۰ گرم،زعفران دم‌کرده غلیظ ۲ قاشق غذاخوری،زردچوبه ½ قاشق چای‌خوری،نمک ۱٫۵ قاشق چای‌خوری،فلفل سیاه ½ قاشق چای‌خوری،روغن مایع برای سرخ کردن،برنج ایرانی ۳ لیوان و پلو کته یا آبکش|جوجه را به قطعات متوسط و یک‌دست خرد کنید، خوب بشویید و با ۲ عدد پیاز خلالی یا نگینی درشت، ½ قاشق چای‌خوری زردچوبه، ½ قاشق چای‌خوری فلفل سیاه، ۱ قاشق چای‌خوری نمک و حدود ۱ لیوان آب در قابلمه قرار دهید؛ روی حرارت متوسط بگذارید تا به جوش آید، سپس شعله را ملایم کنید و حدود ۴۵ تا ۵۰ دقیقه بپزید تا گوشت کاملاً مغزپخت و نرم شود و آبش تقریباً کشیده شود.؛تکه‌های مرغ پخته‌شده را از پیازها و آب باقی‌مانده خارج کنید و روی صافی یا دستمال بگذارید تا رطوبت سطحی آن گرفته شود تا هنگام سرخ شدن روغن بیش از حد نپاشد.؛در تابه گود مقدار مناسبی روغن مایع بریزید و روی حرارت متوسط رو به بالا داغ کنید؛ تکه‌های مرغ را در روغن قرار دهید و با حوصله از همه طرف سرخ کنید تا پوست آن کاملاً برشته، ترد و طلایی شود و گوشت داخلش خشک نشود.؛در ظرف یا تابه جداگانه ۶۰ گرم کره یا روغن حیوانی را روی حرارت ملایم ذوب کنید، ۳ تا ۴ قاشق غذاخوری رب انار ترش یا ملس، ۲ قاشق غذاخوری زعفران دم‌کرده غلیظ و ½ قاشق چای‌خوری نمک را اضافه کنید و ۱ تا ۲ دقیقه هم بزنید تا سس یکدست و گرم شود بدون آنکه بجوشد و تلخ گردد.؛مرغ‌های برشته و داغ را داخل سس رب انار و کره بغلتانید تا تمام سطح آن‌ها آغشته شود و بلافاصله همراه با برنج ساده یا کته، نارنج تازه و زیتون سرو نمایید.",
+"ته‌چین مرغ زعفرانی|Tahchin|برای ۶ نفر،برنج ایرانی ۳ لیوان،ماست چکیده پرچرب ۲ لیوان،تخم‌مرغ ۲ عدد،سینه یا ران مرغ ۵۰۰ گرم،زعفران دم‌کرده بسیار غلیظ ۴ قاشق غذاخوری،زرشک سیاه یا قرمز ۱ لیوان،کره ۵۰ گرم،نمک ۲ قاشق چای‌خوری،فلفل سیاه ¼ قاشق چای‌خوری،پیاز متوسط ۱ عدد،زردچوبه ½ قاشق چای‌خوری|سینه یا ران مرغ را با ۱ عدد پیاز، ½ قاشق چای‌خوری زردچوبه، ¼ قاشق چای‌خوری فلفل سیاه، ۱ قاشق چای‌خوری نمک و ۲ لیوان آب بپزید تا کاملاً نرم شود؛ پس از خنک شدن استخوان‌ها را جدا کرده و گوشت را به صورت رشته‌ای و ریش‌ریش خرد کنید.؛برنج شسته‌شده و خیس‌خورده را در آب جوش با ۱ قاشق چای‌خوری نمک حدود ۶ تا ۸ دقیقه بجوشانید و کمی زنده‌تر از پلو معمولی آبکش کنید تا دانه‌ها پس از پخت در قالب کاملاً منسجم بایستند و له نشوند.؛در کاسه‌ای بزرگ ۲ لیوان ماست چکیده پرچرب، ۲ عدد تخم‌مرغ، ۴ قاشق غذاخوری زعفران دم‌کرده بسیار غلیظ، ۱ قاشق چای‌خوری نمک باقی‌مانده و کمی فلفل سیاه را با همزن دستی خوب بزنید تا کاملاً یکدست و صاف شود، سپس نیمی از برنج آبکش‌شده را اضافه کنید و آرام هم بزنید تا همه دانه‌ها به مایه زعفرانی آغشته شوند.؛کف قابلمه نچسب یا قالب را با کره و کمی روغن چرب کنید و در صورت تمایل لایه‌ای از مایه زعفرانی را کف آن کمی فشرده کنید؛ سپس نیمی از برنج زعفرانی را کف ظرف بریزید و با پشت قاشق کمی صاف کنید، مرغ ریش‌شده و زرشک شسته‌شده را وسط آن پخش کنید و بقیه برنج را روی مواد بریزید.؛۵۰ گرم کره را ذوب کرده و روی سطح برنج بدهید، درِ قابلمه را با دم‌کنی کاملاً کیپ ببندید و ابتدا ۵ دقیقه روی حرارت متوسط و سپس ۱ تا ۱٫۵ ساعت با حرارت بسیار ملایم دم کنید تا ته‌دیگ طلایی، ضخیم و برشته شود و در دیس برگردانید.",
+"جوجه کباب زعفرانی|Joojeh kabab|برای ۴ نفر،سینه و ران مرغ بدون استخوان و پوست ۸۰۰ گرم،پیاز متوسط ۲ عدد،ماست چکیده یا معمولی ½ لیوان،آبلیمو تازه ۳ قاشق غذاخوری،زعفران دم‌کرده غلیظ ۳ تا ۴ قاشق غذاخوری،نمک ۱٫۵ قاشق چای‌خوری،فلفل سیاه ½ قاشق چای‌خوری،روغن زیتون یا مایع ۲ قاشق غذاخوری،کره زعفرانی|تکه‌های فیله یا سینه و ران مرغ را به قطعات مکعبی حدود ۳ سانتی‌متری یک‌اندازه برش بزنید تا هم‌زمان بپزند و خشک نشوند.؛پیازها را رنده ریز یا خلالی بسیار نازک کنید و در کاسه‌ای با ۳ قاشق غذاخوری آبلیمو تازه، ½ لیوان ماست، ۳ تا ۴ قاشق غذاخوری زعفران دم‌کرده، ۱٫۵ قاشق چای‌خوری نمک، ½ قاشق چای‌خوری فلفل سیاه و ۲ قاشق غذاخوری روغن مخلوط کنید تا سس مزه‌دارکننده یکدستی حاصل شود.؛تکه‌های مرغ را داخل مواد بریزید و خوب هم بزنید تا تمام سطح آن‌ها آغشته شود، روی ظرف را بپوشانید و ۶ تا ۲۴ ساعت در یخچال قرار دهید تا بافت مرغ کاملاً نرم، ترد و خوش‌عطر شود.؛هنگام سیخ‌کشیدن پیازهای چسبیده به تکه‌های مرغ را با دست جدا کنید تا روی حرارت نسوزند و طعم تلخ ندهند؛ گوشت‌ها را بدون فاصله زیاد به سیخ بکشید و روی حرارت ملایم تا متوسط زغال یا گریل مرتب بچرخانید تا مغزپخت و طلایی شوند و در دقایق پایانی با قلم‌مو کره زعفرانی بمالید.",
+"مرغ شکم‌پر مجلسی|Stuffed chicken|برای ۵ نفر،مرغ کامل ۱ عدد (حدود ۱٫۲ تا ۱٫۵ کیلوگرم)،مغز گردوی خردشده ½ لیوان،زرشک سیاه یا قرمز ½ لیوان،پیاز متوسط ۲ عدد،رب انار یا آلو بخارا ۲ قاشق غذاخوری،سبزی معطر شامل گشنیز و جعفری و نعنا ۱ لیوان خردشده،زعفران دم‌کرده ۳ قاشق غذاخوری،نمک ۱٫۵ قاشق چای‌خوری،فلفل سیاه ½ قاشق چای‌خوری،زردچوبه ۱ قاشق چای‌خوری،روغن ۴ قاشق غذاخوری|مرغ کامل را پاک و شسته و خشک کنید؛ در تابه ۲ قاشق روغن را روی حرارت متوسط گرم کنید و ۲ عدد پیاز نگینی خردشده را تا سبک و طلایی شدن تفت دهید، سپس ۱ لیوان سبزی خردشده را اضافه کنید و ۳ تا ۴ دقیقه تفت دهید تا عطر آن آزاد شود؛ در ادامه ½ لیوان مغز گردوی خردشده، ½ لیوان زرشک شسته‌شده، ۲ قاشق غذاخوری رب انار یا آلو بخارای خردشده، ۱ قاشق چای‌خوری نمک، ½ قاشق چای‌خوری فلفل سیاه و ½ قاشق چای‌خوری زردچوبه را اضافه کنید و ۲ دقیقه دیگر هم بزنید و کنار بگذارید تا کمی از داغی بیفتد.؛داخل شکم مرغ را با قاشق از مواد آماده پر کنید؛ مواد را خیلی محکم فشار ندهید تا جای تنفس و پخت داشته باشد و بازشدگی شکم مرغ را با نخ آشپزی مقاوم یا خلال دندان کاملاً ببندید.؛در کاسه‌ای کوچک ۲ قاشق روغن باقی‌مانده، ۳ قاشق غذاخوری زعفران دم‌کرده غلیظ و ½ قاشق چای‌خوری نمک و ½ قاشق چای‌خوری زردچوبه را مخلوط کنید و با قلم‌مو یا دست به تمام پوست بیرونی مرغ بمالید.؛مرغ را در قابلمه سنگین با کمی آب یا در فر از پیش گرم‌شده با دمای ۱۸۰ درجه سانتی‌گراد قرار دهید و حدود ۱٫۵ تا ۲ ساعت با حرارت ملایم بپزید تا گوشت کاملاً نرم، مغزپخت و پوست آن طلایی و خوش‌رنگ شود."
 ];
 
-let activeUrl = "";
+MAIN["چلو و کباب‌ها"] = [
+"چلوکوبیده|Koobideh kebab|برای ۴ نفر،گوشت گوسفند چرخ‌کرده ۳۵۰ گرم،گوشت گوساله چرخ‌کرده ۲۰۰ گرم،پیاز درشت ۱ عدد،نمک ۱ تا ۱٫۵ قاشق چای‌خوری،فلفل سیاه ½ قاشق چای‌خوری،زعفران دم‌کرده ۲ قاشق غذاخوری،سماق و کره برای سرو،گوجه‌فرنگی ۴ عدد،برنج ایرانی ۳ لیوان|پیاز درشت را با رنده ریز رنده کنید و داخل صافی یا پارچه تمیز بریزید و با فشار دست آب اضافی آن را کاملاً بگیرید؛ وجود آب زیاد در پیاز باعث ترک‌خوردن و ریختن کباب از روی سیخ می‌شود.؛گوشت گوسفند و گوساله که هر دو ترجیحاً دو بار چرخ شده‌اند را با تفاله پیاز، ۱ تا ۱٫۵ قاشق چای‌خوری نمک، ½ قاشق چای‌خوری فلفل سیاه و ۲ قاشق غذاخوری زعفران دم‌کرده در ظرف بزرگ بریزید و ۱۰ تا ۱۵ دقیقه با دست به صورت رفت‌وبرگشتی ورز دهید تا بافت گوشت کاملاً منسجم، یکدست و چسبنده شود.؛روی ظرف گوشت ورز داده‌شده را بپوشانید و ۳۰ تا ۶۰ دقیقه در یخچال استراحت دهید تا چربی و بافت گوشت در دمای خنک بهتر انسجام پیدا کند.؛کاسه‌ای آب سرد کنار دست بگذارید، کف دست را خیس کنید و گلوله‌ای به اندازه یک نارنگی کوچک بردارید و روی سیخ پهن باز کنید؛ سر و ته کباب را به سیخ بچسبانید و با انگشتان شیارهای منظم روی آن ایجاد کنید.؛کباب‌ها را روی زغال داغ و بی‌دود با فاصله مناسب قرار دهید و در ۸ تا ۱۰ دقیقه اول مرتب و سریع بچرخانید تا سطح آن سریع ببندد و آب گوشت خارج نشود، سپس همراه با چلو زعفرانی، کره، سماق و گوجه‌های کبابی سرو کنید.",
+"چلوگردن زعفرانی|Neck stew rice|برای ۴ نفر،گردن گوسفندی ۶۰۰ تا ۸۰۰ گرم،پیاز بزرگ ۲ عدد،زعفران دم‌کرده غلیظ ۳ تا ۴ قاشق غذاخوری،چوب دارچین ۱ تکه،زردچوبه ۱ قاشق چای‌خوری،نمک ۱٫۵ تا ۲ قاشق چای‌خوری،فلفل سیاه ½ قاشق چای‌خوری،روغن مایع یا کره ۴ قاشق غذاخوری،برنج ایرانی ۳ لیوان|تکه‌های گردن گوسفندی را بشویید و خشک کنید؛ در قابلمه مناسب ۲ قاشق غذاخوری روغن مایع را روی حرارت متوسط گرم کنید و گردن‌ها را از هر طرف حدود ۳ تا ۴ دقیقه تفت دهید تا سطح آن‌ها کمی طلایی و بسته شود.؛۱ قاشق چای‌خوری زردچوبه و ½ قاشق چای‌خوری فلفل سیاه را اضافه کنید و ۳۰ ثانیه هم بزنید، سپس ۲ عدد پیاز بزرگ خلالی یا درشت خردشده و ۱ تکه چوب دارچین را اضافه کنید و ۲ دقیقه تفت دهید.؛۴ تا ۵ لیوان آب جوش بریزید، صبر کنید تا به جوش آید و کف روی سطح آب را با قاشق کاملاً بگیرید؛ سپس شعله را کاملاً ملایم کنید، درِ قابلمه را بگذارید و ۲ تا ۲٫۵ ساعت بپزید تا بافت گردن کاملاً نرم و گوشت از استخوان جدا شود.؛در ۳۰ دقیقه پایانی ۱٫۵ تا ۲ قاشق چای‌خوری نمک، ۳ تا ۴ قاشق غذاخوری زعفران دم‌کرده غلیظ و ۲۰ گرم کره را اضافه کنید و بگذارید با حرارت ملایم بجوشد تا سس غلیظ و خوش‌رنگ شود؛ برنج را آبکش و دم کنید و همراه با گردن زعفرانی و سس غلیظ سرو نمایید.",
+"چلوماهی سرخ‌شده|Fried fish rice|برای ۴ نفر،ماهی سفید یا قزل‌آلا یا شیر تکه‌شده ۴ تکه (حدود ۶۰۰ تا ۷۰۰ گرم)،آرد سفید یا سبوس‌دار ۳ قاشق غذاخوری،سیر ۳ تا ۴ حبه،گشنیز یا جعفری خردشده ۲ قاشق غذاخوری،آبلیمو یا آب نارنج ۲ قاشق غذاخوری،زردچوبه ۱ قاشق چای‌خوری،نمک ۱٫۵ قاشق چای‌خوری،فلفل سیاه ½ قاشق چای‌خوری،روغن سرخ‌کردنی،برنج ایرانی ۳ لیوان|تکه‌های ماهی را با آب سرد بشویید، تیغ‌ها و خونابه‌های اضافی را تمیز کنید و با دستمال آشپزخانه کاملاً خشک کنید تا هنگام سرخ شدن روغن نپاشد و پوست ماهی برشته شود.؛در ظرفی ۳ تا ۴ حبه سیر له‌شده یا رنده‌شده، ۲ قاشق غذاخوری آبلیمو تازه یا آب نارنج، ۲ قاشق غذاخوری گشنیز یا جعفری ریز خردشده، ۱ قاشق چای‌خوری زردچوبه، ½ قاشق چای‌خوری فلفل سیاه و ۱٫۵ قاشق چای‌خوری نمک را مخلوط کنید و به تمام سطح تکه‌های ماهی بمالید و ۱ ساعت در یخچال استراحت دهید.؛پیش از سرخ کردن، سطح تکه‌های ماهی را کمی در ۳ قاشق غذاخوری آرد بغلتانید و اضافه آرد را بتکانید تا ماهی هنگام سرخ شدن وا نرود و پوستش ترد شود.؛در تابه نچسب مقدار مناسبی روغن بریزید و روی حرارت متوسط داغ کنید؛ ماهی‌ها را ابتدا از سمت پوست در روغن قرار دهید و هر طرف را ۵ تا ۷ دقیقه با حرارت متوسط سرخ کنید تا طلایی و کاملاً مغزپخت شود، سپس همراه با برنج زعفرانی، نارنج و سبزی خوردن سرو کنید.",
+"چلوگوشت مجلسی|Braided meat rice|برای ۴ نفر،گوشت سردست یا ران یا ماهیچه گوسفندی ۵۰۰ تا ۶۰۰ گرم،پیاز بزرگ ۲ عدد،زعفران دم‌کرده غلیظ ۳ قاشق غذاخوری،برگ بو یا چوب دارچین ۱ عدد،زردچوبه ۱ قاشق چای‌خوری،نمک ۱٫۵ قاشق چای‌خوری،فلفل سیاه ½ قاشق چای‌خوری،روغن مایع ۳ قاشق غذاخوری،برنج ایرانی ۳ لیوان|تکه‌های گوشت را بشویید و خشک کنید؛ در قابلمه ۳ قاشق غذاخوری روغن مایع را روی حرارت متوسط گرم کنید و گوشت‌ها را حدود ۶ تا ۸ دقیقه تفت دهید تا رنگ قرمزش کاملاً تغییر کند و آب اولیه آن کشیده شود.؛۱ قاشق چای‌خوری زردچوبه و ½ قاشق چای‌خوری فلفل سیاه را اضافه کنید و ۳۰ ثانیه هم بزنید تا عطر ادویه‌ها آزاد شود، سپس ۲ عدد پیاز بزرگ خردشده و ۱ عدد برگ بو یا چوب دارچین را اضافه کنید و ۲ دقیقه تفت دهید.؛۴ لیوان آب جوش بریزید، کف روی آب را در صورت تشکیل شدن بگیرید، حرارت را ملایم کنید و درِ قابلمه را بگذارید تا حدود ۲ ساعت با حرارت ملایم بپزید و گوشت کاملاً نرم و لطیف شود.؛در ۲۰ دقیقه پایانی ۱٫۵ قاشق چای‌خوری نمک و ۳ قاشق غذاخوری زعفران دم‌کرده غلیظ را اضافه کنید تا آب گوشت غلیظ، خوش‌عطر و خوش‌رنگ شود؛ برنج را آبکش و دم کنید و همراه با گوشت و سس زعفرانی سرو نمایید.",
+"کباب برگ|Kabab barg|برای ۴ نفر،فیله یا راسته گوسفندی تمیز ۵۰۰ گرم،پیاز متوسط ۱ تا ۲ عدد،آبلیمو تازه ۲ تا ۳ قاشق غذاخوری،زعفران دم‌کرده غلیظ ۳ قاشق غذاخوری،نمک ۱ قاشق چای‌خوری،فلفل سیاه ½ قاشق چای‌خوری،روغن مایع یا کره ۳۰ گرم|فیله یا راسته گوسفندی را که چربی و غشای سفت اضافی آن گرفته شده به صورت ورقه‌های نازک و یک‌اندازه برش بزنید و با بیفتک‌کوب به آرامی بکوبید تا ضخامت آن یکدست و بافت گوشت نرم شود.؛در کاسه‌ای ۱ تا ۲ عدد پیاز رنده‌شده (همراه با آب پیاز)، ۲ تا ۳ قاشق غذاخوری آبلیمو تازه، ۳ قاشق غذاخوری زعفران دم‌کرده غلیظ، ½ قاشق چای‌خوری فلفل سیاه و ۱ قاشق غذاخوری روغن مایع را مخلوط کنید؛ ورقه‌های گوشت را داخل مواد بخوابانید و ۲ تا ۴ ساعت در یخچال قرار دهید تا کاملاً مزه‌دار و لطیف شوند.؛گوشت‌ها را با حالت چین‌خورده و منظم روی سیخ بکشید؛ ۱ قاشق چای‌خوری نمک را نزدیک زمان پخت روی گوشت‌ها بپاشید تا پیش از کباب شدن آب گوشت خارج نشود و گوشت خشک نگردد.؛سیخ‌ها را روی زغال کاملاً داغ و بی‌دود با حرارت تند و کوتاه حدود ۶ تا ۸ دقیقه بچرخانید و بپزید تا سطح آن برشته و مغز گوشت آبدار بماند و بلافاصله با کره و برنج سرو کنید.",
+"کباب چنجه|Chenjeh kabab|برای ۴ نفر،گوشت راسته یا فیله گوسفندی ۵۰۰ گرم،پیاز متوسط ۱ عدد،ماست ۲ قاشق غذاخوری،آبلیمو یا روغن زیتون ۲ قاشق غذاخوری،نمک ۱ قاشق چای‌خوری،فلفل سیاه ½ قاشق چای‌خوری،زعفران دم‌کرده ۲ قاشق غذاخوری|گوشت راسته یا فیله گوسفندی را به صورت قطعات مکعبی حدود ۲٫۵ تا ۳ سانتی‌متری برش بزنید تا اندازه آن‌ها یکسان باشد و هم‌زمان مغزپخت شوند.؛در ظرفی ۱ عدد پیاز رنده‌شده یا خلالی ریز، ۲ قاشق غذاخوری ماست، ۲ قاشق غذاخوری زعفران دم‌کرده، ½ قاشق چای‌خوری فلفل سیاه و ۲ قاشق غذاخوری آبلیمو یا روغن زیتون را با هم مخلوط کنید؛ قطعات گوشت را به این مایه آغشته کنید و ۴ تا ۶ ساعت در یخچال استراحت دهید تا کاملاً نرم و خوش‌عطر شود.؛۱ قاشق چای‌خوری نمک را اضافه کنید، قطعات گوشت را بدون پیازهای چسبیده به سیخ بکشید و روی زغال داغ حدود ۱۰ تا ۱۲ دقیقه با چرخاندن مداوم کباب کنید تا طلایی و آبدار شود."
+];
 
-/* نمایش پنجره تأیید خروج */
-function showExitConfirm() {
-  document.getElementById("exitConfirm").classList.add("show");
-}
+MAIN["غذاهای برنجی"] = [
+"عدس‌پلو مجلسی|Adas polo|برای ۴ نفر،برنج ایرانی ۳ لیوان،عدس ریز ۱ لیوان،کشمش پلویی ۱ لیوان،خرما بدون هسته ۸ تا ۱۰ عدد،پیاز متوسط ۳ عدد،پودر دارچین ½ قاشق چای‌خوری،زعفران دم‌کرده ۲ قاشق غذاخوری،نمک ۲ قاشق چای‌خوری،روغن مایع ۶ قاشق غذاخوری|عدس ریز پاک‌شده و شسته‌شده را در قابلمه با ۳ لیوان آب روی حرارت متوسط قرار دهید و حدود ۱۰ تا ۱۲ دقیقه بجوشانید تا نیم‌پز شود؛ مراقب باشید بیش از حد نرم نشود و له نگردد، سپس آبکش کنید و با کمی آب سرد بشویید تا رنگ تیره آن کمتر شود.؛۳ عدد پیاز متوسط را خلالی نازک خرد کنید و با ۴ قاشق غذاخوری روغن مایع در تابه روی حرارت ملایم تا متوسط سرخ کنید تا طلایی و برشته شوند؛ نیمی از پیاز داغ را برای تزیین کنار بگذارید.؛۱ لیوان کشمش پلویی شسته‌شده و خشک‌شده را با ½ قاشق چای‌خوری پودر دارچین، کمی نمک و بقیه پیاز داغ در ۲ قاشق روغن باقی‌مانده فقط ۱ تا ۲ دقیقه تفت دهید تا کشمش‌ها پف کنند و نسوزند.؛برنج شسته‌شده و خیس‌خورده را با بقیه نمک در آب جوش نیم‌پز و آبکش کنید، سپس کف قابلمه را چرب کرده و ته‌دیگ بچینید و لایه‌لایه برنج، عدس و مخلوط کشمش و دارچین بریزید؛ روی برنج زعفران دم‌کرده بدهید و ۴۰ تا ۴۵ دقیقه با حرارت ملایم دم کنید و در دیس با پیاز داغ، خرماهای بدون هسته و زعفران سرو نمایید.",
+"استامبولی‌پلو|Estamboli polo|برای ۵ نفر،برنج ایرانی ۳ لیوان،سیب‌زمینی متوسط ۳ عدد،گوجه‌فرنگی رسیده ۳ تا ۴ عدد،رب گوجه‌فرنگی ۱٫۵ قاشق غذاخوری،پیاز متوسط ۱ عدد،گوشت چرخ‌کرده ۲۰۰ گرم (اختیاری)،زردچوبه ۱ قاشق چای‌خوری،نمک ۲ قاشق چای‌خوری،فلفل سیاه ½ قاشق چای‌خوری،روغن مایع ۵ قاشق غذاخوری|در قابلمه مناسب ۳ قاشق غذاخوری روغن مایع را گرم کنید و ۱ عدد پیاز نگینی خردشده را روی حرارت متوسط حدود ۵ دقیقه تفت دهید تا سبک و شفاف شود؛ در صورت استفاده از ۲۰۰ گرم گوشت چرخ‌کرده، آن را اضافه کنید و تا تغییر رنگ کامل سرخ کنید، سپس ۱ قاشق چای‌خوری زردچوبه و ½ قاشق چای‌خوری فلفل سیاه بزنید و ۳۰ ثانیه هم بزنید.؛۳ عدد سیب‌زمینی متوسط نگینی خردشده، ۳ تا ۴ عدد گوجه‌فرنگی رسیده نگینی یا رنده‌شده و ۱٫۵ قاشق غذاخوری رب گوجه‌فرنگی را اضافه کنید و ۵ تا ۷ دقیقه روی حرارت متوسط تفت دهید تا رنگ رب باز شود و بوی خامی آن گرفته شود.؛۳ لیوان برنج شسته‌شده و خیس‌خورده را به همراه ۲ قاشق چای‌خوری نمک و حدود ۳٫۵ تا ۴ لیوان آب جوش داخل قابلمه بریزید، یک‌بار آرام هم بزنید تا مواد پخش شوند و روی حرارت متوسط بپزید تا آب برنج کاملاً کشیده شود و حفره‌های بخار روی سطح آن ظاهر شوند.؛۲ قاشق غذاخوری روغن مایع باقی‌مانده را روی برنج بدهید، برنج را کمی وسط قابلمه جمع کنید، درِ قابلمه را با دم‌کنی ببندید و ۴۰ تا ۴۵ دقیقه با حرارت ملایم دم کنید تا دانه‌های برنج و سیب‌زمینی کاملاً جا بیفتند.",
+"لوبیاپلو|Loobia polo|برای ۵ نفر،برنج ایرانی ۳ لیوان،لوبیا سبز تازه ۳۰۰ گرم،گوشت چرخ‌کرده ۲۵۰ تا ۳۰۰ گرم،رب گوجه‌فرنگی ۲ قاشق غذاخوری،پیاز متوسط ۱ عدد،پودر دارچین ½ قاشق چای‌خوری،زردچوبه ½ قاشق چای‌خوری،نمک ۲ قاشق چای‌خوری،فلفل سیاه ¼ قاشق چای‌خوری،زعفران دم‌کرده ۲ قاشق غذاخوری،روغن مایع ۵ قاشق غذاخوری|سر و ته ۳۰۰ گرم لوبیا سبز تازه را بگیرید و به قطعات حدود ۱٫۵ تا ۲ سانتی‌متری خرد کنید، سپس در تابه با کمی روغن روی حرارت متوسط حدود ۸ تا ۱۰ دقیقه تفت دهید تا سبک و خوش‌رنگ شوند.؛در تابه دیگر ۱ عدد پیاز نگینی را با ۲ قاشق غذاخوری روغن تفت دهید تا سبک شود، سپس ۲۵۰ تا ۳۰۰ گرم گوشت چرخ‌کرده را اضافه کنید و تا سرخ شدن و باز شدن دانه‌های گوشت تفت دهید؛ ½ قاشق چای‌خوری زردچوبه، ¼ قاشق چای‌خوری فلفل سیاه و ½ قاشق چای‌خوری پودر دارچین بزنید و ۱ دقیقه هم بزنید، سپس ۲ قاشق غذاخوری رب گوجه‌فرنگی را اضافه کنید و ۲ دقیقه تفت دهید تا رنگ رب باز شود.؛لوبیا سبز تفت‌داده را با کمی نمک و نصف استکان آب به مخلوط گوشت اضافه کنید و حدود ۱۰ تا ۱۵ دقیقه با حرارت ملایم بپزید تا لوبیاها کاملاً نرم شوند و آب اضافی آن کشیده شود.؛برنج را با بقیه نمک در آب جوش نیم‌پز و آبکش کنید، کف قابلمه را چرب کرده و ته‌دیگ بچینید و لایه‌لایه برنج، مایه لوبیا و گوشت و ۲ قاشق غذاخوری زعفران دم‌کرده بریزید و ۴۰ تا ۴۵ دقیقه با حرارت ملایم دم کنید.",
+"باقالی‌پلو با ماهیچه|Baghali polo|برای ۴ نفر،برنج ایرانی ۳ لیوان،باقالی سبز پاک‌شده ۲ لیوان،شوید تازه خردشده ۱ تا ۱٫۵ لیوان،ماهیچه گوسفندی ۳ تا ۴ عدد،پیاز متوسط ۱ عدد،زعفران دم‌کرده ۳ قاشق غذاخوری،پودر دارچین ½ قاشق چای‌خوری،نمک ۲ قاشق چای‌خوری،فلفل سیاه ¼ قاشق چای‌خوری،روغن مایع ۴ قاشق غذاخوری|ماهیچه‌های گوسفندی را بشویید و با ۲ قاشق روغن، ۱ عدد پیاز، ½ قاشق چای‌خوری پودر دارچین، ¼ قاشق چای‌خوری فلفل سیاه، ۱ قاشق چای‌خوری نمک و ۴ لیوان آب جوش در قابلمه قرار دهید و پس از گرفتن کف، روی حرارت ملایم حدود ۲ تا ۲٫۵ ساعت بپزید تا گوشت کاملاً نرم شود و سس غلیظی باقی بماند.؛۲ لیوان باقالی سبز پاک‌شده را در قابلمه آب جوش حدود ۳ تا ۵ دقیقه بجوشانید تا کمی نرم شود و بلافاصله آبکش کنید تا رنگ سبز و بافت آن حفظ شود و له نشود.؛برنج شسته‌شده و خیس‌خورده را با بقیه نمک در آب جوش نیم‌پز و آبکش کنید، کف قابلمه را چرب کرده و ته‌دیگ بچینید و لایه‌لایه برنج، باقالی، ۱ تا ۱٫۵ لیوان شوید تازه خردشده و کمی زعفران دم‌کرده بریزید.؛درِ قابلمه را با دم‌کنی ببندید و ۴۰ دقیقه با حرارت ملایم دم کنید و در دیس همراه با ماهیچه‌های زعفرانی و سس غلیظ سرو نمایید.",
+"کلم‌پلو شیرازی|Kalam polo|برای ۵ نفر،برنج ایرانی ۳ لیوان،کلم سفید ریز خردشده ۳۰۰ گرم،گوشت چرخ‌کرده ۲۵۰ تا ۳۰۰ گرم،سبزی کلم‌پلو ۱٫۵ لیوان خردشده،پیاز متوسط ۱ عدد،زردچوبه ½ قاشق چای‌خوری،نمک ۲ قاشق چای‌خوری،فلفل سیاه ¼ قاشق چای‌خوری،زعفران دم‌کرده ۲ قاشق غذاخوری،روغن مایع ۵ قاشق غذاخوری|۱ عدد پیاز نگینی را در ۲ قاشق روغن تفت دهید تا سبک شود، سپس گوشت چرخ‌کرده را اضافه کنید و تا سرخ شدن و باز شدن دانه‌های گوشت تفت دهید؛ ½ قاشق چای‌خوری زردچوبه و ¼ قاشق چای‌خوری فلفل سیاه بزنید و ۳۰ ثانیه هم بزنید.؛۳۰۰ گرم کلم سفید ریز خردشده را در تابه با ۱ قاشق روغن روی حرارت متوسط حدود ۱۰ دقیقه تفت دهید تا سبک شود، سپس ۱٫۵ لیوان سبزی کلم‌پلو خردشده را اضافه کنید و ۵ دقیقه دیگر تفت دهید تا عطر سبزی آزاد شود و آن را با گوشت و نمک مخلوط کنید.؛برنج را با نمک نیم‌پز و آبکش کنید، کف قابلمه را با ته‌دیگ بچینید و لایه‌لایه برنج، مواد کلم و گوشت و ۲ قاشق غذاخوری زعفران دم‌کرده بریزید و ۴۰ دقیقه با حرارت ملایم دم کنید.",
+"چلو زعفرانی ایرانی|Persian steamed rice|برای ۴ نفر،برنج ایرانی ۳ لیوان،نمک برای خیساندن ۳ قاشق غذاخوری،نمک برای جوشاندن ۲ قاشق غذاخوری،آب ۸ تا ۹ لیوان،روغن مایع ۴ قاشق غذاخوری،کره ۳۰ تا ۴۰ گرم،زعفران دم‌کرده غلیظ ۳ تا ۴ قاشق غذاخوری،نان لواش یا سیب‌زمینی برای ته‌دیگ|۳ لیوان برنج ایرانی مرغوب را ۳ تا ۴ بار با دست به آرامی بشویید تا زلالی آب بیشتر شود، سپس با ۳ قاشق غذاخوری نمک و آب ولرم ۱٫۵ تا ۲ ساعت خیس کنید تا دانه‌ها قد بکشند.؛۸ تا ۹ لیوان آب را در قابلمه بزرگ روی حرارت زیاد بجوشانید و ۲ قاشق غذاخوری نمک را اضافه کنید؛ برنج خیس‌خورده را آبکش کرده و آرام داخل آب جوش بریزید.؛۷ تا ۱۰ دقیقه بجوشانید و هر از گاهی یک دانه برنج را بین دو انگشت فشار دهید؛ وقتی اطراف دانه نرم شده و مغز وسط آن کمی سفت ماند، آبکش کنید و یک آب ولرم سریع روی آن بگیرید تا لعاب اضافه گرفته شود.؛کف قابلمه را با ۴ قاشق روغن مایع و ۳ قاشق آب چرب کنید، نان لواش یا ورقه‌های سیب‌زمینی برای ته‌دیگ بچینید و برنج را به صورت هرمی بریزید و با دسته کفگیر ۵ سوراخ در برنج ایجاد کنید تا بخار به راحتی عبور کند.؛۱۰ دقیقه روی حرارت زیاد قرار دهید تا بخار کامل بلند شود؛ سپس ۳۰ تا ۴۰ گرم کره را روی برنج بگذارید، درِ قابلمه را با دم‌کنی بپوشانید و ۳۰ تا ۴۵ دقیقه با حرارت ملایم دم کنید و هنگام کشیدن با ۳ تا ۴ قاشق غذاخوری زعفران دم‌کرده سرو نمایید."
+];
 
-/* بستن پنجره تأیید خروج */
-function hideExitConfirm() {
-  document.getElementById("exitConfirm").classList.remove("show");
-}
+MAIN["خورشت‌ها"] = [
+"قورمه‌سبزی اصیل|Ghormeh sabzi stew|برای ۵ تا ۶ نفر،سبزی قورمه شامل تره و جعفری و گشنیز و شنبلیله ریز خردشده ۶۰۰ گرم (حدود ۵۰٪ تره، ۲۵٪ جعفری، ۱۵٪ گشنیز و ۱۰٪ شنبلیله)،گوشت گوسفند یا گوساله خورشتی ۵۰۰ گرم،لوبیا قرمز درشت ۱ لیوان (۲۰۰ گرم)،پیاز زرد متوسط ۲ عدد،لیمو عمانی ۴ تا ۵ عدد،زردچوبه ۱ قاشق چای‌خوری پر،نمک ۲ قاشق چای‌خوری،فلفل سیاه آسیاب‌شده ½ قاشق چای‌خوری،روغن مایع یا روغن حیوانی ۶ قاشق غذاخوری،آب جوش ۶ تا ۷ لیوان|لوبیا قرمز را پاک کنید و از شب قبل در ۴ لیوان آب سرد بخیسانید و ۱ تا ۲ بار آبش را عوض کنید تا نفخش گرفته شود و هنگام پخت پوست آن ترک نخورد.؛۲ عدد پیاز متوسط را نگینی بسیار ریز خرد کنید، در قابلمه ۳ قاشق غذاخوری روغن بریزید و روی حرارت متوسط ۸ تا ۱۰ دقیقه تفت دهید تا کاملاً سبک و طلایی روشن شوند.؛۵۰۰ گرم گوشت خورشتی را به پیاز اضافه کنید و حدود ۱۰ دقیقه روی حرارت متوسط تفت دهید تا رنگ قرمزش کاملاً تغییر کند و آب اضافه آن کشیده شود.؛حالا ۱ قاشق چای‌خوری پر زردچوبه و ½ قاشق چای‌خوری فلفل سیاه را به گوشت و پیاز اضافه کنید و حدود ۱ دقیقه هم بزنید تا ادویه‌ها در روغن باز شوند و بوی خامی آن‌ها برود.؛۶ لیوان آب جوش و لوبیای خیس‌خورده و آبکش‌شده را داخل قابلمه بریزید، صبر کنید تا به جوش آید و کف روی آن را بگیرید، سپس درِ قابلمه را بگذارید و با حرارت ملایم ۱ ساعت بپزید تا گوشت و لوبیا نیم‌پز شوند.؛۶۰۰ گرم سبزی ریز خردشده را در تابه‌ای جداگانه با ۳ قاشق غذاخوری روغن روی حرارت ملایم ۲۰ تا ۲۵ دقیقه مرتب هم بزنید تا رنگش تیره و زیتونی شود و عطر سبزی و شنبلیله بلند شود بدون آنکه بسوزد.؛سبزی تفت‌داده را به قابلمه گوشت و لوبیا اضافه کنید و خوب هم بزنید؛ ۴ تا ۵ عدد لیمو عمانی را با چنگال چند سوراخ ریز بزنید (در صورت تمایل ۱۰ دقیقه در آب جوش بخیسانید تا تلخی آن کم شود) و داخل خورشت بیندازید.؛در این مرحله ۲ قاشق چای‌خوری نمک اضافه کنید، درِ قابلمه را نیمه‌باز یا بسته بگذارید و ۱ تا ۱٫۵ ساعت با حرارت بسیار ملایم بپزید تا خورشت کاملاً جا بیفتد و روغن روی آن جمع شود.",
+"قیمه مجلسی|Gheimeh stew|برای ۵ نفر،گوشت گوسفند یا گوساله خورشتی ۴۵۰ گرم،لپه زرد ۱ لیوان (۲۰۰ گرم)،پیاز متوسط ۲ عدد،رب گوجه‌فرنگی ۲٫۵ قاشق غذاخوری،لیمو عمانی ۳ تا ۴ عدد،زردچوبه ۱ قاشق چای‌خوری،نمک ۲ قاشق چای‌خوری،فلفل سیاه ½ قاشق چای‌خوری،پودر دارچین ½ قاشق چای‌خوری،روغن مایع ۵ قاشق غذاخوری،سیب‌زمینی متوسط ۲ تا ۳ عدد،آب جوش ۵ لیوان|۱ لیوان لپه زرد را بشویید و حدود ۲ ساعت در آب ولرم خیس کنید تا کمی نرم شود و تلخی احتمالی آن گرفته شود، سپس آبکش کنید.؛۲ عدد پیاز متوسط را نگینی خرد کنید و در قابلمه با ۳ قاشق غذاخوری روغن روی حرارت متوسط حدود ۸ دقیقه تفت دهید تا سبک و طلایی شوند.؛۴۵۰ گرم گوشت خورشتی را اضافه کنید و حدود ۸ تا ۱۰ دقیقه تفت دهید تا کاملاً تغییر رنگ دهد و آب اولیه‌اش کشیده شود.؛۱ قاشق چای‌خوری زردچوبه و ½ قاشق چای‌خوری فلفل سیاه را به گوشت اضافه کنید و حدود ۱ دقیقه هم بزنید تا عطر ادویه‌ها در روغن آزاد شود.؛۲٫۵ قاشق غذاخوری رب گوجه‌فرنگی را وسط قابلمه یا کنار گوشت بریزید و ۲ تا ۳ دقیقه روی حرارت ملایم تفت دهید تا رنگ قرمز باز کند و بوی خامی رب از بین برود.؛۵ لیوان آب جوش را به قابلمه اضافه کنید، درِ قابلمه را بگذارید و با حرارت ملایم حدود ۱ ساعت بپزید تا گوشت نیم‌پز شود.؛لپه آبکش‌شده و ۳ تا ۴ عدد لیمو عمانی سوراخ‌شده را به خورشت اضافه کنید؛ حالا ۲ قاشق چای‌خوری نمک و ½ قاشق چای‌خوری پودر دارچین را اضافه کنید و به آرامی هم بزنید تا لپه‌ها له نشوند.؛۱ تا ۱٫۵ ساعت دیگر روی حرارت ملایم بپزید تا لپه‌ها کاملاً پخته و لعاب‌دار شوند و روغن خورشت روی آن جمع شود؛ در این زمان ۲ تا ۳ عدد سیب‌زمینی را خلالی کنید و در ۲ قاشق روغن باقی‌مانده سرخ کنید و هنگام سرو روی قیمه بریزید.",
+"خورشت قیمه‌بادمجان|Khoresh bademjan|برای ۵ نفر،بادمجان قلمی ۴ تا ۵ عدد،گوشت خورشتی ۴۰۰ گرم،لپه ¾ لیوان،پیاز متوسط ۲ عدد،رب گوجه‌فرنگی ۲ قاشق غذاخوری،لیمو عمانی ۲ تا ۳ عدد،زردچوبه ۱ قاشق چای‌خوری،نمک ۲ قاشق چای‌خوری،فلفل سیاه ½ قاشق چای‌خوری،پودر دارچین ½ قاشق چای‌خوری،روغن مایع ۷ قاشق غذاخوری،آب جوش ۴٫۵ لیوان|بادمجان‌های قلمی را راه‌راه پوست بگیرید، به صورت حلقه‌ای یا نیم‌دایره برش بزنید، ۱ قاشق چای‌خوری نمک روی آن‌ها بپاشید و ۳۰ دقیقه در آبکش قرار دهید تا تلخی و آب اضافی آن خارج شود، سپس با دستمال خشک کنید و در تابه با ۳ قاشق روغن سرخ کنید تا طلایی شوند و کنار بگذارید.؛در قابلمه ۲ عدد پیاز نگینی را با ۲ قاشق روغن تفت دهید تا طلایی شوند؛ ۴۰۰ گرم گوشت خورشتی را اضافه کنید و ۸ دقیقه تفت دهید، سپس ۱ قاشق چای‌خوری زردچوبه و ½ قاشق چای‌خوری فلفل سیاه بزنید و ۳۰ ثانیه هم بزنید و ۲ قاشق غذاخوری رب گوجه‌فرنگی را ۲ دقیقه تفت دهید تا رنگ باز کند.؛۴٫۵ لیوان آب جوش بریزید، درِ قابلمه را بگذارید و ۱ ساعت روی حرارت ملایم بپزید؛ سپس ¾ لیوان لپه خیس‌خورده، ۲ تا ۳ عدد لیمو عمانی سوراخ‌شده، ۱ قاشق چای‌خوری نمک باقی‌مانده و ½ قاشق چای‌خوری پودر دارچین را اضافه کنید و ۴۵ دقیقه ملایم بپزید.؛بادمجان‌های سرخ‌شده را روی خورشت بچینید و ۲۰ تا ۳۰ دقیقه دیگر با حرارت بسیار ملایم و بدون هم‌زدن زیاد بپزید تا بادمجان‌ها فرم خود را حفظ کنند و خورشت کاملاً جا بیفتد.",
+"فسنجان گردویی|Fesenjan stew|برای ۵ نفر،مغز گردوی تازه و مرغوب ۳۰۰ گرم،رب انار طبیعی و غلیظ ۱۵۰ گرم،مرغ ۶۰۰ گرم یا گوشت قلقلی ۴۰۰ گرم،پیاز متوسط ۲ عدد،شکر ۱ تا ۲ قاشق غذاخوری،زردچوبه ۱ قاشق چای‌خوری،نمک ۱٫۵ قاشق چای‌خوری،فلفل سیاه ½ قاشق چای‌خوری،روغن ۳ قاشق غذاخوری،آب سرد یا جوش ۴ تا ۵ لیوان،زعفران دم‌کرده غلیظ ۲ قاشق غذاخوری|۳۰۰ گرم مغز گردو را در آسیاب یا غذاساز بریزید و پالس بزنید تا کاملاً ریز و یکدست شوند و کمی روغن پس بدهند؛ اگر گردو خیلی کهنه باشد روغن کمتری پس می‌دهد پس از گردوی تازه استفاده کنید.؛پودر گردو را در قابلمه خشک بدون روغن روی حرارت بسیار ملایم ۵ تا ۷ دقیقه هم بزنید و تفت دهید تا بوی خام آن گرفته شود و عطر گردو بلند شود، مراقب باشید نسوزد و تلخ نشود.؛در تابه دیگر ۲ عدد پیاز رنده‌شده را با ۳ قاشق غذاخوری روغن تفت دهید تا طلایی شوند؛ ۱ قاشق چای‌خوری زردچوبه و ½ قاشق چای‌خوری فلفل سیاه را اضافه کنید و ۱ دقیقه هم بزنید؛ ۶۰۰ گرم مرغ یا ۴۰۰ گرم گوشت قلقلی را اضافه کنید و حدود ۸ تا ۱۰ دقیقه تفت دهید تا رنگ بگیرند.؛۴ لیوان آب سرد یا ولرم را به پودر گردو و مرغ اضافه کنید، درِ قابلمه را ببندید و ۱٫۵ ساعت با حرارت ملایم بپزید و هر ۱۵ تا ۲۰ دقیقه هم بزنید تا ته نگیرد و مغز گردو باز شود.؛۱۵۰ گرم رب انار طبیعی و غلیظ، ۱ تا ۲ قاشق غذاخوری شکر (بسته به ترش یا شیرین بودن رب انار) و ۱٫۵ قاشق چای‌خوری نمک را اضافه کنید و خوب هم بزنید.؛۱ تا ۱٫۵ ساعت دیگر روی شعله بسیار ملایم بپزید تا خورشت غلیظ و تیره شود و روغن گردو روی آن جمع شود؛ در ۱۰ دقیقه آخر ۲ قاشق غذاخوری زعفران دم‌کرده را اضافه کنید و سرو نمایید.",
+"خورشت بامیه|Khoresh bamieh|برای ۴ نفر،بامیه قلمی و تازه ۳۰۰ گرم،گوشت گوسفند یا گوساله خورشتی ۳۵۰ گرم،پیاز متوسط ۱ عدد،رب گوجه‌فرنگی ۱٫۵ قاشق غذاخوری،سیر تازه ۳ تا ۴ حبه،آبغوره طبیعی ۳ قاشق غذاخوری،زردچوبه ½ قاشق چای‌خوری،نمک ۱٫۵ قاشق چای‌خوری،فلفل سیاه ¼ قاشق چای‌خوری،روغن مایع ۶ قاشق غذاخوری،آب جوش ۳٫۵ لیوان،سرکه سفید ۲ قاشق غذاخوری|سرِ مخروطی بامیه‌ها را با چاقو به صورت مخروطی بچینید اما به بخش داخلی آن آسیب نزنید تا لعاب بامیه‌ها بیش از حد خارج نشود؛ ۱۰ دقیقه در آب و ۲ قاشق سرکه سفید بخیسانید، آبکشی کنید و روی دستمال کاملاً خشک نمایید.؛در تابه ۳ قاشق روغن بریزید و بامیه‌ها را ۵ تا ۶ دقیقه روی حرارت متوسط تفت دهید تا سبک و خوش‌رنگ شوند و کنار بگذارید.؛در قابلمه ۱ عدد پیاز نگینی را با ۲ قاشق روغن تفت دهید؛ ۳۵۰ گرم گوشت خورشتی را اضافه کنید و ۸ دقیقه تفت دهید، سپس ½ قاشق چای‌خوری زردچوبه و ¼ قاشق چای‌خوری فلفل سیاه را اضافه کنید و ۳۰ ثانیه هم بزنید.؛۳ تا ۴ حبه سیر رنده‌شده و ۱٫۵ قاشق غذاخوری رب گوجه‌فرنگی را اضافه کنید و ۲ دقیقه تفت دهید تا رنگ رب باز شود؛ سپس ۳٫۵ لیوان آب جوش بریزید، درِ قابلمه را بگذارید و ۱ ساعت با حرارت ملایم بپزید تا گوشت نرم شود.؛بامیه‌های سرخ‌شده، ۳ قاشق غذاخوری آبغوره طبیعی و ۱٫۵ قاشق چای‌خوری نمک را به آرامی به خورشت اضافه کنید و ۳۰ تا ۴۰ دقیقه دیگر با شعله ملایم و هم‌زدن کم بپزید تا بامیه‌ها له نشوند و خورشت جا بیفتد.",
+"خورشت کرفس|Khoresh karafs|برای ۵ نفر،ساقه و برگ لطیف کرفس ۵ تا ۶ ساقه متوسط،سبزی خورشتی شامل جعفری و نعنا ۳۰۰ گرم،گوشت خورشتی ۴۰۰ تا ۵۰۰ گرم،پیاز متوسط ۱ عدد،لیمو عمانی ۲ تا ۳ عدد،زردچوبه ۱ قاشق چای‌خوری،نمک ۱٫۵ قاشق چای‌خوری،فلفل سیاه ½ قاشق چای‌خوری،روغن مایع ۶ قاشق غذاخوری،آب جوش ۵ لیوان|۱ عدد پیاز نگینی را در قابلمه با ۲ قاشق روغن تفت دهید تا سبک شود؛ ۴۰۰ تا ۵۰۰ گرم گوشت خورشتی را اضافه کنید و ۸ تا ۱۰ دقیقه تفت دهید تا تغییر رنگ دهد.؛۱ قاشق چای‌خوری زردچوبه و ½ قاشق چای‌خوری فلفل سیاه را اضافه کنید و ۳۰ ثانیه هم بزنید؛ سپس ۵ لیوان آب جوش بریزید، کف روی آب را بگیرید و ۱ ساعت با حرارت ملایم بپزید.؛الیاف سفت ساقه‌های کرفس را بگیرید و به قطعات حدود ۲ سانتی‌متری خرد کنید؛ در تابه ۲ قاشق روغن بریزید و کرفس‌ها را ۱۰ تا ۱۵ دقیقه روی حرارت متوسط تفت دهید تا کمی طلایی و خوش‌عطر شوند.؛در تابه دیگر ۳۰۰ گرم جعفری و نعنای ریز خردشده را با ۲ قاشق روغن حدود ۱۵ دقیقه تفت دهید تا رنگش کمی تیره و عطرش آزاد شود اما نسوزد.؛کرفس تفت‌داده، سبزی سرخ‌شده، ۲ تا ۳ عدد لیمو عمانی سوراخ‌شده و ۱٫۵ قاشق چای‌خوری نمک را به قابلمه گوشت اضافه کنید و ۱ ساعت دیگر روی حرارت ملایم بپزید تا ساقه‌ها نرم و خورشت جاافتاده شود.",
+"خورشت آلو اسفناج|Khoresh aloo esfenaj|برای ۵ نفر،برگ اسفناج تازه ۵۰۰ گرم،آلو خورشتی ۱۰ تا ۱۲ عدد،گوشت خورشتی ۴۰۰ گرم،پیاز متوسط ۲ عدد،زردچوبه ۱ قاشق چای‌خوری،نمک ۱٫۵ قاشق چای‌خوری،فلفل سیاه ¼ قاشق چای‌خوری،آبلیمو یا آبغوره ۲ قاشق غذاخوری،شکر ۱ قاشق چای‌خوری،روغن مایع ۵ قاشق غذاخوری،آب جوش ۴ لیوان|۲ عدد پیاز خردشده را با ۲ قاشق روغن تفت دهید تا طلایی شوند؛ ۴۰۰ گرم گوشت خورشتی را اضافه کنید و ۸ تا ۱۰ دقیقه تفت دهید تا رنگ بگیرد.؛۱ قاشق چای‌خوری زردچوبه و ¼ قاشق چای‌خوری فلفل سیاه را اضافه کنید و ۳۰ ثانیه هم بزنید؛ سپس ۴ لیوان آب جوش بریزید و ۱ ساعت با حرارت ملایم بپزید تا گوشت نیم‌پز شود.؛۵۰۰ گرم برگ اسفناج تازه را خوب بشویید و درشت خرد کنید؛ در تابه با ۳ قاشق روغن روی حرارت متوسط ۱۵ تا ۲۰ دقیقه تفت دهید تا آب اضافی آن کشیده شود و حجمش کم شود.؛۱۰ تا ۱۲ عدد آلو خورشتی را ۱۵ دقیقه در آب ولرم خیس کنید و همراه با اسفناج سرخ‌شده و ۱٫۵ قاشق چای‌خوری نمک به گوشت اضافه کنید.؛۳۰ تا ۴۰ دقیقه با حرارت ملایم بپزید تا خورشت لعاب بگیرد و در ۱۰ دقیقه پایانی ۲ قاشق غذاخوری آبلیمو یا آبغوره و ۱ قاشق چای‌خوری شکر برای تعادل طعم اضافه کنید.",
+"خورشت به|Khoresh beh|برای ۵ نفر،به رسیده و خوش‌عطر ۲ عدد بزرگ،گوشت خورشتی ۴۰۰ گرم،پیاز متوسط ۲ عدد،شکر ۲ قاشق غذاخوری،آبلیمو تازه ۲ قاشق غذاخوری،زردچوبه ۱ قاشق چای‌خوری،نمک ۱٫۵ قاشق چای‌خوری،فلفل سیاه ¼ قاشق چای‌خوری،زعفران دم‌کرده ۲ قاشق غذاخوری،روغن ۵ قاشق غذاخوری،آب جوش ۳٫۵ لیوان|۲ عدد میوه به رسیده را پوست بگیرید، هسته‌ها و بخش سفت و دانه‌دار وسط آن را با دقت خارج کنید و به شکل قاچ‌های ضخیم برش بزنید تا هنگام پخت له نشوند.؛در تابه ۳ قاشق روغن بریزید و قاچ‌های به را هر دو طرف حدود ۵ تا ۷ دقیقه روی حرارت متوسط سرخ کنید تا طلایی شوند و کنار بگذارید.؛در قابلمه ۲ عدد پیاز خردشده را با ۲ قاشق روغن تفت دهید، ۴۰۰ گرم گوشت خورشتی را اضافه کنید و ۸ دقیقه تفت دهید؛ ۱ قاشق چای‌خوری زردچوبه و ¼ قاشق چای‌خوری فلفل سیاه اضافه کنید و ۳۰ ثانیه هم بزنید.؛۳٫۵ لیوان آب جوش بریزید، درِ قابلمه را بگذارید و ۱ ساعت با حرارت ملایم بپزید تا گوشت نرم شود.؛قاچ‌های به سرخ‌شده، ۱٫۵ قاشق چای‌خوری نمک، ۲ قاشق غذاخوری شکر و ۲ قاشق غذاخوری آبلیمو تازه را به خورشت اضافه کنید و ۳۰ تا ۴۰ دقیقه ملایم بپزید و در ۵ دقیقه آخر ۲ قاشق غذاخوری زعفران دم‌کرده بریزید."
+];
 
-/* تأیید خروج */
-function confirmExit() {
-  hideExitConfirm();
+MAIN["آش، آبگوشت و خوراک"] = [
+"آبگوشت (دیزی)|Abgoosht stew|برای ۵ نفر،گوشت گردن یا سردست گوسفندی ۵۰۰ گرم،نخود ¾ لیوان،لوبیا سفید ½ لیوان،سیب‌زمینی متوسط ۲ عدد،گوجه‌فرنگی رسیده ۲ عدد،پیاز متوسط ۱ عدد،لیمو عمانی ۲ عدد،زردچوبه ۱ قاشق چای‌خوری،نمک ۲ قاشق چای‌خوری،فلفل سیاه ½ قاشق چای‌خوری،رب گوجه‌فرنگی ۱ قاشق غذاخوری،آب جوش ۸ لیوان|¾ لیوان نخود و ½ لیوان لوبیا سفید را پاک کنید و از شب قبل در آب خیس کنید و چند بار آبش را عوض کنید تا نفخش گرفته شود.؛۱ عدد پیاز را خرد کنید و همراه با ۵۰۰ گرم گوشت گردن یا سردست، ۱ قاشق چای‌خوری زردچوبه، ½ قاشق چای‌خوری فلفل سیاه و ۸ لیوان آب جوش در دیزی یا قابلمه روی حرارت متوسط بگذارید و پس از جوش آمدن کف روی آن را بگیرید.؛نخود و لوبیای آبکش‌شده و ۲ عدد لیمو عمانی سوراخ‌شده را اضافه کنید، شعله را ملایم کنید، درِ ظرف را بگذارید و ۱ ساعت بپزید.؛۲ عدد سیب‌زمینی، ۲ عدد گوجه‌فرنگی، ۱ قاشق غذاخوری رب تفت‌داده و ۲ قاشق چای‌خوری نمک را اضافه کنید و ۴۵ تا ۶۰ دقیقه دیگر با حرارت ملایم بپزید تا گوشت و حبوبات کاملاً نرم و آبگوشت جاافتاده شود.؛ترید و آبگوشت را جدا کرده و گوشت، حبوبات و سیب‌زمینی را بکوبید و همراه با سبزی خوردن، ترشی و سنگک یا بربری سرو کنید.",
+"آش رشته|Ash reshteh soup|برای ۶ نفر،رشته آش ۲۰۰ گرم،نخود ۱ لیوان،لوبیا چیتی ۱ لیوان،عدس ½ لیوان،سبزی آش ۱ کیلوگرم خردشده،پیاز بزرگ ۲ عدد،کشک غلیظ ۴ تا ۶ قاشق غذاخوری،نعنا خشک ۲ قاشق غذاخوری،سیر تازه ۴ تا ۵ حبه،زردچوبه ۱ قاشق چای‌خوری،نمک ۲ قاشق چای‌خوری،فلفل سیاه ½ قاشق چای‌خوری،روغن مایع ۸ قاشق غذاخوری،آب ۸ تا ۹ لیوان|۱ لیوان نخود و ۱ لیوان لوبیا چیتی را از شب قبل خیس کنید و چند بار آبش را عوض کنید؛ در قابلمه بزرگ با ۸ لیوان آب بریزید و ۱ تا ۱٫۵ ساعت با حرارت ملایم بپزید تا نیم‌پز شوند.؛۲ عدد پیاز بزرگ را خرد کنید و با ۴ قاشق روغن و ۱ قاشق چای‌خوری زردچوبه روی حرارت متوسط تفت دهید تا طلایی شوند؛ نیمی از پیاز داغ را داخل آش بریزید.؛½ لیوان عدس شسته‌شده را اضافه کنید و ۳۰ دقیقه بپزید تا حبوبات کاملاً نرم شوند.؛۱ کیلوگرم سبزی آش خردشده را اضافه کنید و ۳۰ تا ۴۰ دقیقه روی حرارت ملایم بپزید و هر از گاهی هم بزنید تا سبزی کاملاً بپزد و آش لعاب بگیرد.؛۲۰۰ گرم رشته آش را کمی خرد کنید و داخل آش در حال جوش بریزید؛ ۱۵ تا ۲۰ دقیقه با هم‌زدن ملایم و مداوم بپزید تا رشته‌ها نرم شوند و ته نگیرند؛ سپس ۲ قاشق چای‌خوری نمک و ½ قاشق چای‌خوری فلفل سیاه بزنید.؛۴ تا ۵ حبه سیر رنده‌شده و ۲ قاشق غذاخوری نعنا خشک را با ۴ قاشق روغن داغ کنید و همراه با کشک غلیظ و بقیه پیاز داغ سرو نمایید.",
+"آش دوغ|Yogurt herb soup|برای ۵ نفر،دوغ ترش و غلیظ ۱ لیتر،برنج نیم‌دانه ½ لیوان،نخود ½ لیوان،سبزی آش ۳۰۰ گرم،پیاز متوسط ۲ عدد،تخم‌مرغ ۱ عدد،نمک ۱٫۵ قاشق چای‌خوری،نعنا خشک ۱٫۵ قاشق غذاخوری،سیر ۲ حبه،روغن ۳ تا ۴ قاشق غذاخوری،آب ۵ لیوان|½ لیوان نخود را از شب قبل خیس کنید؛ سپس با ۵ لیوان آب و ½ لیوان برنج نیم‌دانه شسته‌شده بپزید تا نخود و برنج کاملاً نرم و لعاب‌دار شوند.؛در ظرفی ۱ لیتر دوغ غلیظ و ۱ عدد تخم‌مرغ را با همزن یا چنگال خوب هم بزنید تا کاملاً یکدست شوند.؛مخلوط دوغ و تخم‌مرغ را کم‌کم و با هم‌زدن مداوم و یک‌طرفه به قابلمه برنج و نخود اضافه کنید تا به جوش آید و دوغ نبرد.؛۳۰۰ گرم سبزی آش خردشده و ۱٫۵ قاشق چای‌خوری نمک را اضافه کنید و ۱۵ تا ۲۰ دقیقه با حرارت ملایم بپزید.؛۲ عدد پیاز داغ و ۲ حبه سیر داغ درست کنید، ۱٫۵ قاشق غذاخوری نعنا خشک را لحظه‌ای در روغن داغ تفت دهید و روی آش بریزید.",
+"آش شله‌قلمکار|Sholeh ghalamkar|برای ۶ نفر،لوبیا قرمز و لوبیا چیتی و نخود و عدس و ماش هرکدام ½ لیوان،گوشت گوسفند ۲۰۰ تا ۲۵۰ گرم،برنج ½ لیوان،شلغم متوسط ۱ عدد،سبزی شله‌قلمکار ۵۰۰ گرم،رشته آش ۱۰۰ گرم،پیاز ۲ عدد،نمک ۲ قاشق چای‌خوری،فلفل سیاه ½ قاشق چای‌خوری،زردچوبه ۱ قاشق چای‌خوری،روغن ۵ قاشق غذاخوری،آب ۱۰ لیوان|حبوبات به‌جز عدس و ماش را از شب قبل خیس کنید؛ ۲ عدد پیاز خردشده و ۲۰۰ تا ۲۵۰ گرم گوشت گوسفند را با ۳ قاشق روغن تفت دهید و ۱ قاشق چای‌خوری زردچوبه و ½ قاشق چای‌خوری فلفل سیاه بزنید.؛حبوبات خیس‌خورده را با ۱۰ لیوان آب اضافه کنید و حدود ۲ ساعت با حرارت ملایم بپزید؛ سپس ½ لیوان عدس، ½ لیوان ماش، ½ لیوان برنج و ۱ عدد شلغم خردشده را اضافه کنید و ۱ ساعت دیگر بپزید.؛۵۰۰ گرم سبزی شله‌قلمکار خردشده را اضافه کنید و ۴۰ دقیقه بپزید و با گوشت‌کوب کمی بکوبید تا آش یکدست و کش‌دار شود.؛۱۰۰ گرم رشته آش را اضافه کنید و ۱۵ تا ۲۰ دقیقه با هم‌زدن بپزید؛ ۲ قاشق چای‌خوری نمک بزنید و با پیاز داغ و نعنا داغ سرو کنید.",
+"حلیم سنتی|Haleem dish|برای ۶ نفر،گندم پوست‌کنده ۲ لیوان،گوشت گردن یا سردست گوسفند ۵۰۰ گرم،پیاز متوسط ۱ عدد،زردچوبه ½ قاشق چای‌خوری،نمک ۲ قاشق چای‌خوری،آب ۱۰ تا ۱۲ لیوان،دارچین و شکر و کنجد و روغن یا کره برای سرو|۲ لیوان گندم پوست‌کنده را بشویید و از شب قبل در آب خیس کنید؛ سپس با ۵۰۰ گرم گوشت گردن یا سردست، ۱ عدد پیاز درسته، ½ قاشق چای‌خوری زردچوبه و ۱۰ تا ۱۲ لیوان آب روی حرارت ملایم ۳٫۵ تا ۴ ساعت بپزید تا گندم و گوشت کاملاً له و نرم شوند.؛گوشت را از قابلمه خارج کنید، استخوان‌ها و چربی اضافی را جدا کنید و گوشت را کاملاً ریش‌ریش کنید.؛گندم پخته و لعاب‌دار را با گوشت‌کوب برقی یا دستی خوب بزنید تا کاملاً کش‌دار، نرم و یکدست شود.؛گوشت ریش‌ریش‌شده و ۲ قاشق چای‌خوری نمک را به گندم اضافه کنید و ۳۰ تا ۴۵ دقیقه دیگر روی شعله ملایم بپزید و هم بزنید تا ته نگیرد.؛در کاسه بکشید و با پودر دارچین، شکر، کنجد و روغن داغ یا کره سرو کنید.",
+"کوکوسبزی|Kuku sabzi|برای ۴ نفر،سبزی کوکو ۳۰۰ تا ۳۵۰ گرم خردشده،تخم‌مرغ ۶ عدد،زرشک پلویی ۲ قاشق غذاخوری،مغز گردوی خردشده ۲ قاشق غذاخوری،آرد سفید ۲ قاشق غذاخوری،زردچوبه ½ قاشق چای‌خوری،نمک ۱ قاشق چای‌خوری،فلفل سیاه ¼ قاشق چای‌خوری،بکینگ پودر ½ قاشق چای‌خوری،روغن مایع ۶ قاشق غذاخوری|۳۰۰ تا ۳۵۰ گرم سبزی کوکو را بشویید، در آبکش بگذارید تا آبش کاملاً گرفته شود و بسیار ریز خرد کنید.؛۶ عدد تخم‌مرغ را در کاسه هم بزنید و ۲ قاشق غذاخوری آرد سفید، ½ قاشق چای‌خوری بکینگ پودر، ۱ قاشق چای‌خوری نمک، ½ قاشق چای‌خوری زردچوبه و ¼ قاشق چای‌خوری فلفل سیاه اضافه کنید تا یکدست شود.؛سبزی ریز خردشده، ۲ قاشق غذاخوری زرشک پلویی و ۲ قاشق غذاخوری مغز گردوی خردشده را اضافه کنید و خوب مخلوط نمایید.؛در تابه مناسب ۳ تا ۴ قاشق روغن مایع را داغ کنید، مایه کوکو را بریزید و سطح آن را صاف کنید، درِ تابه را بگذارید و حدود ۱۰ دقیقه با حرارت ملایم بپزید تا خودش را بگیرد.؛کوکو را برگردانید، بقیه روغن را اضافه کنید و حدود ۱۰ دقیقه دیگر روی حرارت ملایم سرخ کنید تا هر دو طرف طلایی و برشته شود.",
+"کوکو سیب‌زمینی|Potato patty|برای ۴ نفر،سیب‌زمینی متوسط ۴ عدد،تخم‌مرغ ۳ عدد،پیاز کوچک ۱ عدد،زردچوبه ½ قاشق چای‌خوری،نمک ۱ قاشق چای‌خوری،فلفل سیاه ¼ قاشق چای‌خوری،آرد سفید یا نخودچی ۱ تا ۲ قاشق غذاخوری،روغن مایع ۶ قاشق غذاخوری|۴ عدد سیب‌زمینی متوسط را آب‌پز کنید، داغ‌داغ پوست بگیرید و کاملاً له کنید تا گلوله نماند.؛۱ عدد پیاز کوچک را رنده ریز کنید و آبش را بگیرید، سپس با ۳ عدد تخم‌مرغ، ۱ تا ۲ قاشق غذاخوری آرد سفید یا نخودچی، ۱ قاشق چای‌خوری نمک، ¼ قاشق چای‌خوری فلفل سیاه و ½ قاشق چای‌خوری زردچوبه به سیب‌زمینی اضافه کنید و خوب ورز دهید.؛مواد را به شکل گرد یا بیضی با ضخامت مناسب فرم دهید.؛در روغن داغ روی حرارت متوسط هر دو طرف را حدود ۴ تا ۵ دقیقه سرخ کنید تا طلایی و ترد شود و روی دستمال بگذارید.",
+"میرزاقاسمی|Mirza ghasemi|برای ۴ نفر،بادمجان قلمی ۴ عدد بزرگ،سیر تازه ۶ تا ۷ حبه،گوجه‌فرنگی رسیده ۳ عدد متوسط،تخم‌مرغ ۲ تا ۳ عدد،رب گوجه‌فرنگی ۱ قاشق غذاخوری،زردچوبه ½ قاشق چای‌خوری،نمک ۱ قاشق چای‌خوری،فلفل سیاه ¼ قاشق چای‌خوری،روغن مایع ۴ تا ۵ قاشق غذاخوری|۴ عدد بادمجان قلمی بزرگ را روی شعله گاز، زغال یا در فر کبابی کنید تا پوستشان کاملاً چروک و دودی شود، سپس پوست بگیرید و ریز ساطوری یا له کنید.؛۶ تا ۷ حبه سیر تازه را رنده یا له کنید و در تابه با روغن و ½ قاشق چای‌خوری زردچوبه روی حرارت متوسط حدود ۱ تا ۲ دقیقه تفت دهید تا عطر سیر بلند شود اما نسوزد.؛۳ عدد گوجه‌فرنگی رسیده رنده‌شده، ۱ قاشق غذاخوری رب گوجه‌فرنگی، ۱ قاشق چای‌خوری نمک و ¼ قاشق چای‌خوری فلفل سیاه را اضافه کنید و ۱۰ تا ۱۵ دقیقه بپزید تا آب گوجه کشیده شود و سس غلیظ گردد.؛بادمجان کبابی را اضافه کنید و حدود ۱۰ دقیقه با حرارت ملایم تفت دهید تا طعم دودی و گوجه به خورد هم برود؛ سپس ۲ تا ۳ عدد تخم‌مرغ را در تابه بشکنید و به آرامی هم بزنید تا ببندند و آماده سرو شوند.",
+"کشک‌بادمجان|Kashk-e bademjan|برای ۴ نفر،بادمجان قلمی ۴ تا ۵ عدد،کشک مایع ۱ لیوان،پیاز متوسط ۲ عدد،سیر ۳ تا ۴ حبه،مغز گردوی خردشده ۲ تا ۳ قاشق غذاخوری،نعنا خشک ۱٫۵ قاشق غذاخوری،نمک ۱ قاشق چای‌خوری،فلفل سیاه ¼ قاشق چای‌خوری،روغن مایع ۵ قاشق غذاخوری|۴ تا ۵ عدد بادمجان قلمی را پوست بگیرید، برش بزنید، سرخ کنید و با گوشت‌کوب له کنید.؛۲ عدد پیاز متوسط را خلالی یا نگینی خرد و سرخ کنید، نیمی را برای تزیین کنار بگذارید و به بقیه پیاز در تابه ۳ تا ۴ حبه سیر رنده‌شده اضافه کنید و ۱ دقیقه تفت دهید.؛بادمجان له‌شده، نصف لیوان کشک مایع، کمی نمک (با توجه به شوری کشک) و ¼ قاشق چای‌خوری فلفل سیاه را اضافه کنید و ۱۰ دقیقه با حرارت ملایم بپزید تا یکدست شود.؛در ظرف سرو بکشید و با بقیه کشک، ۲ تا ۳ قاشق غذاخوری مغز گردوی خردشده، پیاز داغ، سیر داغ و ۱٫۵ قاشق غذاخوری نعنا داغ تزیین و سرو کنید.",
+"کوفته تبریزی|Tabriz kofte|برای ۶ نفر،گوشت چرخ‌کرده ۵۰۰ گرم،برنج نیم‌دانه ۱ لیوان،لپه ½ لیوان،تخم‌مرغ ۱ عدد،سبزی کوفته ۱٫۵ لیوان خردشده،پیاز متوسط ۲ عدد،رب گوجه‌فرنگی ۲ قاشق غذاخوری،آلو بخارا و برگه زردآلو ۱۰ تا ۱۲ عدد،زعفران دم‌کرده ۲ قاشق غذاخوری،نمک ۲ قاشق چای‌خوری،فلفل سیاه و زردچوبه هرکدام ½ قاشق چای‌خوری،روغن ۴ قاشق غذاخوری|۱ لیوان برنج نیم‌دانه و ½ لیوان لپه را جداگانه بپزید تا نرم شوند و کاملاً آبکش کنید تا آب اضافی نداشته باشند.؛۵۰۰ گرم گوشت چرخ‌کرده را با ۱ عدد پیاز رنده‌شده (آب‌گرفته)، برنج و لپه پخته‌شده، ۱٫۵ لیوان سبزی کوفته خردشده، ۱ عدد تخم‌مرغ، ۱٫۵ قاشق چای‌خوری نمک، ½ قاشق چای‌خوری فلفل سیاه و ½ قاشق چای‌خوری زردچوبه خوب ورز دهید تا منسجم شود.؛از مواد گلوله‌های درشت بردارید و وسط هر کدام آلو بخارا یا برگه زردآلو قرار دهید و با دست خیس فرم دهید تا ترک نداشته باشد.؛پیاز دوم و ۲ قاشق غذاخوری رب را با ½ قاشق چای‌خوری زردچوبه و بقیه نمک تفت دهید و با ۴ تا ۵ لیوان آب جوش بریزید، سپس کوفته‌ها را آرام در قابلمه بگذارید و حدود ۱ ساعت با حرارت ملایم بپزید و در آخر ۲ قاشق غذاخوری زعفران دم‌کرده بدهید.",
+"دلمه برگ مو|Dolma|برای ۵ نفر،برگ مو ۴۰ تا ۵۰ عدد،برنج ½ لیوان،لپه ¼ لیوان،گوشت چرخ‌کرده ۲۰۰ تا ۲۵۰ گرم،سبزی دلمه ۱٫۵ لیوان خردشده،پیاز متوسط ۱ عدد،آبغوره یا آبلیمو ۳ تا ۴ قاشق غذاخوری،شکر ۱ قاشق غذاخوری،نمک ۱٫۵ قاشق چای‌خوری،فلفل سیاه ¼ قاشق چای‌خوری،زردچوبه ½ قاشق چای‌خوری،روغن مایع ۴ قاشق غذاخوری|۴۰ تا ۵۰ عدد برگ موی تازه یا شوری‌گرفته را ۲ تا ۳ دقیقه در آب جوش قرار دهید تا نرم و منعطف شوند و بلافاصله آبکش کنید.؛¼ لیوان لپه را نیم‌پز کنید؛ ۱ عدد پیاز را با کمی روغن تفت دهید و ۲۰۰ تا ۲۵۰ گرم گوشت چرخ‌کرده را اضافه کنید و سرخ کنید، سپس ½ قاشق چای‌خوری زردچوبه و ¼ قاشق چای‌خوری فلفل سیاه بزنید.؛گوشت، لپه، ½ لیوان برنج شسته‌شده، ۱٫۵ لیوان سبزی دلمه خردشده و ۱٫۵ قاشق چای‌خوری نمک را مخلوط کنید و به اندازه یک قاشق وسط هر برگ بگذارید و لبه‌ها را تا کرده و محکم بپیچید.؛دلمه‌ها را منظم و فشرده در قابلمه بچینید، روی آن بشقاب مقاوم به حرارت بگذارید تا باز نشوند و با ۲ تا ۳ لیوان آب، ۳ تا ۴ قاشق آبغوره یا آبلیمو و ۱ قاشق شکر حدود ۱ ساعت با حرارت ملایم بپزید."
+];
 
-  if (
-    window.AndroidApp &&
-    typeof window.AndroidApp.exitApp === "function"
-  ) {
-    window.AndroidApp.exitApp();
-  } else {
-    window.close();
+const DISH_QUERIES = {
+  "زرشک‌پلو با مرغ": ["Zereshk polo", "Iranian barberry rice chicken", "Persian saffron rice chicken"],
+  "اکبرجوجه اصیل": ["Akbar joojeh", "fried chicken pomegranate", "Persian fried chicken"],
+  "ته‌چین مرغ زعفرانی": ["Tahchin", "Persian saffron rice cake", "Iranian tahchin"],
+  "جوجه کباب زعفرانی": ["Joojeh kabab", "Iranian saffron chicken kebab", "Persian chicken skewer"],
+  "مرغ شکم‌پر مجلسی": ["stuffed roast chicken", "roast chicken herbs", "Persian stuffed chicken"],
+  "چلوکوبیده": ["Koobideh kebab", "Iranian kebab rice", "Persian minced meat kebab"],
+  "چلوگردن زعفرانی": ["lamb neck stew rice", "braised lamb neck", "Persian lamb rice"],
+  "چلوماهی سرخ‌شده": ["fried fish rice", "Persian fried fish", "crispy fried fish platter"],
+  "چلوگوشت مجلسی": ["braised lamb rice", "Persian lamb stew rice", "slow cooked lamb dish"],
+  "کباب برگ": ["Kabab barg", "Persian beef tenderloin kebab", "grilled steak skewer"],
+  "کباب چنجه": ["Chenjeh kabab", "Iranian lamb cubes kebab", "grilled lamb skewers"],
+  "عدس‌پلو مجلسی": ["Adas polo", "Persian lentil rice", "lentil rice raisins"],
+  "استامبولی‌پلو": ["Estamboli polo", "Persian tomato potato rice", "savory tomato rice"],
+  "لوبیاپلو": ["Loobia polo", "Persian green bean rice", "green bean rice meat"],
+  "باقالی‌پلو با ماهیچه": ["Baghali polo", "Persian dill fava bean rice", "lamb shank dill rice"],
+  "کلم‌پلو شیرازی": ["Kalam polo", "Shiraz cabbage rice", "Persian cabbage rice"],
+  "چلو زعفرانی ایرانی": ["Persian steamed rice", "saffron rice tahdig", "Iranian chelow rice"],
+  "قورمه‌سبزی اصیل": ["Ghormeh sabzi", "Iranian herb stew", "Persian lamb herb stew"],
+  "قیمه مجلسی": ["Gheimeh", "Persian split pea stew", "Iranian beef split pea stew"],
+  "خورشت قیمه‌بادمجان": ["Khoresh bademjan", "Persian eggplant stew", "eggplant split pea stew"],
+  "فسنجان گردویی": ["Fesenjan", "Persian walnut pomegranate stew", "walnut stew"],
+  "خورشت بامیه": ["Khoresh bamieh", "Persian okra stew", "okra meat stew"],
+  "خورشت کرفس": ["Khoresh karafs", "Persian celery stew", "celery herb stew"],
+  "خورشت آلو اسفناج": ["spinach plum stew", "Persian spinach stew", "spinach prunes"],
+  "خورشت به": ["quince stew", "Persian quince meat stew", "quince dish"],
+  "آبگوشت (دیزی)": ["Abgoosht", "Dizi Persian stew", "Iranian lamb chickpea stew"],
+  "آش رشته": ["Ash reshteh", "Persian noodle soup", "Iranian herb noodle soup"],
+  "آش دوغ": ["Ash-e doogh", "Persian yogurt soup", "Iranian herb yogurt soup"],
+  "آش شله‌قلمکار": ["Sholeh ghalamkar", "Iranian thick soup", "Persian grain bean soup"],
+  "حلیم سنتی": ["Haleem", "Persian wheat meat dish", "savory wheat stew"],
+  "کوکوسبزی": ["Kuku sabzi", "Persian herb frittata", "Iranian herb omelet"],
+  "کوکو سیب‌زمینی": ["Kuku sibzamini", "Persian potato patty", "crispy potato patties"],
+  "میرزاقاسمی": ["Mirza ghasemi", "Iranian smoked eggplant tomato", "eggplant garlic egg dish"],
+  "کشک‌بادمجان": ["Kashk-e bademjan", "Iranian eggplant whey dip", "eggplant kashk walnuts"],
+  "کوفته تبریزی": ["Tabriz kofte", "Iranian giant meatball", "stuffed meatball stew"],
+  "دلمه برگ مو": ["Dolma", "grape leaves stuffed", "Iranian stuffed grape leaves"]
+};
+
+const ALL_PROVINCES = [
+  "آذربایجان شرقی","آذربایجان غربی","اردبیل","اصفهان","البرز","ایلام","بوشهر",
+  "چهارمحال و بختیاری","خراسان جنوبی","خراسان رضوی","خراسان شمالی","خوزستان",
+  "زنجان","سمنان","سیستان و بلوچستان","فارس","قزوین","قم","کردستان","کرمان",
+  "کرمانشاه","کهگیلویه و بویراحمد","گلستان","گیلان","لرستان","مازندران","مرکزی",
+  "هرمزگان","همدان","یزد","تهران"
+];
+const LOCAL_DISHES = {
+  "آذربایجان شرقی": [
+    [
+      "کوفته تبریزی",
+      "Tabriz koofteh",
+      "گوشت چرخ‌کرده ۵۰۰ گرم، لپه ۱ پیمانه، برنج نیم‌دانه ½ پیمانه، سبزی معطر، تخم‌مرغ، آلو و گردو، پیاز، رب"
+    ],
+    [
+      "دویماج تبریزی",
+      "Tabriz dooymaj",
+      "نان خشک محلی ۳۰۰ گرم، پنیر تبریزی ۲۰۰ گرم، گردو، سبزی خوردن، کره، آب یا دوغ"
+    ]
+  ],
+  "آذربایجان غربی": [
+    [
+      "گوزلمه",
+      "Urmia gozleme",
+      "ماست ۲ پیمانه، تخم‌مرغ ۲ عدد، سیر، آرد، نعناع خشک، کره، نمک"
+    ],
+    [
+      "آش کلم ارومیه",
+      "Urmia cabbage ash",
+      "کلم برگ، بلغور گندم، نخود و لوبیا پخته، پیاز، سبزی آش، رب گوجه"
+    ]
+  ],
+  "اردبیل": [
+    [
+      "آش دوغ اردبیل",
+      "Ardabil ash doogh",
+      "دوغ محلی ۲ لیتر، برنج نیم‌دانه، نخود پخته، سبزی آش، تخم‌مرغ، سیر، نمک"
+    ],
+    [
+      "پیچاق قیمه",
+      "Ardabil pichagh gheimeh",
+      "گوشت گوسفندی، خلال بادام، پیاز، تخم‌مرغ، زعفران، رب گوجه، دارچین"
+    ]
+  ],
+  "اصفهان": [
+    [
+      "بریانی اصفهان",
+      "Isfahan biryani",
+      "گوشت گوسفندی، جگر سفید پخته، پیاز، دارچین، زعفران، نان سنگک"
+    ],
+    [
+      "خورش ماست اصفهانی",
+      "Isfahan khoresh mast",
+      "ماست چکیده، گردن گوسفند پخته، شکر، زعفران، گلاب، زرده تخم‌مرغ، خلال پسته"
+    ]
+  ],
+  "البرز": [
+    [
+      "آش ترشی کرج",
+      "Karaj torshi ash",
+      "رشته آش، چغندر، سرکه، حبوبات پخته، سبزی آش، پیاز، شیره"
+    ],
+    [
+      "والک‌پلو البرزی",
+      "Alborz valak polo",
+      "برنج، والک تازه، گوشت یا مرغ، زعفران، روغن، نمک"
+    ]
+  ],
+  "ایلام": [
+    [
+      "ترخینه ایلامی",
+      "Ilam tarkhineh",
+      "ترخینه خشک، پیاز، عدس، نعناع یا سبزی کوهی، زردچوبه، نمک"
+    ],
+    [
+      "کله‌کنجی",
+      "Ilam kal konji",
+      "کنجد، خرمای بدون هسته، گردو، روغن حیوانی، دارچین"
+    ]
+  ],
+  "بوشهر": [
+    [
+      "قلیه‌ماهی بوشهری",
+      "Bushehr ghalieh mahi",
+      "ماهی جنوب، گشنیز، شنبلیله، تمرهندی، سیر، پیاز، رب گوجه، ادویه"
+    ],
+    [
+      "لَلَک بوشهری",
+      "Bushehr lalak",
+      "بلغور گندم درشت، پیاز، روغن یا کره، آب مرغ، نمک و زردچوبه"
+    ]
+  ],
+  "چهارمحال و بختیاری": [
+    [
+      "کباب بختیاری",
+      "Bakhtiari kabab",
+      "فیله گوسفند، فیله مرغ، فلفل دلمه‌ای، پیاز، زعفران، آبلیمو، روغن زیتون"
+    ],
+    [
+      "آش دوغ بختیاری",
+      "Bakhtiari doogh ash",
+      "دوغ، برنج نیم‌دانه، سبزی محلی، نخود پخته، سیر، نمک"
+    ]
+  ],
+  "خراسان جنوبی": [
+    [
+      "قروت بیرجندی",
+      "Birjand ghروot",
+      "کشک ساییده یا قروت، گردو، پیاز، نعناع خشک، زردچوبه، نان محلی"
+    ],
+    [
+      "اشکنه بلغور",
+      "South Khorasan balghur eshkeneh",
+      "بلغور گندم، پیاز، سیب‌زمینی، گوجه، تخم‌مرغ، شنبلیله خشک"
+    ]
+  ],
+  "خراسان رضوی": [
+    [
+      "شله مشهدی",
+      "Mashhad sholeh",
+      "گوشت گوسفندی، برنج، بلغور گندم، نخود، لوبیا، عدس، پیاز، ادویه شله"
+    ],
+    [
+      "دیگچه مشهدی",
+      "Mashhad deegcheh",
+      "برنج نیم‌دانه، شیر، شکر، گلاب، هل، زعفران، کره"
+    ]
+  ],
+  "خراسان شمالی": [
+    [
+      "فتیر مسکه",
+      "North Khorasan fatir maskeh",
+      "آرد، شیر، ماست، خمیرمایه، کره محلی، نمک و شکر"
+    ],
+    [
+      "آش یارمه",
+      "North Khorasan yarmeh ash",
+      "گندم پوست‌کنده یا بلغور، لوبیا، اسفناج و سبزی محلی، پیاز، کشک"
+    ]
+  ],
+  "خوزستان": [
+    [
+      "قلیه‌ماهی خوزستانی",
+      "Khuzestan ghalieh mahi",
+      "ماهی جنوب، گشنیز، شنبلیله، تمرهندی، سیر، پیاز، ادویه ماهی"
+    ],
+    [
+      "امگشت",
+      "Khuzestan amgousht",
+      "ماهی شور یا دودی، برنج، کشمش، شوید، پیاز، زردچوبه و فلفل"
+    ]
+  ],
+  "زنجان": [
+    [
+      "جغور بغور زنجانی",
+      "Zanjan jighor baghor",
+      "جگر و دل و قلوه گوسفند، پیاز، سیب‌زمینی، رب گوجه، زردچوبه، فلفل"
+    ],
+    [
+      "آش ترش زنجان",
+      "Zanjan torsh ash",
+      "رشته آش، چغندر، لوبیا و نخود پخته، سبزی آش، سرکه، شیره انگور"
+    ]
+  ],
+  "سمنان": [
+    [
+      "ته‌چین گرمساری",
+      "Garmsar tahchin",
+      "گوشت گوسفندی، برنج، ماست، تخم‌مرغ، زعفران، زیره، پیاز"
+    ],
+    [
+      "آش ترش سمنانی",
+      "Semnan torsh ash",
+      "چغندر، سبزی آش، حبوبات پخته، آلو بخارا، سرکه، پیاز داغ"
+    ]
+  ],
+  "سیستان و بلوچستان": [
+    [
+      "تنورچه بلوچی",
+      "Balochi tanurcheh",
+      "گوشت گوسفندی با استخوان، پیاز، سیر، فلفل، نمک، زیره، آبلیمو"
+    ],
+    [
+      "کشک زرد سیستانی",
+      "Sistan yellow kashk",
+      "کشک زرد، پیاز، روغن، سیر، زردچوبه، آب، نان محلی"
+    ]
+  ],
+  "فارس": [
+    [
+      "کلم‌پلو شیرازی",
+      "Shiraz kalam polo",
+      "برنج، کلم قمری، گوشت چرخ‌کرده، سبزی معطر، پیاز، زعفران، ادویه"
+    ],
+    [
+      "آش سبزی شیرازی",
+      "Shiraz ash sabzi",
+      "گوشت گوسفندی، برنج، نخود و لوبیا و عدس، سبزی آش، تره، پیاز داغ"
+    ]
+  ],
+  "قزوین": [
+    [
+      "قیمه‌نثار قزوینی",
+      "Qazvin gheimeh nesar",
+      "گوشت گوسفندی، برنج، خلال بادام و پسته، زرشک، زعفران، گلاب، رب"
+    ],
+    [
+      "شیرین‌پلو قزوینی",
+      "Qazvin shirin polo",
+      "برنج، مرغ، خلال پوست پرتقال، خلال بادام و پسته، زرشک، شکر، زعفران"
+    ]
+  ],
+  "قم": [
+    [
+      "آبگوشت قنبید قم",
+      "Qom ghonbid abgoosht",
+      "کلم قمری، گوشت گوسفندی، نخود، لوبیا سفید، سیب‌زمینی، پیاز، لیموعمانی"
+    ],
+    [
+      "نان کسمه قمی",
+      "Qom kasmeh bread",
+      "آرد، شیر، تخم‌مرغ، روغن، خمیرمایه، زردچوبه و نمک"
+    ]
+  ],
+  "کردستان": [
+    [
+      "کلانه کردی",
+      "Kurdish kalaneh",
+      "آرد، آب ولرم، پیازچه یا پیچک کوهی، کره محلی، نمک"
+    ],
+    [
+      "خورش ریواس کردی",
+      "Kurdish rhubarb stew",
+      "ریواس، گوشت خورشتی، جعفری، نعناع، پیاز، زردچوبه، نمک"
+    ]
+  ],
+  "کرمان": [
+    [
+      "زیره‌پلو کرمانی",
+      "Kerman zireh polo",
+      "برنج، زیره سیاه کرمان، گوشت یا مرغ، پیاز، زعفران، روغن"
+    ],
+    [
+      "آش اوماج کرمان",
+      "Kerman omaj ash",
+      "عدس، اسفناج، پیاز، آرد، زردچوبه، نعناع خشک، نمک"
+    ]
+  ],
+  "کرمانشاه": [
+    [
+      "خورش خلال کرمانشاهی",
+      "Kermanshah khoresh khalal",
+      "گوشت گوسفندی، خلال بادام، زرشک سیاه، رب گوجه، زعفران، گلاب، لیموعمانی"
+    ],
+    [
+      "نان برنجی کرمانشاه",
+      "Kermanshah naan berenji",
+      "آرد برنج، روغن کرمانشاهی، پودر قند، زرده تخم‌مرغ، گلاب، هل، تخم خرفه"
+    ]
+  ],
+  "کهگیلویه و بویراحمد": [
+    [
+      "آش کارده",
+      "Kohgiluyeh karde ash",
+      "کارده محلی، برنج، آرد، پیاز، سیر، فلفل و نمک"
+    ],
+    [
+      "شله ماش بویراحمدی",
+      "Boyerahmad mash sholeh",
+      "ماش، برنج، پیاز، سبزی محلی، روغن محلی، زردچوبه و نمک"
+    ]
+  ],
+  "گلستان": [
+    [
+      "چکدرمه ترکمنی",
+      "Turkmen chekdermeh",
+      "گوشت گوسفندی، برنج، پیاز، رب گوجه، روغن، نمک، فلفل و زیره"
+    ],
+    [
+      "باسترمه",
+      "Bandar Torkaman bastermeh",
+      "ماهی سفید یا کپور، برنج، انار ترش، پیاز، رب انار، نمک و فلفل"
+    ]
+  ],
+  "گیلان": [
+    [
+      "باقلاقاتق گیلانی",
+      "Gilani baghala ghatogh",
+      "پاچ‌باقلا، شوید خشک، سیر، تخم‌مرغ، زردچوبه، روغن و نمک"
+    ],
+    [
+      "ترش‌تره گیلانی",
+      "Gilani torsh tareh",
+      "سبزی ترش‌تره، برنج، سیر، تخم‌مرغ، آبغوره، روغن و نمک"
+    ]
+  ],
+  "لرستان": [
+    [
+      "آش گوشت خرم‌آبادی",
+      "Khorramabad meat ash",
+      "گوشت گوسفندی، نخود، لوبیا، برنج، سبزی محلی، پیاز، زردچوبه"
+    ],
+    [
+      "سغدو لرستانی",
+      "Lorestan seghdo",
+      "سیرابی گوسفند، برنج، لپه، آلو بخارا، پیاز، ادویه و نمک"
+    ]
+  ],
+  "مازندران": [
+    [
+      "آغوز مسما",
+      "Mazandaran aghooz mosamma",
+      "اردک یا مرغابی، گردوی آسیاب‌شده، رب انار، پیاز، شکر به میزان دلخواه، نمک و فلفل"
+    ],
+    [
+      "مالابیج مازندرانی",
+      "Mazandaran malabij",
+      "ماهی سفید، سبزی معطر محلی، گردوی خردشده، رب انار، سیر، نمک و فلفل"
+    ]
+  ],
+  "مرکزی": [
+    [
+      "آش بی‌بی سه‌شنبه اراک",
+      "Arak bibi se shanbeh ash",
+      "رشته آش، نخود و لوبیا، سبزی آش، چغندر، سرکه و شیره، پیاز داغ"
+    ],
+    [
+      "کباب ته‌تالی اراک",
+      "Arak tah tali kebab",
+      "گوشت چرخ‌کرده، پیاز، گوجه، سیب‌زمینی، رب گوجه، نمک و فلفل"
+    ]
+  ],
+  "هرمزگان": [
+    [
+      "هواری ماهی",
+      "Hormozgan hovari mahi",
+      "ماهی جنوب، برنج، شوید و گشنیز، پیاز، سیر، ادویه ماهی، فلفل"
+    ],
+    [
+      "موفلک",
+      "Hormozgan mofalak",
+      "گندم نیم‌کوب، ماهی شور یا تازه، پیاز، ادویه، روغن، فلفل و نمک"
+    ]
+  ],
+  "همدان": [
+    [
+      "آش کاچی همدان",
+      "Hamedan kachi ash",
+      "بلغور گندم، عدس، سبزی آش، پیاز، کشک، نعناع خشک، زردچوبه"
+    ],
+    [
+      "آبگوشت کلم قمری همدان",
+      "Hamedan turnip cabbage abgoosht",
+      "گوشت گوسفندی، کلم قمری، نخود، لوبیا سفید، سیب‌زمینی، پیاز و لیموعمانی"
+    ]
+  ],
+  "یزد": [
+    [
+      "قیمه یزدی",
+      "Yazdi gheimeh",
+      "گوشت گوسفندی، نخود لپه‌شده، پیاز، لیموعمانی، زعفران، دارچین، زردچوبه"
+    ],
+    [
+      "آش شولی یزد",
+      "Yazdi shooli",
+      "چغندر، اسفناج و شوید، عدس، آرد، سرکه، نعناع خشک و پیاز"
+    ]
+  ],
+  "تهران": [
+    [
+      "دمی بلغور تهران قدیم",
+      "Old Tehran balghur polo",
+      "بلغور گندم، برنج، عدس، پیاز، کشمش، زردچوبه و روغن"
+    ],
+    [
+      "سرگنجشکی تهرانی",
+      "Tehrani sarganjishki",
+      "گوشت چرخ‌کرده، سیب‌زمینی، گوجه، پیاز، رب گوجه، نمک و فلفل"
+    ]
+  ]
+};
+
+
+const EXTRA_LOCAL_DISHES = {
+"آذربایجان شرقی":[
+["شیرپلوی تبریزی","Tabriz shir polo","برنج ۳ پیمانه، شیر ۲ پیمانه، مرغ ۴۰۰ گرم، کشمش، خلال بادام، زعفران، پیاز، نمک"],
+["آش کلم برگ تبریزی","Tabriz cabbage ash","کلم برگ، بلغور گندم، نخود، لوبیا، عدس، سبزی آش، پیاز، رب"],
+["قارنی‌یاریخ تبریزی","Tabriz qarni yarikh","بادمجان قلمی، گوشت چرخ‌کرده، پیاز، گوجه، رب، جعفری، سیر"]
+],
+"آذربایجان غربی":[
+["ارومیه‌خورش","Urmia khoresh","گوشت خورشتی، لوبیا چیتی، بادمجان، گوجه، پیاز، غوره، رب، زردچوبه"],
+["آش اوماج ارومیه","Urmia omaj ash","عدس، آرد، پیاز، کره، نعناع خشک، زردچوبه، آب یا آب قلم"],
+["شورجه ارومیه","Urmia shorjeh","ماست چکیده، گوشت چرخ‌کرده، تخم‌مرغ، سیر، آرد، نعناع، زردچوبه"]
+],
+"اردبیل":[
+["سوتی‌پلو","Ardabil soti polo","برنج، شیر، کره، زعفران، خرما یا کشمش، نمک"],
+["حلوای سیاه اردبیل","Ardabil black halva","آرد سبوس‌دار، شیره انگور، روغن حیوانی، گردو، زنجبیل، دارچین"],
+["آش میوه اردبیل","Ardabil fruit ash","آلو، زردآلو خشک، آلبالو خشک، نخود، لوبیا، برنج، سبزی، پیاز"]
+],
+"اصفهان":[
+["قیمه‌ریزه نخودچی","Isfahan gheimeh rizeh","گوشت چرخ‌کرده، آرد نخودچی، پیاز، نعناع خشک، رب گوجه، زردچوبه"],
+["گوشت و لوبیا اصفهان","Isfahan meat and beans","گوشت گوسفندی، لوبیا سفید، برنج، پیاز، زردچوبه، دارچین"],
+["کباب زردک اصفهانی","Isfahan zardak kebab","گوشت چرخ‌کرده، زردک، پیاز، آرد نخودچی، زعفران، نمک"]
+],
+"البرز":[
+["یوان‌آش","Alborz yavan ash","سبزی آش، حبوبات پخته، بلغور، پیاز، سیر، کشک، نعناع خشک"],
+["خوراک لوبیاپیله طالقان","Taleghan bean stew","لوبیاپیله تازه، پیاز، گوجه، سیر، شوید، روغن، نمک"],
+["مرجوخورش طالقان","Taleghan marjo khoresh","عدس، گوشت گوسفندی، آلو بخارا، پیاز، رب، زردچوبه، دارچین"]
+],
+"ایلام":[
+["شله امیری","Ilam sheleh amiri","ماش، برنج، پیاز، روغن محلی، زردچوبه، نمک"],
+["قله‌ماسوا","Ilam qele maswa","کشک، برنج، سیر، پیاز، نعناع خشک، زردچوبه"],
+["آش ترخینه ایلامی","Ilam tarkhineh ash","ترخینه خشک، عدس، پیاز، سبزی کوهی، زردچوبه، نعناع"]
+],
+"بوشهر":[
+["گمنه بوشهری","Bushehr gomneh","للک یا بلغور ریز، پیاز، روغن، آب، نمک، ادویه"],
+["لخ‌لخ ماهی","Bushehr lakh lakh mahi","ماهی، برنج، گشنیز، شوید، سیر، پیاز، تمرهندی، ادویه"],
+["قیمه بوشهری","Bushehr gheimeh","گوشت گوسفندی، لپه، سیب‌زمینی، پیاز، رب، لیموعمانی، دارچین"]
+],
+"چهارمحال و بختیاری":[
+["گردوپلو شهرکردی","Shahrekord walnut polo","برنج، گردوی خردشده، گوشت یا مرغ، پیاز، زعفران، کشمش"],
+["شله قیمه بختیاری","Bakhtiari sholeh gheimeh","گوشت، لپه، برنج، بلغور، پیاز، دارچین، زردچوبه"],
+["آش دوغ چهارمحال","Chaharmahal doogh ash","دوغ، برنج، سبزی محلی، نخود پخته، سیر، نمک"]
+],
+"خراسان جنوبی":[
+["کشک سالاری","South Khorasan kashk salari","کشک محلی، گوشت، پیاز، گردو، نعناع خشک، زردچوبه"],
+["بلغورپلو بیرجندی","Birjand balghur polo","بلغور گندم، برنج، گوشت، پیاز، زیره، زردچوبه"],
+["اشکنه آردی بیرجند","Birjand flour eshkeneh","آرد گندم، پیاز، تخم‌مرغ، شنبلیله خشک، زردچوبه، روغن"]
+],
+"خراسان رضوی":[
+["ساطری‌پلو","Khorasan sateri polo","برنج، هویج خلالی، گوشت چرخ‌کرده، کشمش، زعفران، پیاز"],
+["کمه‌جوش سبزواری","Sabzevar kameh jush","کمه یا ماست چکیده محلی، گوجه، پیاز، نعناع خشک، گردو، زردچوبه"],
+["یتیمچه نیشابوری","Neyshabur yatemcheh","بادمجان، گوجه، سیب‌زمینی، پیاز، سیر، کشک، نعناع"]
+],
+"خراسان شمالی":[
+["قابلی‌پلو بجنوردی","Bojnurd qaboli polo","برنج، گوشت، هویج، کشمش، نخود، پیاز، زیره، زعفران"],
+["آش جوشواره","North Khorasan joshvareh ash","خمیر آردی، گوشت چرخ‌کرده، پیاز، عدس، سبزی آش، ماست"],
+["قاتقلی‌آش","North Khorasan qatelghi ash","کشک، رشته محلی، اسفناج، پیاز، سیر، نعناع خشک"]
+],
+"خوزستان":[
+["خرماپلو خوزستانی","Khuzestan date polo","برنج، خرما، گوشت یا مرغ، کشمش، پیاز، دارچین، زعفران"],
+["فلافل اهوازی","Ahvaz falafel","نخود خیسانده، سیر، جعفری، پیاز، زیره، تخم گشنیز، نمک"],
+["خورش بامیه خوزستانی","Khuzestan bamieh stew","بامیه، گوشت، گوجه، پیاز، سیر، تمرهندی یا آبلیمو، ادویه"]
+],
+"زنجان":[
+["پیازو زنجانی","Zanjan piyazoo","عدس، سیب‌زمینی، پیاز، رب گوجه، آرد، زردچوبه، فلفل"],
+["شش‌انداز زنجانی","Zanjan shesh andaz","تخم‌مرغ، گردو، پیاز، کشمش، رب انار، زردچوبه"],
+["بوغدا آشی","Zanjan boghda ash","گندم پوست‌کنده، نخود، لوبیا، عدس، سبزی آش، پیاز"]
+],
+"سمنان":[
+["مانی‌پلو دامغانی","Damghan mani polo","برنج، لپه، رشته پلویی، کشمش، زرشک، گوشت، زعفران"],
+["چرتمه‌پلو","Semnan chartemeh polo","برنج، جگر گوسفندی، پیاز، رب، زردچوبه، زیره، نمک"],
+["خورش هویج و پسته سمنانی","Semnan carrot pistachio stew","هویج، گوشت، خلال پسته، پیاز، زعفران، رب، دارچین"]
+],
+"سیستان و بلوچستان":[
+["تباهگ","Sistan tabahag","گوشت گوسفندی، نمک، فلفل، پودر انار ترش، برنج"],
+["دوغ‌پا","Sistan doogh pa","گوشت، لپه، دوغ یا ماست رقیق، پیاز، زردچوبه، نعناع"],
+["لنجو ماهی","Balochi lanjoo","ماهی، دوغ، پیاز، فلفل، زردچوبه، سیر، گشنیز"]
+],
+"فارس":[
+["دوپیازه آلوی شیرازی","Shiraz do piazeh alu","سیب‌زمینی، پیاز فراوان، رب گوجه، زردچوبه، فلفل، روغن"],
+["کوفته هلوی شیرازی","Shiraz koofteh holu","گوشت چرخ‌کرده، آرد نخودچی، پیاز، مغز گردو، کشمش، زعفران"],
+["رب‌پلو شیرازی","Shiraz rob polo","برنج، رب انار، شیره انگور، گردو، کشمش، پیاز داغ"]
+],
+"قزوین":[
+["دیماج قزوینی","Qazvin dimaj","نان خشک، پنیر، خیار، سبزی خوردن، گردو، پیاز داغ"],
+["آش ماش‌پیازو","Qazvin mash piyazoo","ماش، برنج، پیاز، سیب‌زمینی، رب، زردچوبه"],
+["کوکوشیرین قزوینی","Qazvin sweet kuku","سیب‌زمینی، تخم‌مرغ، زعفران، شکر، گلاب، زرشک"]
+],
+"قم":[
+["دمپختک قمی","Qom dampokhtak","برنج، باقلا زرد یا لپه، پیاز، زردچوبه، شوید، روغن"],
+["کوفته قمی","Qom koofteh","گوشت چرخ‌کرده، لپه، برنج، سبزی معطر، پیاز، آلو"],
+["آبگوشت مزوره","Qom mazoreh abgoosht","گوشت، نخود، لوبیا، چغندر، پیاز، زردچوبه، لیموعمانی"]
+],
+"کردستان":[
+["آش پرپوله","Kurdish parpuleh ash","عدس، رشته یا خمیر محلی، پیاز، سیر، نعناع خشک، زردچوبه"],
+["شلکینه","Kurdish shalkineh","آرد گندم، شیر یا دوغ، تخم‌مرغ، روغن، نمک"],
+["قایرمه","Kurdish qayermeh","کنگر یا کرفس کوهی، تخم‌مرغ، آرد، زردچوبه، نمک، روغن"]
+],
+"کرمان":[
+["بزقورمه کرمانی","Kerman boz ghormeh","گوشت بز یا گوسفند، نخود، کشک، سیر، پیاز، نعناع خشک"],
+["آبگوشت متنجنه","Kerman motanjeneh","گوشت، نخود، لوبیا، گردو، خرما، برگه زردآلو، به، سبزی معطر"],
+["کشک کدو کرمانی","Kerman kashk kadoo","کدو سبز، کشک، پیاز، سیر، نعناع خشک، گردو"]
+],
+"کرمانشاه":[
+["آش عباسعلی","Kermanshah Abbasali ash","گندم، جو، نخود، لوبیا، عدس، گوشت، پیاز، ادویه"],
+["آش سورانه","Kermanshah soraneh ash","گیاه سورانه، برنج، گوشت چرخ‌کرده، پیاز، رب، ادویه"],
+["دنده‌کباب کرمانشاهی","Kermanshah dandeh kabab","دنده گوسفندی، پیاز، رب، زعفران، روغن، فلفل، نمک"]
+],
+"کهگیلویه و بویراحمد":[
+["آش دنگو","Boyerahmad dango ash","گندم، عدس، لوبیا، نخود، ماش، سبزی کوهی، پیاز"],
+["شله‌ماسی","Kohgiluyeh sheleh masi","برنج، ماست یا دوغ، سبزی محلی، پیاز، سیر، زردچوبه"],
+["نان بلوط","Boyerahmad baloot bread","آرد بلوط، آرد گندم، آب، نمک، روغن محلی"]
+],
+"گلستان":[
+["ماش‌پتی خارش","Golestan mash pati kharash","ماش، اسفناج، سیر، پیاز، برنج، زردچوبه"],
+["ماش‌پلو گلستانی","Golestan mash polo","برنج، ماش، گوشت چرخ‌کرده، پیاز، کشمش، زیره"],
+["چکدرمه گنبدی","Gonbad chekdermeh","گوشت گوسفندی، برنج، پیاز، رب گوجه، زیره، فلفل"]
+],
+"گیلان":[
+["میرزاقاسمی","Gilani mirza ghasemi","بادمجان کبابی، گوجه، سیر، تخم‌مرغ، روغن، زردچوبه"],
+["اناربیج گیلانی","Gilani anarbij","گردوی آسیاب‌شده، گوشت قلقلی، سبزی معطر، رب انار، پیاز"],
+["سیرواویج","Gilani sirvij","برگ سیر تازه، تخم‌مرغ، روغن، زردچوبه، نمک، فلفل"]
+],
+"لرستان":[
+["قلیه‌ترش لرستانی","Lorestan ghalieh torsh","گوشت، سیب‌زمینی، رب انار یا تمرهندی، پیاز، نعناع خشک، زردچوبه"],
+["آش پرشکه","Lorestan pershkeh ash","پرشکه یا گندم خردشده، عدس، سبزی، پیاز، زردچوبه"],
+["چزنک‌رغو","Lorestan chaznak rogho","آرد گندم، آب، نمک، روغن حیوانی، شیره یا عسل"]
+],
+"مازندران":[
+["کدوبره مازندرانی","Mazandaran kadoo bereh","کدو سبز، سیب‌زمینی، گوجه، تخم‌مرغ، سیر، زردچوبه"],
+["نازخاتون مازندرانی","Mazandaran naz khatoon","بادمجان کبابی، گوجه، سیر، آبغوره، سبزی معطر، نمک"],
+["اردک شکم‌پر مازندرانی","Mazandaran stuffed duck","اردک، رب انار، گردو، سبزی معطر، پیاز، آلو، زعفران"]
+],
+"مرکزی":[
+["آش ترخینه‌دوغ اراکی","Arak tarkhineh doogh ash","ترخینه، دوغ، نخود، لوبیا، عدس، سبزی آش، نعناع"],
+["آش مصطفی اراک","Arak mostafa ash","بلغور گندم، عدس، اسفناج، چغندر، پیاز، کشک"],
+["خورش فسنجان و کشک","Markazi fesenjan kashk","گردو، گوشت، کشک، رب انار، پیاز، زردچوبه"]
+],
+"هرمزگان":[
+["زیبون بندری","Hormozgan ziboon","ماهی سرخ‌شده، برنج، سیب‌زمینی، گوجه، پیاز، ادویه جنوبی"],
+["کلمبا","Hormozgan kolomba","گندم نیم‌کوب، ماهی، سبزی، پیاز، فلفل، زردچوبه"],
+["برنج دیشو","Hormozgan dishoo rice","برنج، شیره خرما، آب، روغن، نمک، ماهی سرخ‌شده برای سرو"]
+],
+"همدان":[
+["کباب سرداشی","Hamedan sardashi kebab","گوشت چرخ‌کرده، سیب‌زمینی، پیاز، گوجه، فلفل، زردچوبه"],
+["آش برنج همدانی","Hamedan rice ash","برنج، عدس، سبزی آش، پیاز، ماست یا کشک، نعناع"],
+["آبگوشت قورمه همدانی","Hamedan ghormeh abgoosht","گوشت، لوبیا، سبزی قورمه، لیموعمانی، پیاز، زردچوبه"]
+],
+"یزد":[
+["قیمه‌نخود یزدی","Yazdi gheimeh nokhod","گوشت، نخود لپه‌شده، پیاز، لیموعمانی، رب، زردچوبه، دارچین"],
+["آش آلو یزدی","Yazdi plum ash","آلو، عدس، برنج، سبزی آش، پیاز، شکر یا سرکه"],
+["خورش به‌آلو یزدی","Yazdi beh aloo stew","به، آلو بخارا، گوشت، پیاز، زعفران، شکر، آبلیمو"]
+],
+"تهران":[
+["آش شله‌قلمکار تهرانی","Tehran shole ghalamkar","گوشت، نخود، لوبیا، عدس، برنج، سبزی آش، پیاز داغ"],
+["دمی گوجه تهرانی","Tehran dami gojeh","برنج، گوجه‌فرنگی، سیب‌زمینی، پیاز، رب، زردچوبه"],
+["والک‌پلو شمیرانی","Shemiran valak polo","برنج، والک تازه، سیر، روغن، نمک، گوشت یا مرغ"]
+]
+};
+for (const province of ALL_PROVINCES) {
+  const existing = LOCAL_DISHES[province] || (LOCAL_DISHES[province] = []);
+  const seen = new Set(existing.map(x => x[0].replace(/[‌\s]/g,"")));
+  for (const dish of (EXTRA_LOCAL_DISHES[province] || [])) {
+    const key = dish[0].replace(/[‌\s]/g,"");
+    if (!seen.has(key)) { existing.push(dish); seen.add(key); }
   }
 }
 
-/* تبدیل پاسخ Release API گیت‌هاب به قالب یکسان اطلاعات آپدیت */
-function normalizeUpdateInfo(payload) {
-  if (!payload || typeof payload !== "object") return null;
-  if (typeof payload.tag_name === "string") {
-    if (payload.draft === true || payload.prerelease === true) return null;
-    const version = payload.tag_name.replace(/^v/i, "");
-    const assets = Array.isArray(payload.assets) ? payload.assets : [];
-    const apk = assets.find(asset =>
-      asset && typeof asset.name === "string" &&
-      /^library-.*\.apk$/i.test(asset.name) &&
-      typeof asset.browser_download_url === "string" &&
-      asset.browser_download_url.startsWith("https://")
-    );
-    if (!apk) return null;
-    return {
-      version, published: true, downloadUrl: apk.browser_download_url,
-      releaseNotes: payload.body || "نسخه جدید کتابخانه منتشر شده است.",
-      updatedAt: payload.published_at || payload.created_at || ""
-    };
-  }
-  return payload;
-}
-
-/* دریافت اطلاعات به‌روزرسانی از Release API و چند آینه مستقل */
-async function fetchUpdateInfo() {
-  const candidates = [];
-  let lastError = null;
-  const stamp = Date.now();
-  const isHostedLibraryPage =
-    location.protocol === "https:" &&
-    location.hostname === "masoud73d.github.io" &&
-    (location.pathname === "/library" || location.pathname.startsWith("/library/"));
-
-  // On the hosted app, prefer its same-origin update file. The native bridge
-  // in older installed APKs may reject the hosted origin, so it must not be
-  // the only source of update information.
-  if (window.AndroidApp &&
-      typeof window.AndroidApp.getLatestUpdateInfo === "function") {
-    try {
-      const nativeInfo = window.AndroidApp.getLatestUpdateInfo();
-      if (nativeInfo) {
-        const info = JSON.parse(nativeInfo);
-        if (info.published === true &&
-            /^[0-9]+(\.[0-9]+)*$/.test(String(info.version || "")) &&
-            typeof info.downloadUrl === "string" &&
-            info.downloadUrl.startsWith("https://")) {
-          candidates.push(info);
-        }
-      }
-    } catch (error) {
-      lastError = error;
-    }
-  }
-
-  const releaseApiSource = "https://api.github.com/repos/masoud73d/library/releases/latest?nocache=" + stamp;
-  const pageSource = "./update.json?t=" + stamp;
-  const rawSource =
-    "https://raw.githubusercontent.com/masoud73d/library/main/update.json?nocache=" + stamp;
-  const cdnSource =
-    "https://cdn.jsdelivr.net/gh/masoud73d/library@main/update.json?nocache=" + stamp;
-  const pagesSource =
-    "https://masoud73d.github.io/library/update.json?nocache=" + stamp;
-  const isAndroidApp = !!(window.AndroidApp &&
-    typeof window.AndroidApp.getAppVersion === "function");
-  // Android must use live network endpoints only. Its packaged update.json is
-  // frozen at APK build time and can falsely claim that an old installation is current.
-  // Use independent hosts so a blocked or stale GitHub Raw response is not decisive.
-  const sources = isAndroidApp
-    ? [releaseApiSource, rawSource, cdnSource, pagesSource]
-    : (isHostedLibraryPage
-        ? [releaseApiSource, pageSource, rawSource, cdnSource]
-        : [releaseApiSource, rawSource, cdnSource, pagesSource, pageSource]);
-
-  const results = await Promise.all(sources.map(async source => {
-    try {
-      const response = await fetch(source, {
-        cache: "no-store",
-        headers: { "Cache-Control": "no-cache" }
-      });
-      if (!response.ok) throw new Error("Update source unavailable: " + response.status);
-      const payload = await response.json();
-      const info = normalizeUpdateInfo(payload);
-      if (!info) throw new Error("Unusable update metadata");
-      const validVersion = /^[0-9]+(\.[0-9]+)*$/.test(String(info.version || ""));
-      const validUrl = typeof info.downloadUrl === "string" &&
-        info.downloadUrl.startsWith("https://");
-      if (info.published === true && validVersion && validUrl) return info;
-      throw new Error("Invalid update metadata");
-    } catch (error) {
-      lastError = error;
-      return null;
-    }
-  }));
-
-  for (const info of results) {
-    if (info) candidates.push(info);
-  }
-
-  if (candidates.length) {
-    // CDN or Pages propagation can briefly leave sources on different versions.
-    // Always use the newest valid published version, not whichever source answered first.
-    candidates.sort((a, b) => {
-      if (isNewerVersion(a.version, b.version)) return -1;
-      if (isNewerVersion(b.version, a.version)) return 1;
-      return 0;
-    });
-    return candidates[0];
-  }
-
-  throw lastError || new Error("Update information unavailable");
-}
-
-/* مقایسه نسخه منتشرشده با نسخه نصب‌شده روی گوشی */
-function getInstalledAppVersion() {
-  try {
-    if (window.AndroidApp &&
-        typeof window.AndroidApp.getAppVersion === "function") {
-      return window.AndroidApp.getAppVersion();
-    }
-  } catch (error) {}
-  return null;
-}
-
-function isNewerVersion(latest, installed) {
-  if (latest == null || installed == null || latest === "" || installed === "") return false;
-
-  const normalize = value => {
-    const parts = String(value).trim().replace(/^v/i, "").split(".").map(Number);
-    if (!parts.length || parts.some(part => !Number.isInteger(part) || part < 0)) return null;
-
-    // Normalize bare Android versionCode values (e.g. "297") to this app's 1.0.N scheme.
-    // while update.json uses the matching versionName format ("1.0.297").
-    return parts.length === 1 ? [1, 0, parts[0]] : parts;
-  };
-
-  const latestParts = normalize(latest);
-  const installedParts = normalize(installed);
-  if (!latestParts || !installedParts) return false;
-
-  const count = Math.max(latestParts.length, installedParts.length);
-  for (let i = 0; i < count; i++) {
-    const a = latestParts[i] ?? 0;
-    const b = installedParts[i] ?? 0;
-    if (a > b) return true;
-    if (a < b) return false;
-  }
-  return false;
-}
-
-/* بررسی نسخه جدید و نمایش اعلان فقط در صورت جدیدتر بودن آن */
-let updateBannerRetryCount = 0;
-let updateBannerRetryTimer = null;
-
-async function checkUpdateBanner() {
-  const banner = document.getElementById("updateBanner");
-  const version = document.getElementById("bannerVersion");
-  const download = document.getElementById("bannerDownload");
-
-  try {
-    const info = await fetchUpdateInfo();
-    const installedVersion = getInstalledAppVersion();
-    const validUrl = typeof info.downloadUrl === "string" &&
-      info.downloadUrl.startsWith("https://");
-
-    const isAndroidApp = !!(window.AndroidApp &&
-      typeof window.AndroidApp.exitApp === "function");
-    const needsUpdate = installedVersion
-      ? isNewerVersion(info.version, installedVersion)
-      : isAndroidApp;
-
-    if (info.published === true && validUrl && needsUpdate) {
-      version.textContent = "نسخه " + info.version;
-      download.href = info.downloadUrl;
-      banner.hidden = false;
-    } else {
-      banner.hidden = true;
-    }
-    updateBannerRetryCount = 0;
-    if (updateBannerRetryTimer) {
-      clearTimeout(updateBannerRetryTimer);
-      updateBannerRetryTimer = null;
-    }
-  } catch (error) {
-    banner.hidden = true;
-    // The app may have opened its offline copy before the connection was ready.
-    // Retry a few times, and also retry immediately when connectivity returns.
-    if (!updateBannerRetryTimer) {
-      updateBannerRetryCount += 1;
-      updateBannerRetryTimer = setTimeout(() => {
-        updateBannerRetryTimer = null;
-        checkUpdateBanner();
-      }, 30000);
-    }
-  }
-}
-
-window.addEventListener("online", () => {
-  updateBannerRetryCount = 0;
-  if (updateBannerRetryTimer) {
-    clearTimeout(updateBannerRetryTimer);
-    updateBannerRetryTimer = null;
-  }
-  checkUpdateBanner();
-});
-
-// Re-check after returning from the installer or switching back to the app.
-window.addEventListener("focus", checkUpdateBanner);
-document.addEventListener("visibilitychange", () => {
-  if (document.visibilityState === "visible") checkUpdateBanner();
-});
-setInterval(() => {
-  if (document.visibilityState === "visible") checkUpdateBanner();
-}, 5 * 60 * 1000);
-
-/* مدیریت صفحه شروع */
-async function finishStartup() {
-  const splash = document.getElementById("splashScreen");
-  const image = document.querySelector(".scene-image");
-  const startedAt = Date.now();
-
-  try {
-    if (image && typeof image.decode === "function") {
-      await image.decode();
-    } else if (image && !image.complete) {
-      await new Promise(resolve => {
-        image.addEventListener("load", resolve, { once: true });
-        image.addEventListener("error", resolve, { once: true });
-      });
-    }
-  } catch (error) {
-    // در صورت خطای تصویر، صفحه اصلی همچنان باز می‌شود.
-  }
-
-  const remaining = Math.max(
-    0,
-    700 - (Date.now() - startedAt)
+const dishSteps = (title, method) => {
+ if(title.includes("کوفته")) return ["برنج و لپه را جداگانه نیم‌پز کنید؛ سبزی را ریز خرد کرده و پیاز را رنده و آبگیری کنید.","گوشت را با برنج، لپه، سبزی، تخم‌مرغ و ادویه خوب ورز دهید تا مایه منسجم شود.","از مایه گلوله‌های بزرگ بردارید؛ در صورت تمایل آلو و گردو را در مرکز قرار دهید و سطح کوفته را کاملاً ببندید.","پیاز را تفت دهید، رب و ادویه را اضافه کنید و آب جوش بریزید؛ سس را به جوش آرام برسانید.","کوفته‌ها را با فاصله داخل سس بگذارید و بدون هم‌زدن شدید با حرارت ملایم بپزید تا کاملاً مغزپخت شوند."];
+ if(title.includes("کلانه")) return ["آرد، آب ولرم و نمک را مخلوط کنید و خمیر نرم و لطیفی بسازید؛ ۲۰ دقیقه استراحت دهید.","پیازچه یا پیچک کوهی را پاک کنید، ریز خرد کنید و با مقدار کمی نمک مخلوط نمایید.","خمیر را به چانه‌های کوچک تقسیم و نازک باز کنید؛ سبزی را روی نیمه‌ای از خمیر پخش کنید.","نیمه دیگر را برگردانید و لبه‌ها را ببندید؛ روی ساج یا تابه داغ بدون روغن بپزید.","نان را چند بار برگردانید تا لکه‌های طلایی پدیدار شود؛ داغ با کره محلی سرو کنید."];
+ if(title.includes("خورش ماست")) return ["گوشت گردن را با پیاز و کمی زردچوبه بپزید تا کاملاً نرم شود؛ سپس ریش‌ریش کنید.","ماست چکیده و زرده تخم‌مرغ را در قابلمه با حرارت بسیار ملایم هم بزنید تا گرم و یکدست شود.","گوشت ریش‌ریش‌شده و شکر را اضافه کنید و مرتب هم بزنید تا مخلوط به غلظت مناسب برسد.","زعفران و گلاب را اضافه کنید و چند دقیقه دیگر روی حرارت کم هم بزنید؛ اجازه ندهید مخلوط بجوشد.","پس از خنک‌شدن در ظرف بریزید و با خلال پسته تزیین کنید؛ این خورش معمولاً سرد سرو می‌شود."];
+ if(title.includes("نان برنجی")) return ["روغن کرمانشاهی و پودر قند را بزنید تا روشن و یکدست شود؛ زرده‌ها را اضافه کنید.","آرد برنج الک‌شده را کم‌کم اضافه کنید؛ گلاب و هل را بیفزایید تا خمیر لطیف و قابل شکل‌دادن شود.","خمیر را پوشانده و چند ساعت در جای خنک استراحت دهید؛ سپس گلوله‌های کوچک درست کنید.","روی شیرینی‌ها را با مهر یا چنگال نقش بزنید و کمی تخم خرفه بپاشید.","در فر از پیش گرم‌شده با دمای حدود ۱۶۰ درجه بپزید تا زیر شیرینی کمی رنگ بگیرد؛ پس از سردشدن جابه‌جا کنید."];
+ if(title.includes("دویماج")) return ["نان خشک محلی را خرد کنید و در کاسه بریزید؛ اگر بسیار خشک است چند قطره آب یا دوغ روی آن بپاشید.","پنیر تبریزی را خرد کنید و همراه گردوی خردشده و سبزی تازه به نان اضافه کنید.","کره ذوب‌شده را کم‌کم اضافه کنید و مواد را به‌آرامی مخلوط کنید تا شکل‌پذیر شود.","مخلوط را چند دقیقه استراحت دهید تا نان رطوبت را جذب کند؛ از خیس‌شدن بیش از حد جلوگیری کنید.","دویماج را به شکل گلوله یا لقمه سرو کنید و در صورت تمایل با سبزی خوردن همراه نمایید."];
+ if(title.includes("قروت")) return ["قروت یا کشک ساییده را با آب ولرم حل کنید و از صافی بگذرانید تا یکدست شود.","پیاز را خلالی خرد کرده و با روغن تفت دهید تا طلایی شود؛ زردچوبه و گردوی خردشده را اضافه کنید.","مایع قروت را کم‌کم به قابلمه اضافه کنید و با حرارت ملایم هم بزنید تا گرم و کمی غلیظ شود.","نعناع خشک را جداگانه کوتاه در روغن تفت دهید و به غذا اضافه کنید؛ اجازه ندهید قروت بجوشد و ببرد.","مزه و غلظت را تنظیم کنید و گرم همراه نان محلی سرو نمایید."];
+ if(title.includes("بریانی")) return ["گوشت را با پیاز و ادویه بپزید تا کاملاً نرم شود؛ جگر سفید را نیز جداگانه بپزید و ریز خرد یا چرخ کنید.","گوشت پخته را ریش‌ریش یا چرخ کنید و با کمی آب گوشت و دارچین مزه‌دار نمایید.","جگر سفید خردشده را با مقدار کمی روغن و ادویه تفت دهید تا گرم و خوش‌عطر شود.","مایه گوشت را در تابه کوچک مخصوص یا تابه چرب‌شده فشرده کنید و دو طرف آن را کوتاه برشته کنید.","بریانی را روی نان سنگک قرار دهید و با جگر سفید، دارچین و آب گوشت سرو کنید."];
+ if(title.includes("خورش خلال")) return ["گوشت را با پیاز و زردچوبه تفت دهید؛ آب جوش اضافه کنید و بگذارید آرام بپزد.","خلال بادام را ۲۰ دقیقه در آب یا گلاب بخیسانید؛ سپس آبکش کنید.","وقتی گوشت نیم‌پز شد خلال بادام، رب و لیموعمانی را اضافه کنید و با حرارت کم بپزید.","در پایان زعفران، گلاب و زرشک سیاه را اضافه کنید تا عطرشان حفظ شود؛ نمک را تنظیم کنید.","خورش را تا جاافتادن و لعاب‌دارشدن سس آرام بپزید و با برنج سرو کنید."];
+ if(title.includes("قیمه‌نثار")) return ["گوشت را با پیاز تفت دهید؛ رب و ادویه را اضافه کنید و با آب جوش بپزید تا کاملاً نرم شود.","خلال پوست پرتقال را چند بار بجوشانید و آب آن را عوض کنید تا تلخی گرفته شود؛ خلال بادام و پسته را آماده کنید.","برنج را آبکش و دم کنید؛ زعفران دم‌کرده را برای بخشی از برنج کنار بگذارید.","خلال‌ها را با کمی کره و گلاب کوتاه تفت دهید؛ زرشک را جداگانه با مقدار کمی شکر تفت دهید.","برنج را در دیس بکشید و گوشت و سس را روی آن بریزید؛ با خلال‌ها، زرشک و برنج زعفرانی تزیین کنید."];
+ if(title.includes("باقلاقاتق")) return ["پاچ‌باقلا را پاک کنید و در صورت نیاز پوست ضخیم آن را جدا نمایید؛ سیر را ریز خرد کنید.","سیر را با زردچوبه در روغن ملایم تفت دهید؛ شوید خشک و باقلا را اضافه کنید.","آب به اندازه‌ای بریزید که باقلاها نیمه‌پوشیده شوند؛ در قابلمه را بگذارید تا با حرارت کم بپزند.","وقتی باقلا نرم شد نمک را تنظیم کنید و تخم‌مرغ‌ها را روی خورش بشکنید؛ در قابلمه را ببندید تا سفیده ببندد.","خورش را بدون هم‌زدن زیاد با کته شمالی سرو کنید."];
+ if(title.includes("ترش‌تره")) return ["سبزی‌های محلی را پاک کنید، بشویید و ریز خرد کنید؛ برنج را نیز بشویید.","سبزی و برنج را با کمی آب در قابلمه بپزید تا نرم شوند؛ در صورت نیاز با گوشت‌کوب کمی یکدست کنید.","سیر را در روغن با زردچوبه تفت دهید و به قابلمه اضافه کنید.","آبغوره یا چاشنی ترش را کم‌کم اضافه کنید و مزه را تنظیم نمایید؛ اجازه دهید خورش غلیظ شود.","تخم‌مرغ‌ها را در غذا بشکنید یا جداگانه نیمرو کنید و روی خورش قرار دهید؛ با کته سرو کنید."];
+ if(title.includes("قلیه‌ماهی")) return ["ماهی را تکه کنید و با نمک و ادویه مزه‌دار نمایید؛ تمرهندی را در آب گرم بخیسانید و صاف کنید.","گشنیز و شنبلیله را ریز خرد کنید؛ پیاز و سیر را تفت دهید و سبزی را اضافه کنید تا آب آن کشیده شود.","عصاره تمرهندی و رب را اضافه کنید و با کمی آب بگذارید سس آرام بجوشد و جا بیفتد.","تکه‌های ماهی را داخل سس قرار دهید و با حرارت ملایم بپزید؛ هم نزنید تا ماهی خرد نشود.","نمک و ترشی را تنظیم کنید و پس از مغزپخت‌شدن ماهی با برنج سرو نمایید."];
+ if(title.includes("کلم‌پلو")) return ["کلم قمری را خلالی خرد کنید و با کمی روغن تفت دهید تا نرم و کمی طلایی شود.","گوشت چرخ‌کرده را با پیاز رنده‌شده، نمک و ادویه ورز دهید و به شکل کوفته‌ریزه‌های کوچک درآورید.","کوفته‌ریزه‌ها را جداگانه سرخ کنید؛ سبزی معطر را کوتاه تفت دهید و با کلم مخلوط کنید.","برنج را نیم‌پز و آبکش کنید؛ مواد کلم، سبزی و کوفته‌ریزه را لابه‌لای برنج قرار دهید.","با دم‌کنی و حرارت ملایم دم کنید تا برنج و مواد کاملاً بپزند؛ با زعفران سرو کنید."];
+ if(title.includes("کلّه")||title.includes("کباب")||title.includes("تنورچه")) return ["مادهٔ اصلی را پاک و به اندازه‌های مناسب تقسیم کنید؛ پیاز و ادویه را با آن مخلوط نمایید.","مواد را دست‌کم ۳۰ دقیقه در یخچال استراحت دهید تا مزه‌دار شوند.","سیخ‌ها یا ظرف پخت را آماده کنید و مواد را یکنواخت بچینید.","روی حرارت مناسب یا در فر از پیش گرم‌شده بپزید و در طول پخت بچرخانید تا همه طرف‌ها یکنواخت بپزد.","پس از اطمینان از پخت کامل، چند دقیقه استراحت دهید و با نان یا برنج و مخلفات محلی سرو کنید."];
+ return (methods[method] || methods.stew).map(s=>s.replace("مواد اصلی این غذا",title));
+};
+const methods = {"rice":["برنج را چند بار بشویید و با آب و نمک بخیسانید. مواد محلی را پاک و خرد کنید.","پیاز و ادویه را با کمی روغن تفت دهید؛ مواد اصلی این غذا را اضافه کنید و چند دقیقه تفت دهید تا عطرشان آزاد شود.","اگر گوشت، مرغ یا ماهی در دستور است، آن را با چاشنی‌ها و کمی آب جداگانه بپزید تا تقریباً آماده شود.","برنج را در آب جوش نیم‌پز و آبکش کنید؛ مواد آماده‌شده را لابه‌لای برنج قرار دهید یا با آن مخلوط کنید.","دم‌کنی بگذارید و با حرارت کم حدود ۳۵ تا ۵۰ دقیقه دم کنید تا دانه‌ها نرم و عطر مواد محلی در برنج پخش شود."],"soup":["حبوبات و غلات را پاک کنید و در صورت نیاز از چند ساعت قبل بخیسانید؛ سبزی‌ها را بشویید و خرد کنید.","پیاز را با روغن تفت دهید تا طلایی شود؛ زردچوبه و سیر را اضافه کنید و کوتاه تفت دهید.","حبوبات و مواد دیرپز را همراه آب کافی اضافه کنید و با حرارت ملایم بپزید تا نیم‌پز شوند.","سبزی و مادهٔ محلی اصلی را اضافه کنید؛ مرتب هم بزنید و رشته، دوغ یا چاشنی حساس را در مرحله پایانی بیفزایید.","نمک و چاشنی ترش را تنظیم کنید و اجازه دهید آش آرام جا بیفتد؛ با پیازداغ، نعناع‌داغ یا مخلفات سنتی همان منطقه سرو کنید."],"stew":["پیاز را نگینی خرد کنید و در قابلمه با روغن تفت دهید تا طلایی شود؛ زردچوبه و ادویه را اضافه کنید.","گوشت یا مادهٔ اصلی غذا را اضافه کنید و چند دقیقه تفت دهید تا سطح آن تغییر رنگ دهد؛ مواد عطری را نیز بیفزایید.","آب جوش و چاشنی‌های دستور را اضافه کنید و با درِ بسته و حرارت کم بپزید تا مواد اصلی نرم شوند.","سبزی، چاشنی ترش یا مواد لطیف‌تر را در زمان مناسب اضافه کنید تا له نشوند و عطرشان حفظ شود.","نمک و مزه را تنظیم کنید و تا غلیظ‌شدن سس و جاافتادن غذا با شعله کم بپزید؛ چند دقیقه استراحت دهید و سرو کنید."],"fish":["ماهی را پاک و خشک کنید؛ با نمک، فلفل، سیر و ادویه محلی مزه‌دار کنید و ۲۰ دقیقه در یخچال استراحت دهید.","پیاز را تفت دهید؛ سبزی معطر را اضافه کنید و آرام تفت دهید تا آب اضافی آن گرفته و عطرش آزاد شود.","چاشنی محلی مانند تمرهندی یا رب انار را اضافه کنید و با کمی آب به جوش آرام برسانید.","ماهی را جداگانه کمی سرخ کنید یا در سس قرار دهید؛ با حرارت ملایم بپزید تا مغزپخت شود و بافتش از هم نپاشد.","ترشی و نمک غذا را تنظیم کنید و با برنج یا کته محلی و سس خوش‌عطر سرو نمایید."],"bread":["آرد و مواد خشک را مخلوط کنید؛ خمیرمایه را در مایع ولرم فعال کرده و مواد تر را کم‌کم بیفزایید.","خمیر را ۸ تا ۱۰ دقیقه ورز دهید تا نرم و یکدست شود؛ روی آن را بپوشانید و استراحت دهید تا حجمش بیشتر شود.","خمیر را به چانه‌های هم‌اندازه تقسیم کنید و هر کدام را با دست یا وردنه باز کنید؛ مواد میانی محلی را در صورت وجود اضافه کنید.","نان را در تابه داغ، ساج یا فر از پیش گرم‌شده قرار دهید و با حرارت متوسط بپزید.","دو طرف نان را تا طلایی‌شدن بپزید؛ پس از پخت با کره محلی یا چاشنی سنتی سرو کنید."]};
+const inferMethod = title => {
+  if (/پلو|چکدرمه|باسترمه|امگشت|هواری|ته‌چین|دمی/.test(title)) return "rice";
+  if (/آش|اشکنه|قروت|ترخینه|کشک زرد/.test(title)) return "soup";
+  if (/قلیه‌ماهی|مالابیج/.test(title)) return "fish";
+  if (/نان|فتیر|کلانه/.test(title)) return "bread";
+  if (/کباب|تنورچه|بریانی/.test(title)) return "grill";
+  if (/دویماج|خورش ماست/.test(title)) return "cold";
+  return "stew";
+};
+for (const p of ALL_PROVINCES) {
+  LOC[p] = (LOCAL_DISHES[p] || []).map(([title, query, ingredients]) =>
+    [title, query, ingredients, dishSteps(title, inferMethod(title)).join("؛")].join("|")
   );
-
-  setTimeout(() => {
-    splash.classList.add("hide");
-    document.body.style.overflow = "";
-
-    setTimeout(() => {
-      splash.remove();
-    }, 500);
-  }, remaining);
 }
 
-/* بازکردن ابزار؛ نسخه اندروید از فایل‌های بسته‌بندی‌شده داخل APK استفاده می‌کند. */
-/* Android Back: each tool starts with an isolated navigation stack. */
-function openBook(index) {
-  const book = books[index];
-  if (!book) return;
-  activeUrl = book.url;
-  let targetUrl = book.url;
-  try {
-    if (window.AndroidApp && index === 22) {
-      // The cooking encyclopedia is bundled as a standalone offline asset.
-      // Use its explicit file path; a directory URL is not resolved to index.html by WebViewAssetLoader.
-      targetUrl = "https://appassets.androidplatform.net/assets/offline/ashpazi/index.html";
-    } else if (window.AndroidApp && index >= 0 && index < 22) {
-      const localTools = ["jadval-tanavobi","darooshenas","taghvim","etela-ate-system-","azmayeshgah","ghoree-keshi","calculator","Khodshenasi-va-taghvim","adad-khan","Taas","Qr.Code","Colors","Text-reader","dictionary","motarjeme-ramzi","weather","Jaahaan-shenasi","markaz-zaman","fasle-yab","attari","daneshnameye-moein","iran-shenasi"];
-      if (localTools[index]) {
-        targetUrl = "https://appassets.androidplatform.net/assets/offline/tools/" +
-          localTools[index] + "/index.html";
-      }
-    }
-  } catch (error) {}
-  document.getElementById("appTitle").textContent = book.name;
-  const previousFrame = document.getElementById("appFrame");
-  // Every tool gets a fresh browsing context; history from the previous tool cannot leak.
-  const frame = previousFrame.cloneNode(false);
-  previousFrame.replaceWith(frame);
-  frame.dataset.backBase = "";
-  frame.onload = function () {
-    try {
-      const child = frame.contentWindow;
-      if (!child || child.location.href === "about:blank") return;
-      // Track real navigation depth; history.length never decreases after Back.
-      if (!child.__libraryHistoryTrackerInstalled) {
-        child.__libraryHistoryTrackerInstalled = true;
-        child.__libraryBackDepth = 0;
-        const originalPushState = child.history.pushState.bind(child.history);
-        child.history.pushState = function () {
-          const result = originalPushState.apply(child.history, arguments);
-          child.__libraryBackDepth++;
-          return result;
-        };
-        child.addEventListener("popstate", () => {
-          child.__libraryBackDepth = Math.max(0, child.__libraryBackDepth - 1);
-        });
-      }
+let mode = 0, cat = Object.keys(MAIN)[0], prov = Object.keys(LOC)[0], search = "";
+const $ = id => document.getElementById(id);
 
-      // Add modal back entries to every tool, including tools with their own routes.
-      if (!child.__libraryBackShimInstalled) {
-        child.__libraryBackShimInstalled = true;
-          let modalBackEntry = false;
-          let closingViaBack = false;
-          const visibleLayers = () => {
-            const selector = "dialog[open],[role=dialog],[aria-modal=true],.modal,[id*=modal i],[class*=modal i],[id*=overlay i],[class*=overlay i],[class*=fixed][class*=inset-0]";
-            return Array.from(child.document.querySelectorAll(selector)).filter(el => {
-              const style = child.getComputedStyle(el);
-              const rect = el.getBoundingClientRect();
-              return style.display !== "none" && style.visibility !== "hidden" &&
-                Number(style.opacity) !== 0 && rect.width > 0 && rect.height > 0;
-            });
-          };
-          const closeVisibleLayer = () => {
-            const layers = visibleLayers();
-            const layer = layers[layers.length - 1];
-            if (!layer) return;
-            const buttons = Array.from(layer.querySelectorAll("button,[role=button]"));
-            const closeButton = buttons.reverse().find(btn => {
-              const label = ((btn.innerText || "") + " " +
-                (btn.getAttribute("aria-label") || "") + " " + (btn.title || "")).trim();
-              return /^(×|✕|✖|x|close|بستن|انصراف|بازگشت)$/i.test(label) ||
-                /close|بستن/i.test(label);
-            });
-            if (closeButton) closeButton.click();
-            else {
-              layer.dispatchEvent(new child.KeyboardEvent("keydown", {
-                key: "Escape", keyCode: 27, which: 27, bubbles: true
-              }));
-              child.document.dispatchEvent(new child.KeyboardEvent("keydown", {
-                key: "Escape", keyCode: 27, which: 27, bubbles: true
-              }));
-              child.dispatchEvent(new child.KeyboardEvent("keydown", {
-                key: "Escape", keyCode: 27, which: 27, bubbles: true
-              }));
-            }
-          };
-          child.addEventListener("popstate", () => {
-            if (!modalBackEntry) return;
-            modalBackEntry = false;
-            closingViaBack = true;
-            child.setTimeout(() => {
-              closeVisibleLayer();
-              closingViaBack = false;
-              syncModalHistory();
-            }, 0);
-          });
-          const syncModalHistory = () => {
-            if (closingViaBack) return;
-            const isOpen = visibleLayers().length > 0;
-            if (isOpen && !modalBackEntry) {
-              modalBackEntry = true;
-              try {
-                child.history.pushState({ __libraryBackModal: true }, "", child.location.href);
-              } catch (error) {
-                modalBackEntry = false;
-              }
-            } else if (!isOpen && modalBackEntry) {
-              modalBackEntry = false;
-              try {
-                if (child.history.state && child.history.state.__libraryBackModal) {
-                  child.history.back();
-                }
-              } catch (error) {}
-            }
-          };
-          const observer = new child.MutationObserver(syncModalHistory);
-          observer.observe(child.document.documentElement, {
-            subtree: true, childList: true, attributes: true,
-            attributeFilter: ["class", "style", "hidden", "aria-hidden", "open"]
-          });
-        child.setTimeout(syncModalHistory, 150);
-      }
-    } catch (error) {}
+function parse(raw){
+  const [title, query, ing, steps] = raw.split("|");
+  return {
+    title, query,
+    ing: ing.split("،").filter(Boolean),
+    steps: steps.split("؛").filter(Boolean)
   };
-  document.getElementById("appOverlay").classList.add("show");
-  document.body.style.overflow = "hidden";
-  frame.src = targetUrl;
 }
 
-/* بستن ابزار */
-function closeApp() {
-  const frame = document.getElementById("appFrame");
-  frame.onload = null;
-  frame.dataset.backBase = "";
-  document.getElementById("appOverlay").classList.remove("show");
-  frame.src = "about:blank";
-  document.body.style.overflow = "";
+function dishPalette(title){
+ if(/زرشک|ته.?چین|عدس.?پلو|لوبیا.?پلو|باقالی.?پلو|مرصع.?پلو|پلو|چلو|دمی/.test(title))return{food:"#e5b94f",light:"#fff0ad",green:"#47834a",accent:"#c83c35",kind:"rice"};
+ if(/کباب|جوجه.?کباب|چنجه|شیشلیک|تنورچه|بریانی|دنده.?کباب/.test(title))return{food:"#a94b27",light:"#e99a50",green:"#548448",accent:"#e6c46b",kind:"grill"};
+ if(/ماهی|قلیه|هواری|میگو|اشپل/.test(title))return{food:"#b96b39",light:"#f4bd70",green:"#4d8757",accent:"#f0d48b",kind:"fish"};
+ if(/آش|سوپ|اشکنه|قروت|ترخینه|کشک زرد|آبگوشت|دیزی/.test(title))return{food:"#a95d2c",light:"#eebd69",green:"#5d914b",accent:"#f5e1a2",kind:"soup"};
+ if(/مرغ|اکبرجوجه|بال.?مرغ|ران.?مرغ|بوقلمون/.test(title))return{food:"#bd7138",light:"#f3c078",green:"#548448",accent:"#d65b45",kind:"chicken"};
+ if(/سالاد|بورانی|ماست|دوغ|دویماج/.test(title))return{food:"#e8dfc7",light:"#fff8e4",green:"#579451",accent:"#d65b45",kind:"cold"};
+ if(/نان|فتیر|کلانه|کماج/.test(title))return{food:"#bd7935",light:"#f7cf82",green:"#78934a",accent:"#8b4c29",kind:"bread"};
+ if(/دسر|حلوا|شیرین|باقلوا|فرنی|شله.?زرد|مسقطی|کاک/.test(title))return{food:"#d99b42",light:"#ffe4a8",green:"#6b9148",accent:"#b9473d",kind:"sweet"};
+ return{food:"#a95e32",light:"#e9a75b",green:"#668b42",accent:"#d5b35b",kind:"stew"};
 }
-
-/* بازکردن ابزار در مرورگر */
-function openExternal() {
-  if (activeUrl) {
-    window.open(activeUrl, "_blank", "noopener,noreferrer");
-  }
+function dishIllustration(title){
+ const p=dishPalette(title),seed=[...title].reduce((a,c)=>a+c.charCodeAt(0),0),id="dish"+seed;
+ const pick=(a)=>a[Math.abs(seed)%a.length];
+ const is=(re)=>re.test(title);
+ const kind =
+  is(/زرشک.?پلو|باقالی.?پلو|عدس.?پلو|لوبیا.?پلو|مرصع.?پلو|شیرین.?پلو|سبزی.?پلو|کلم.?پلو|استانبولی|دمی|ته.?چین|چلو|پلو|هواری|امگشت|چکدرمه|باسترمه/) ? "rice" :
+  is(/کباب|جوجه|چنجه|شیشلیک|تنورچه|بریانی|دنده.?کباب|کباب.?ترش|کوبیده/) ? "grill" :
+  is(/ماهی|قلیه|میگو|هوور|اشپل|ماهی.?شکم|ماهی.?سرخ/) ? "fish" :
+  is(/آش|سوپ|اشکنه|قروت|ترخینه|کشک.?زرد|آبگوشت|دیزی|کله.?جوش/) ? "soup" :
+  is(/مرغ|اکبرجوجه|بوقلمون|بال.?مرغ|ران.?مرغ|مرغ.?شکم/) ? "chicken" :
+  is(/سالاد|بورانی|ماست|دوغ|دویماج|ماست.?و/) ? "cold" :
+  is(/نان|فتیر|کلانه|کماج|مالوگا|شیرمال|برنجک/) ? "bread" :
+  is(/حلوا|شیرین|باقلوا|فرنی|شله.?زرد|مسقطی|کاک|رنگینک|قطاب|نان.?برنجی|کلمپه|کلوچه|باسلوق/) ? "sweet" :
+  is(/دلمه/) ? "dolmeh" :
+  is(/کوکو|کتلت|شامی|فلافل|کوکوسبزی/) ? "patty" :
+  is(/میرزاقاسمی|کشک.?بادمجان|بادمجان|یتیمچه|حلیم.?بادمجان/) ? "eggplant" :
+  "stew";
+ const gold="#f7d99b",cream="#fff7e8",dark="#58331f";
+ const herb=(x,y,r,rot)=>'<g transform="translate('+x+' '+y+') rotate('+rot+')"><ellipse rx="'+r+'" ry="'+(r*.42)+'" fill="'+p.green+'"/><path d="M-'+(r*.7)+' 0L'+(r*.75)+' 0" stroke="#d8e7a4" stroke-width="1.5"/></g>';
+ const garnish = Array.from({length:5+(seed%5)},(_,i)=>{
+  const x=83+((seed+i*37)%135),y=82+((seed*3+i*19)%58);
+  if(kind==="rice") return '<ellipse cx="'+x+'" cy="'+y+'" rx="4" ry="1.35" fill="'+pick([gold,"#fff4d4","#e9c36d","#f8e6b5"])+'" transform="rotate('+((seed+i*23)%70-35)+' '+x+' '+y+')"/>';
+  return '<circle cx="'+x+'" cy="'+y+'" r="'+(2+(i%3))+'" fill="'+pick([p.accent,p.green,"#e8c879","#a84332"])+'" stroke="#ffffff55" stroke-width="1"/>';
+ }).join("");
+ let food="";
+ if(kind==="rice"){
+  const dome=is(/ته.?چین/) ? '<path d="M70 128Q82 55 151 54Q220 55 232 128Q206 153 151 153Q96 153 70 128Z" fill="#e7ad45" stroke="#a66c2d" stroke-width="3"/><path d="M85 119Q104 77 151 75Q198 77 217 119" fill="none" stroke="#fff0b7" stroke-width="7"/>' :
+   '<path d="M65 128Q78 77 151 69Q224 77 237 128Q213 154 151 157Q89 154 65 128Z" fill="#f3d88e" stroke="#c79b54" stroke-width="3"/>';
+  food=dome+Array.from({length:90},(_,i)=>{const x=79+(seed*7+i*31)%144,y=83+(seed*5+i*17)%61;return '<ellipse cx="'+x+'" cy="'+y+'" rx="'+(i%4===0?4:3)+'" ry="1.5" fill="'+pick([gold,"#fff6d8","#eac66e","#f4dda1"])+'" transform="rotate('+((i*17+seed)%75-37)+' '+x+' '+y+')"/>';}).join("");
+  if(is(/زرشک/)) food+=Array.from({length:30},(_,i)=>'<ellipse cx="'+(91+(seed+i*29)%119)+'" cy="'+(88+(seed+i*13)%49)+'" rx="3" ry="2" fill="'+(i%2?"#b52f38":"#dc5147")+'"/>').join("");
+  if(is(/ته.?چین/)) food+='<path d="M92 124Q120 105 151 121Q183 104 210 124" stroke="#8c4c28" stroke-width="8" fill="none" stroke-linecap="round"/>';
+  if(is(/عدس/)) food+=Array.from({length:28},(_,i)=>'<ellipse cx="'+(91+(seed+i*23)%120)+'" cy="'+(91+(seed+i*11)%48)+'" rx="3.5" ry="2.3" fill="#8b5831"/>').join("");
+  if(is(/باقالی/)) food+=Array.from({length:22},(_,i)=>'<ellipse cx="'+(91+(seed+i*29)%120)+'" cy="'+(89+(seed+i*13)%49)+'" rx="5" ry="2.5" fill="#66934c" transform="rotate(35 '+(91+(seed+i*29)%120)+' '+(89+(seed+i*13)%49)+')"/>').join("");
+ }else if(kind==="grill"){
+  const skewers=Array.from({length:is(/کوبیده/) ? 2 : 3},(_,i)=>'<path d="M48 '+(87+i*28)+'L252 '+(68+i*28)+'" stroke="#9b7047" stroke-width="3" stroke-linecap="round"/>'+Array.from({length:5},(_,j)=>'<path d="M'+(75+j*31)+' '+(87+i*28-j*3)+'q8-13 18-3q7 12-5 18q-12 5-13-15Z" fill="'+pick(["#a94e28","#c56b37","#d78a4d"])+'" stroke="#71351f" stroke-width="2"/>').join("")).join("");
+  food='<ellipse cx="151" cy="145" rx="106" ry="27" fill="#fff5df" stroke="#d7c3a4" stroke-width="3"/>'+skewers;
+  if(is(/جوجه/)) food+='<path d="M82 116Q100 87 121 105Q137 124 117 139Q94 143 82 116ZM151 101Q171 77 190 99Q203 120 181 132Q157 128 151 101Z" fill="#e5b46d" stroke="#98552d" stroke-width="3"/>';
+ }else if(kind==="fish"){
+  food='<path d="M70 113Q115 66 192 86Q220 94 235 114Q218 137 192 145Q115 163 70 119L48 145L51 91Z" fill="#b96b39" stroke="#713f2a" stroke-width="3"/><path d="M93 111Q142 83 205 105" stroke="#f4c27b" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M115 127q35 13 68 0" stroke="#7d452d" stroke-width="3" fill="none"/><circle cx="207" cy="110" r="4" fill="#24170f"/><path d="M83 100q-8 13 0 25m18-38q-8 13 0 25m18-30q-8 13 0 25" stroke="#e9b879" stroke-width="2" fill="none"/>';
+  if(is(/قلیه/)) food+='<path d="M95 138Q126 115 151 136Q178 114 207 137" stroke="#477342" stroke-width="9" fill="none" stroke-linecap="round"/>';
+ }else if(kind==="soup"||kind==="stew"){
+  const bowl=is(/آبگوشت|دیزی/) ? '<path d="M66 91Q151 71 236 91L222 148Q151 180 80 148Z" fill="url(#'+id+'bowl)" stroke="#874e2c" stroke-width="4"/><ellipse cx="151" cy="92" rx="85" ry="23" fill="#f4d39a" stroke="#874e2c" stroke-width="3"/>' :
+   '<path d="M57 105Q151 82 245 105L226 151Q151 180 76 151Z" fill="url(#'+id+'bowl)" stroke="#874e2c" stroke-width="4"/><ellipse cx="151" cy="105" rx="94" ry="27" fill="#f3d9a8" stroke="#fff0cf" stroke-width="3"/>';
+  food=bowl+'<ellipse cx="151" cy="105" rx="83" ry="19" fill="'+(is(/کشک|قروت|کله.?جوش/)?"#eee0bd":p.food)+'"/>'+garnish;
+  if(is(/آش|رشته|ترخینه/)) food+='<path d="M88 102q19-15 36 0t36 0t36 0t28 0" stroke="#f3e5bf" stroke-width="4" fill="none"/>';
+  if(is(/قورمه|قرمه|سبزی/)) food+='<path d="M91 111q24-18 44 0t42 0t35 0" stroke="#477344" stroke-width="9" fill="none" stroke-linecap="round"/>';
+ }else if(kind==="chicken"){
+  food='<ellipse cx="151" cy="143" rx="105" ry="27" fill="#fff5e3" stroke="#d8c6a9" stroke-width="3"/><path d="M91 119Q72 89 107 69Q142 50 173 76Q199 98 177 132Q147 157 113 139Z" fill="#c7773c" stroke="#814321" stroke-width="4"/><path d="M163 114Q174 91 199 98Q224 108 212 132Q193 151 171 136Z" fill="#d99650" stroke="#814321" stroke-width="3"/><path d="M103 88q23-19 47-3m29 24q17-13 28-4" stroke="#f7d08b" stroke-width="6" fill="none" stroke-linecap="round"/>';
+  if(is(/اکبرجوجه/)) food+='<path d="M76 146q-9-18 5-23q14-3 17 15q-7 13-22 8ZM216 146q-8-17 5-23q13-3 16 14q-7 13-21 9Z" fill="#cf3e32"/>';
+  if(is(/شکم.?پر/)) food+='<path d="M125 94q25-13 43 7q-13 20-37 14q-16-7-6-21Z" fill="#7b4928"/>';
+ }else if(kind==="cold"){
+  food='<ellipse cx="151" cy="112" rx="93" ry="43" fill="#fff9e9" stroke="#d7c8ae" stroke-width="3"/><path d="M75 112Q105 76 145 94Q187 75 225 112Q197 149 151 132Q103 151 75 112Z" fill="'+(is(/ماست|دوغ|بورانی/)?"#f1ead8":"#d8dfb8")+'"/>'+garnish;
+ }else if(kind==="bread"){
+  food='<path d="M61 127Q62 89 109 72Q164 53 207 83Q243 111 218 143Q190 164 126 158Q76 154 61 127Z" fill="#b96c2d" stroke="#81451f" stroke-width="4"/><path d="M82 118Q113 84 154 88Q191 87 211 115" fill="none" stroke="#f7d18a" stroke-width="8" stroke-linecap="round"/><path d="M105 139q39-15 80-5" fill="none" stroke="#8e4d24" stroke-width="4"/>';
+  if(is(/کلانه/)) food+='<path d="M91 111q28-20 54 0t49 0" stroke="#668b43" stroke-width="7" fill="none"/>';
+ }else if(kind==="sweet"){
+  const pieces=is(/باقلوا|قطاب|کلمپه|کلوچه|کاک|نان.?برنجی/) ? 3 : 2;
+  food=Array.from({length:pieces},(_,i)=>'<g transform="translate('+(82+i*58)+' '+(82+(i%2)*18)+') rotate('+(seed%25-12)+' 25 25)"><path d="M2 32L18 3L52 13L48 52L10 53Z" fill="'+pick(["#d99b42","#e8b967","#c77c36"])+'" stroke="#a66b2c" stroke-width="3"/><path d="M17 11l28 9M12 30l34 8" stroke="#fff0c1" stroke-width="4"/></g>').join("");
+  if(is(/شله.?زرد|فرنی|مسقطی/)) food='<ellipse cx="151" cy="118" rx="88" ry="39" fill="#f1c65d" stroke="#c18a35" stroke-width="4"/><path d="M85 115q28-30 65 0t66 0" fill="#ffe49a"/>'+Array.from({length:18},(_,i)=>'<circle cx="'+(99+(seed+i*23)%104)+'" cy="'+(100+(seed+i*11)%32)+'" r="2.5" fill="'+(i%2?"#9c382e":"#d7a54a")+'"/>').join("");
+ }else if(kind==="dolmeh"){
+  food=Array.from({length:7},(_,i)=>'<g transform="translate('+(77+(i%4)*48)+' '+(83+Math.floor(i/4)*42)+') rotate('+(i*19+seed%20)+')"><path d="M0 15Q20-7 42 15Q22 42 0 15Z" fill="#4d8248" stroke="#315c34" stroke-width="2"/><path d="M5 15Q21 9 37 15" stroke="#c8d89a" stroke-width="3" fill="none"/></g>').join("");
+ }else if(kind==="patty"){
+  food=Array.from({length:3},(_,i)=>'<path d="M'+(70+i*60)+' '+(119-(i%2)*22)+'q-13-32 19-38q32 1 28 31q-9 24-36 17Z" fill="'+pick(["#a95b2e","#c47a3c","#d79a52"])+'" stroke="#754126" stroke-width="3"/><path d="M'+(78+i*60)+' '+(101-(i%2)*22)+'q15-13 31 0" stroke="#f0c27b" stroke-width="4" fill="none"/>').join("");
+ }else if(kind==="eggplant"){
+  food='<ellipse cx="151" cy="125" rx="89" ry="31" fill="#f4ead8" stroke="#d3c2a8" stroke-width="3"/><path d="M70 124Q92 86 130 106Q157 80 184 105Q217 94 232 124Q207 152 174 139Q128 158 70 124Z" fill="#8a6544"/><path d="M95 116q22-18 43-2t43 0" stroke="#e8d7b6" stroke-width="7" fill="none" stroke-linecap="round"/>'+garnish;
+ }
+ const plate='<ellipse cx="151" cy="166" rx="119" ry="28" fill="#4b2c1c" opacity=".14"/><ellipse cx="151" cy="145" rx="121" ry="39" fill="url(#'+id+'plate)" stroke="#fff9ed" stroke-width="4"/><ellipse cx="151" cy="139" rx="105" ry="30" fill="#fffaf0" stroke="#d8c6a9" stroke-width="2"/>';
+ const herbs=herb(78,154,9,-35)+herb(222,151,8,35)+herb(91,77,7,18)+herb(211,78,8,-20);
+ const steam=(kind==="soup"||kind==="stew")?'<g class="steam" fill="none" stroke="#fff8e9" stroke-width="4" stroke-linecap="round"><path d="M112 58q-10-13 1-24M151 53q-10-13 1-24M190 58q-10-13 1-24"/></g>':"";
+ return '<svg class="dish-art" viewBox="0 0 300 210" role="img" aria-label="تصویر اختصاصی '+title+'" xmlns="http://www.w3.org/2000/svg"><defs>'+
+ '<linearGradient id="'+id+'plate" x1="0" y1="0" x2=".15" y2="1"><stop stop-color="#fffefa"/><stop offset=".48" stop-color="#f0e5d3"/><stop offset="1" stop-color="#c5a98b"/></linearGradient>'+
+ '<linearGradient id="'+id+'bowl" x1="0" y1="0" x2=".2" y2="1"><stop stop-color="#fff0d7"/><stop offset=".35" stop-color="#d7a36c"/><stop offset="1" stop-color="#70402a"/></linearGradient>'+
+ '<filter id="'+id+'shadow" x="-30%" y="-30%" width="160%" height="170%"><feGaussianBlur in="SourceAlpha" stdDeviation="3"/><feOffset dy="4"/><feComponentTransfer><feFuncA type="linear" slope=".28"/></feComponentTransfer><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>'+
+ '<radialGradient id="'+id+'glow"><stop stop-color="#fff" stop-opacity=".45"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs>'+
+ '<ellipse cx="151" cy="185" rx="106" ry="10" fill="#3c2115" opacity=".2"/>'+plate+'<g filter="url(#'+id+'shadow)">'+food+'</g>'+herbs+
+ '<ellipse cx="113" cy="78" rx="54" ry="17" fill="url(#'+id+'glow)" opacity=".34"/>'+steam+'</svg>';
 }
-
-/* فهرست */
-function showList() {
-  document.getElementById("listOverlay").classList.add("show");
-  document.body.style.overflow = "hidden";
-}
-
-function hideList() {
-  document.getElementById("listOverlay").classList.remove("show");
-  document.body.style.overflow = "";
-}
-
-/* پنجره به‌روزرسانی */
-function showUpdate() {
-  hideList();
-  document.getElementById("updateOverlay").classList.add("show");
-  document.body.style.overflow = "hidden";
-  loadUpdateInfo();
-}
-
-function hideUpdate() {
-  document.getElementById("updateOverlay").classList.remove("show");
-  document.body.style.overflow = "";
-}
-
-async function loadUpdateInfo() {
-  const status = document.getElementById("updateStatus");
-  const version = document.getElementById("updateVersion");
-  const notes = document.getElementById("updateNotes");
-  const download = document.getElementById("updateDownload");
-
-  status.textContent = "در حال بررسی نسخه‌های جدید...";
-  version.hidden = true;
-  notes.hidden = true;
-  download.hidden = true;
-  download.removeAttribute("href");
-
-  try {
-    const info = await fetchUpdateInfo();
-    const safeUrl = typeof info.downloadUrl === "string" &&
-      info.downloadUrl.startsWith("https://");
-
-    const installedVersion = getInstalledAppVersion();
-    const isAndroidApp = !!(window.AndroidApp &&
-      typeof window.AndroidApp.exitApp === "function");
-    const needsUpdate = installedVersion
-      ? isNewerVersion(info.version, installedVersion)
-      : isAndroidApp;
-    const hasNewVersion = info.published === true && safeUrl && needsUpdate;
-
-    if (hasNewVersion) {
-      status.textContent = "نسخه جدیدی برای دریافت منتشر شده است.";
-      version.textContent = "نسخه " + info.version;
-      version.hidden = false;
-
-      if (info.releaseNotes) {
-        notes.textContent = info.releaseNotes;
-        notes.hidden = false;
-      }
-
-      download.href = info.downloadUrl;
-      download.hidden = false;
-    } else if (installedVersion && info.version &&
-               !isNewerVersion(info.version, installedVersion)) {
-      status.textContent = "برنامه شما به‌روز است.";
-    } else {
-      status.textContent = "در حال حاضر به‌روزرسانی جدیدی منتشر نشده است.";
+function list(){
+  const s = search.trim().toLowerCase();
+  if(s){
+    const out = [];
+    for(const [c, arr] of Object.entries(MAIN)){
+      for(const r of arr) if(r.toLowerCase().includes(s)) out.push({r, tag: c, isLocal: false});
     }
-  } catch (error) {
-    status.textContent = "بررسی به‌روزرسانی ممکن نشد. لطفاً بعداً دوباره تلاش کنید.";
+    for(const [pv, arr] of Object.entries(LOC)){
+      for(const r of arr) if(r.toLowerCase().includes(s)) out.push({r, tag: "محلی " + pv, isLocal: true});
+    }
+    return out;
+  }
+  if(mode === 0){
+    const arr = MAIN[cat] || [];
+    return arr.map(r => ({r, tag: cat, isLocal: false}));
+  }else{
+    const arr = LOC[prov] || [];
+    return arr.map(r => ({r, tag: "محلی " + prov, isLocal: true}));
   }
 }
 
-/* درباره من */
-function showAbout() {
-  document.getElementById("aboutOverlay").classList.add("show");
-  document.body.style.overflow = "hidden";
-}
+function renderAll(){
+  $("t0").classList.toggle("on", mode === 0);
+  $("t1").classList.toggle("on", mode === 1);
+  const mainCount = Object.values(MAIN).reduce((a,b)=>a+b.length,0);
+  const locCount = Object.values(LOC).reduce((a,b)=>a+b.length,0);
+  $("sub").textContent = `${mainCount} غذای اصیل · ${Object.keys(LOC).length} استان (${locCount} غذای محلی)`;
 
-function hideAbout() {
-  document.getElementById("aboutOverlay").classList.remove("show");
-  document.body.style.overflow = "";
-}
-
-/* بستن با لمس بیرون پنجره */
-function outsideClose(event, id) {
-  if (event.target.id === id) {
-    if (id === "appOverlay") closeApp();
-    if (id === "listOverlay") hideList();
-    if (id === "aboutOverlay") hideAbout();
-    if (id === "updateOverlay") hideUpdate();
-  }
-}
-
-/* ساخت فهرست کتاب‌ها */
-function renderList() {
-  const container = document.getElementById("bookList");
-
-  books.forEach((book, index) => {
-    const button = document.createElement("button");
-
-    button.className = "list-item";
-    button.type = "button";
-    button.textContent = book.name;
-
-    button.addEventListener("click", () => {
-      hideList();
-      openBook(index);
+  const sel = $("sel"), chips = $("chips");
+  if(mode === 0){
+    const cats = Object.keys(MAIN);
+    if(!MAIN[cat]) cat = cats[0];
+    sel.innerHTML = cats.map(c => `<option value="${c}">${c}</option>`).join("");
+    sel.value = cat;
+    chips.innerHTML = cats.map(c =>
+      `<button class="chip${c===cat?" on":""}" data-cat="${c}">${c}</button>`
+    ).join("");
+    chips.querySelectorAll(".chip").forEach(b => b.onclick = () => {
+      cat = b.dataset.cat;
+      sel.value = cat;
+      search = "";
+      $("q").value = "";
+      renderAll();
     });
+  }else{
+    const provs = Object.keys(LOC);
+    if(!LOC[prov]) prov = provs[0];
+    sel.innerHTML = provs.map(p => `<option value="${p}">${p}</option>`).join("");
+    sel.value = prov;
+    chips.innerHTML = provs.map(p =>
+      `<button class="chip${p===prov?" on":""}" data-prov="${p}">${p}</button>`
+    ).join("");
+    chips.querySelectorAll(".chip").forEach(b => b.onclick = () => {
+      prov = b.dataset.prov;
+      sel.value = prov;
+      search = "";
+      $("q").value = "";
+      renderAll();
+    });
+  }
 
-    container.appendChild(button);
+  const grid = $("grid");
+  const items = list();
+  if(!items.length){
+    grid.innerHTML = `<p style="grid-column:1/-1;text-align:center;color:var(--tx2);padding:40px">غذایی با این مشخصات پیدا نشد.</p>`;
+    return;
+  }
+
+  grid.innerHTML = items.map(({r, tag, isLocal}, i) => {
+    const d = parse(r);
+    const phClass = "ph";
+    return `<button class="card" data-i="${i}">
+      <div class="${phClass}">${dishIllustration(d.title)}</div>
+      <h3>${d.title}</h3>
+      <div class="meta">${tag} · ${d.steps.length} مرحله</div>
+    </button>`;
+  }).join("");
+
+  grid.querySelectorAll(".card").forEach((el, i) => {
+    el.onclick = () => openSheet(items[i].r, items[i].tag, items[i].isLocal);
   });
 }
 
-/* کلید برگشت */
-document.addEventListener("keydown", event => {
-  if (event.key === "Escape") {
-    closeApp();
-    hideList();
-    hideAbout();
-    hideExitConfirm();
-  }
+function openSheet(raw, tag, isLocal){
+  const d = parse(raw);
+  const hero = $("hero");
+
+  hero.classList.remove("empty-banner");
+  hero.innerHTML = dishIllustration(d.title);
+
+  $("bd").innerHTML = `
+    <h2>${d.title}</h2>
+    <div class="origin">${tag} · برای خط‌به‌خط انجام دادن، روی هر ماده یا مرحله ضربه بزنید</div>
+    <h4>مواد لازم (${d.ing.length} قلم)</h4>
+    <div class="ing">${d.ing.map(x=>`<span>${x}</span>`).join("")}</div>
+    <h4>طرز تهیه گام‌به‌گام (${d.steps.length} مرحله)</h4>
+    <ol>${d.steps.map(s=>`<li>${s}</li>`).join("")}</ol>
+    <div class="tip-box">
+      <strong>نکته پخت:</strong> روی هر ماده اولیه یا مرحله بزنید تا به عنوان انجام‌شده خط بخورد. برای بستن پنجره از دکمه ✕ یا کلید Esc استفاده کنید.
+    </div>`;
+
+  $("bd").querySelectorAll(".ing span, ol li").forEach(el => {
+    el.onclick = () => el.classList.toggle("done");
+  });
+  $("sheet").classList.add("open");
+}
+
+function closeSheet(){
+  $("sheet").classList.remove("open");
+}
+
+$("sel").onchange = e => {
+  search = "";
+  $("q").value = "";
+  if(mode === 0) cat = e.target.value;
+  else prov = e.target.value;
+  renderAll();
+};
+$("q").oninput = e => {
+  search = e.target.value;
+  renderAll();
+};
+$("t0").onclick = () => {
+  mode = 0;
+  search = "";
+  $("q").value = "";
+  renderAll();
+};
+$("t1").onclick = () => {
+  mode = 1;
+  search = "";
+  $("q").value = "";
+  renderAll();
+};
+$("cl").onclick = closeSheet;
+$("sheet").onclick = e => {
+  if(e.target === $("sheet")) closeSheet();
+};
+window.addEventListener("keydown", e => {
+  if(e.key === "Escape") closeSheet();
 });
 
-/* شروع برنامه */
-renderList();
-checkUpdateBanner();
-finishStartup();
+renderAll();
 </script>
-
 </body>
 </html>
