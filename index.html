@@ -1,868 +1,1565 @@
+
 <!DOCTYPE html>
 <html lang="fa" dir="rtl">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>دانشنامه آشپزی ایران</title>
-<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;800&display=swap" rel="stylesheet">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#160a06">
+<title>اتاق جعبه‌ابزار | مسعود</title>
+<link rel="preload" as="image" href="./library-bg.png" fetchpriority="high">
+
 <style>
-:root{
-  --bg:#fdf8f3;--sf:#f6ece2;--sf2:#efe0d0;--pr:#9c3d1f;--onpr:#fff;
-  --pc:#ffdbcf;--tx:#201a17;--tx2:#5a4a42;--sh:0 6px 24px #3b1a0a22;
-  --okbg:#e8f5e9;--oktx:#1b5e20
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+
+body {
+  margin: 0;
+  background: #160a06;
+  color: #f8e4bd;
+  font-family: Tahoma, Arial, sans-serif;
+  overflow-x: hidden;
 }
-@media(prefers-color-scheme:dark){
-  :root{
-    --bg:#18120f;--sf:#251c17;--sf2:#33271f;--pr:#ffb59c;--onpr:#5a1c05;
-    --pc:#7a2f14;--tx:#f1dfd6;--tx2:#c9b2a6;--sh:0 6px 24px #0008;
-    --okbg:#1e3523;--oktx:#a5d6a7
+
+button {
+  font: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* صفحه خوش‌آمدگویی */
+.splash-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 13px;
+  padding: 28px;
+  text-align: center;
+  color: #f8e4bd;
+  background:
+    radial-gradient(ellipse at 50% 42%, rgba(126,79,37,.34), transparent 48%),
+    linear-gradient(145deg,#24130b 0%,#100805 58%,#1d100a 100%);
+  opacity: 1;
+  visibility: visible;
+  transition: opacity .45s ease, visibility .45s ease;
+}
+
+.splash-screen.hide {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.splash-emblem {
+  position: relative;
+  width: 116px;
+  height: 116px;
+  display: grid;
+  place-items: center;
+  margin-bottom: 8px;
+}
+
+.splash-emblem::before,
+.splash-emblem::after {
+  content: "";
+  position: absolute;
+  inset: 4px;
+  border: 1px solid rgba(226,184,112,.7);
+  border-radius: 50%;
+  animation: emblemPulse 2.4s ease-in-out infinite;
+}
+
+.splash-emblem::after {
+  inset: -7px;
+  border-color: rgba(226,184,112,.25);
+  animation-delay: .6s;
+}
+
+.splash-book {
+  width: 78px;
+  height: 78px;
+  display: grid;
+  place-items: center;
+  border: 1px solid #bd8a43;
+  border-radius: 24px;
+  color: #f7d99e;
+  font-size: 43px;
+  background: linear-gradient(145deg,#684323,#29170d);
+  box-shadow: 0 8px 35px #0009, inset 0 1px 0 #ffffff30;
+}
+
+.splash-title {
+  margin: 8px 0 0;
+  color: #f8d99f;
+  font-size: clamp(22px,6vw,29px);
+  font-weight: bold;
+}
+
+.splash-subtitle {
+  margin: 0;
+  color: #c9ad83;
+  font-size: 13px;
+}
+
+.splash-loader {
+  width: 148px;
+  height: 3px;
+  margin-top: 17px;
+  overflow: hidden;
+  border-radius: 10px;
+  background: #62472d;
+}
+
+.splash-loader span {
+  display: block;
+  width: 42%;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg,#b47b36,#ffe3a1,#b47b36);
+  animation: loadingSweep 1.15s ease-in-out infinite;
+}
+
+.splash-status {
+  color: #bda17b;
+  font-size: 11px;
+}
+
+@keyframes loadingSweep {
+  0% { transform: translateX(160%); }
+  100% { transform: translateX(-260%); }
+}
+
+@keyframes emblemPulse {
+  0%,100% { transform: scale(1); opacity: .5; }
+  50% { transform: scale(1.08); opacity: 1; }
+}
+
+/* صفحه اصلی */
+.page {
+  width: 100%;
+  min-height: 0;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  background: #160a06;
+}
+
+.scene {
+  position: relative;
+  width: 100%;
+  max-width: 1024px;
+  line-height: 0;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.scene-image {
+  display: block;
+  width: 100%;
+  height: auto;
+  user-select: none;
+  -webkit-user-drag: none;
+  pointer-events: none;
+}
+
+/* محدوده‌های شفاف کلیک */
+.hotspot {
+  position: absolute;
+  display: block;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  appearance: none;
+  -webkit-appearance: none;
+  touch-action: manipulation;
+  z-index: 5;
+  line-height: normal;
+}
+
+.hotspot:focus-visible {
+  outline: 2px solid #ffe3a1;
+  background: #ffffff12;
+}
+
+/* قفسه اول: پنج کتاب جدید */
+.book-1 { left: 9.55%; top: 16.18%; width: 14.45%; height: 9.62%; }
+.book-2 { left: 27.35%; top: 16.18%; width: 13.10%; height: 9.62%; }
+.book-3 { left: 42.90%; top: 16.18%; width: 14.10%; height: 9.62%; }
+.book-4 { left: 60.15%; top: 16.18%; width: 13.20%; height: 9.62%; }
+.book-5 { left: 78.35%; top: 16.18%; width: 12.10%; height: 9.62%; }
+
+/* قفسه دوم */
+.book-6 { left: 7.75%; top: 29.82%; width: 15.65%; height: 10.05%; }
+.book-7 { left: 26.75%; top: 29.82%; width: 13.35%; height: 10.05%; }
+.book-8 { left: 43.20%; top: 29.82%; width: 13.60%; height: 10.05%; }
+.book-9 { left: 60.05%; top: 29.82%; width: 13.35%; height: 10.05%; }
+.book-10 { left: 77.20%; top: 29.82%; width: 13.30%; height: 10.05%; }
+
+/* قفسه سوم */
+.book-11 { left: 9.55%; top: 44.28%; width: 14.40%; height: 10.35%; }
+.book-12 { left: 27.45%; top: 44.28%; width: 12.85%; height: 10.35%; }
+.book-13 { left: 43.80%; top: 44.28%; width: 13.10%; height: 10.35%; }
+.book-14 { left: 60.65%; top: 44.28%; width: 13.10%; height: 10.35%; }
+.book-15 { left: 77.95%; top: 44.28%; width: 12.45%; height: 10.35%; }
+
+/* قفسه چهارم */
+.book-16 { left: 17.75%; top: 59.15%; width: 14.45%; height: 10.45%; }
+.book-17 { left: 35.95%; top: 59.15%; width: 13.35%; height: 10.45%; }
+.book-18 { left: 53.20%; top: 59.15%; width: 13.10%; height: 10.45%; }
+.book-19 { left: 70.75%; top: 59.15%; width: 13.10%; height: 10.45%; }
+
+/* دکمه‌های روی تصویر */
+/* محدوده لمس محدود به بخش داخلی دکمه‌های چاپ‌شده روی تصویر */
+.list-hotspot {
+  left: 65.2%;
+  top: 4.85%;
+  width: 20.8%;
+  height: 3.45%;
+  border-radius: 16px;
+}
+
+.about-hotspot {
+  left: 88.25%;
+  top: 5.12%;
+  width: 10.55%;
+  height: 4.45%;
+  border-radius: 16px;
+}
+
+/* کتابخانه دوم و انتقال سینمایی */
+.second-library-entry{position:absolute;left:50%;bottom:8.1%;transform:translateX(-50%);z-index:9;min-width:190px;padding:10px 22px;border:1px solid #e8bd72;border-radius:13px;color:#fff0d2;font-size:14px;font-weight:bold;white-space:nowrap;background:linear-gradient(145deg,rgba(132,79,29,.98),rgba(40,19,9,.98));box-shadow:0 5px 20px #000b,inset 0 1px 0 #ffffff45}
+.second-library-entry:active{transform:translateX(-50%) scale(.97)}
+.scene{transition:transform .42s cubic-bezier(.2,.8,.2,1);transform-style:preserve-3d;will-change:transform}
+body.second-library-active .scene{transform:translate3d(0,0,0) perspective(1200px) scale(.97) rotateY(-2deg)}
+.second-library-screen{position:fixed;inset:0;z-index:10020;display:flex;align-items:center;justify-content:center;overflow:hidden;background:radial-gradient(circle at 50% 50%,#9b5b19 0%,#241006 55%,#080402 100%);opacity:0;visibility:hidden;pointer-events:none;transition:opacity .42s cubic-bezier(.2,.8,.2,1),visibility .42s;overscroll-behavior:contain;touch-action:pan-y;contain:paint}
+.second-library-screen.active{opacity:1;visibility:visible;pointer-events:auto}
+.second-library-screen:before{content:"";position:fixed;inset:-30%;pointer-events:none;opacity:0;background:radial-gradient(ellipse at center,rgba(255,204,112,.34),rgba(255,145,35,.09) 32%,transparent 65%);transform:translate3d(0,0,0) scale(.7);transition:transform .46s ease,opacity .38s ease}
+.second-library-screen.active:before{opacity:1;transform:translate3d(0,0,0) scale(1.08)}
+.second-library-image{position:relative;z-index:1;display:block;width:100%;max-width:754px;height:auto;min-height:100dvh;object-fit:contain;object-position:top center;opacity:0;transform:translate3d(0,10px,0) scale(1.025);transition:opacity .4s ease .03s,transform .46s cubic-bezier(.16,1,.3,1) .02s;will-change:transform,opacity;user-select:none;-webkit-user-drag:none;pointer-events:none}
+.second-library-screen.active .second-library-image{opacity:1;transform:translate3d(0,0,0) scale(1)}
+.second-library-scene{position:relative;z-index:1;width:min(100vw,calc(100dvh * .4906));height:100dvh;max-width:754px;flex:0 0 auto;line-height:0;overflow:hidden}
+.second-library-image{display:block;width:100%;max-width:none;height:100%;min-height:0;object-fit:fill;object-position:center}
+/* [publish-apk] تایپوگرافی و نمادهای کتابخانه دوم؛ هماهنگ با جلدهای صفحه اول */
+.second-library-book{position:absolute;z-index:2;display:flex;box-sizing:border-box;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:5px 3px 7px;border:0!important;outline:0!important;border-radius:0;background:transparent!important;box-shadow:none!important;color:#fff8df;font-family:"Noto Naskh Arabic","Noto Serif Arabic","Times New Roman",serif;font-size:clamp(14px,2.9vw,18px);font-weight:900;line-height:1.25;text-align:center;text-shadow:0 2px 2px #160a06,0 0 5px #160a06,0 0 9px #160a06;cursor:pointer;overflow:hidden;-webkit-appearance:none;appearance:none}
+/* [publish-apk] اندازه متعادل‌تر عنوان روی جلد کتاب‌ها */
+.second-library-book:before,.second-library-book:after{content:none!important;display:none!important}
+.second-library-book svg{display:block;width:clamp(36px,6.1vw,46px);height:clamp(36px,6.1vw,46px);flex:0 0 auto;margin:0 auto 2px;overflow:visible;filter:drop-shadow(0 2px 2px #160a06) drop-shadow(0 0 5px #f4d18a88);transition:transform .2s ease,filter .2s ease}
+.second-library-book span{display:block;position:relative;z-index:1;width:100%;max-width:100%;padding:0;margin:0;border:0;border-radius:0;background:transparent!important;box-shadow:none!important;color:#fff8df;text-shadow:0 2px 2px #160a06,0 0 5px #160a06,0 0 9px #160a06!important;white-space:normal;overflow-wrap:normal;word-break:keep-all;line-break:strict;line-height:1.22;font-size:inherit;font-weight:900;flex:0 0 auto}
+.second-library-book:active{filter:brightness(1.3);transform:scale(.96)}
+.second-library-book.herbs{left:8.5%;top:11.5%;width:16.4%;height:11.2%}
+.second-library-book.moein{left:27.5%;top:11.5%;width:13.6%;height:11.2%}
+.second-library-book.iran{left:44%;top:11.5%;width:13.4%;height:11.2%}
+.second-library-book.cooking{left:61.5%;top:11.5%;width:15.5%;height:11.2%}
+.second-library-book.cooking svg{filter:drop-shadow(0 2px 3px #3a1708) drop-shadow(0 0 8px #ffc47dcc)}
+.second-library-book.iran{gap:2px;padding:2px 3px 4px;font-size:clamp(14px,2.9vw,17px)}
+.second-library-book.iran svg{width:clamp(29px,4.7vw,35px);height:clamp(29px,4.7vw,35px);margin-bottom:0}
+.second-library-book.iran span{line-height:1.12}
+.second-library-book.herbs svg{filter:drop-shadow(0 2px 3px #081b08) drop-shadow(0 0 8px #9eea82cc)}
+.second-library-book.moein svg{filter:drop-shadow(0 2px 3px #281707) drop-shadow(0 0 8px #f8d78ccc)}
+.second-library-book.iran svg{filter:drop-shadow(0 2px 3px #062323) drop-shadow(0 0 8px #8ce9e1cc)}
+@media(max-width:380px){.second-library-book{font-size:clamp(13px,3vw,16px);gap:3px}.second-library-book svg{width:clamp(31px,7vw,38px);height:clamp(31px,7vw,38px)}}
+#appOverlay{z-index:10030}
+.second-library-back{position:fixed;top:max(14px,env(safe-area-inset-top));right:14px;z-index:3;padding:10px 16px;border:1px solid #e8bd72;border-radius:11px;color:#fff0d2;font-size:13px;font-weight:bold;background:linear-gradient(145deg,#70451f,#29170c);box-shadow:0 3px 14px #000b}
+@media(prefers-reduced-motion:reduce){.scene,.second-library-screen,.second-library-screen:before,.second-library-image{transition-duration:.01ms!important}}
+
+/* دکمه خروج */
+.exit-button {
+  position: absolute;
+  left: 50%;
+  bottom: 2.2%;
+  transform: translateX(-50%);
+  z-index: 8;
+  min-width: 170px;
+  padding: 11px 25px;
+  border: 1px solid #d0a35e;
+  border-radius: 12px;
+  color: #ffe7bd;
+  font-size: 13px;
+  font-weight: bold;
+  line-height: 1.5;
+  white-space: nowrap;
+  background: linear-gradient(145deg,rgba(104,67,35,.97),rgba(43,25,15,.98));
+  box-shadow: 0 5px 18px #0009, inset 0 1px 0 #ffffff30;
+}
+
+.exit-button:active {
+  transform: translateX(-50%) scale(.97);
+}
+
+/* پنجره تأیید خروج */
+.exit-confirm {
+  position: fixed;
+  inset: 0;
+  z-index: 10001;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(0,0,0,.82);
+  backdrop-filter: blur(7px);
+  -webkit-backdrop-filter: blur(7px);
+}
+
+.exit-confirm.show {
+  display: flex;
+}
+
+.exit-confirm-box {
+  width: min(100%, 340px);
+  padding: 24px 20px 18px;
+  text-align: center;
+  border: 1px solid #bd8a43;
+  border-radius: 16px;
+  color: #f8e4bd;
+  background: linear-gradient(145deg,#2b190f,#160a06);
+  box-shadow: 0 18px 55px #000c;
+}
+
+.exit-confirm-title {
+  margin: 0 0 10px;
+  color: #f8d99f;
+  font-size: 18px;
+}
+
+.exit-confirm-message {
+  margin: 0 0 22px;
+  color: #e5d3b7;
+  font-size: 13px;
+  line-height: 1.9;
+}
+
+.exit-confirm-actions {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+}
+
+.exit-confirm-actions button {
+  min-width: 105px;
+  padding: 10px 15px;
+  border-radius: 9px;
+  font-size: 13px;
+  font-weight: bold;
+}
+
+.exit-cancel {
+  border: 1px solid #987044;
+  color: #f5dfbd;
+  background: #382316;
+}
+
+.exit-accept {
+  border: 1px solid #d0a35e;
+  color: #fff0d2;
+  background: linear-gradient(145deg,#80552c,#4c2d18);
+}
+
+/* پنجره‌ها */
+.overlay {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  z-index: 100;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 12px;
+  background: rgba(0,0,0,.88);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+.overlay.show {
+  display: flex;
+}
+
+.dialog {
+  width: min(100%, 1100px);
+  max-height: 94vh;
+  max-height: 94dvh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid #bd8a43;
+  border-radius: 14px;
+  background: #20130d;
+  box-shadow: 0 20px 70px #000;
+}
+
+.app-dialog {
+  height: 88vh;
+  height: 88dvh;
+  min-height: 0;
+}
+
+.dialog-head {
+  min-height: 52px;
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 13px;
+  background: linear-gradient(90deg,#553018,#24150d);
+  border-bottom: 1px solid #a8793e;
+  position: relative;
+  z-index: 2;
+}
+
+.dialog-title {
+  font-size: 14px;
+  font-weight: bold;
+  color: #ffe0a1;
+}
+
+.actions {
+  display: flex;
+  gap: 7px;
+  flex-shrink: 0;
+}
+
+.action-btn {
+  border: 1px solid #c39755;
+  border-radius: 8px;
+  padding: 8px 11px;
+  color: #ffe9c2;
+  background: #58371d;
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.action-btn:active {
+  transform: scale(.97);
+}
+
+/* iframe */
+#appFrame {
+  display: block;
+  width: 100%;
+  flex: 1 1 auto;
+  min-height: 0;
+  height: auto;
+  border: 0;
+  margin: 0;
+  padding: 0;
+  background: white;
+  overflow: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* اعلان کوچک نسخه جدید؛ بالای تمام کتاب‌ها و بدون پوشاندن قفسه‌ها */
+.update-banner {
+  position: absolute;
+  z-index: 7;
+  top: 10.3%;
+  left: 8%;
+  width: 84%;
+  min-height: 6.4%;
+  padding: 5px 9px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  border: 1px solid #e0b66e;
+  border-radius: 12px;
+  color: #17345e;
+  text-align: center;
+  line-height: 1.25;
+  background: linear-gradient(180deg,#ffffff 0%,#dce8ff 100%);
+  box-shadow: 0 3px 10px #0008, inset 0 1px 0 #ffffff;
+}
+.update-banner[hidden] { display: none; }
+.update-banner-icon {
+  flex: 0 0 auto;
+  font-size: clamp(16px, 3.4vw, 25px);
+  line-height: 1;
+}
+.update-banner-copy {
+  min-width: 0;
+  flex: 1 1 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  column-gap: 5px;
+  row-gap: 2px;
+}
+.update-banner-title {
+  color: #17345e;
+  font-size: clamp(9px, 2.1vw, 13px);
+  font-weight: bold;
+}
+.update-banner-version {
+  color: #294c7b;
+  font-size: clamp(8px, 1.8vw, 11px);
+  font-weight: bold;
+}
+.update-banner-notes,
+.update-banner-guide { display: none; }
+.update-banner-download {
+  flex: 0 0 auto;
+  display: inline-block;
+  padding: 5px 10px;
+  border: 1px solid #168d27;
+  border-radius: 8px;
+  color: #fff;
+  text-decoration: none;
+  white-space: nowrap;
+  font-size: clamp(8px, 1.9vw, 11px);
+  font-weight: bold;
+  line-height: 1.4;
+  background: linear-gradient(180deg,#20c83a,#07931e);
+  box-shadow: 0 2px 4px #0003;
+}
+.update-banner-close {
+  flex: 0 0 auto;
+  width: 25px;
+  height: 25px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  color: #fff;
+  font-size: 18px;
+  font-weight: bold;
+  line-height: 25px;
+  background: #aabbd5;
+}
+@media (max-width: 380px) {
+  .update-banner { left: 5%; width: 90%; gap: 5px; padding: 4px 6px; }
+  .update-banner-icon { display: none; }
+  .update-banner-download { padding: 4px 7px; }
+  .update-banner-close { width: 21px; height: 21px; line-height: 21px; }
+}
+
+/* بخش به‌روزرسانی */
+.update-entry {
+  grid-column: 1 / -1;
+  width: 100%;
+  padding: 13px 10px;
+  border: 1px solid #c39755;
+  border-radius: 10px;
+  color: #ffe9c2;
+  background: linear-gradient(145deg,#684323,#2b190f);
+  font-size: 13px;
+  font-weight: bold;
+}
+.update-content {
+  padding: 24px 20px 28px;
+  text-align: center;
+  color: #e5d3b7;
+  line-height: 2;
+  overflow-y: auto;
+}
+.update-version {
+  color: #f5d293;
+  font-weight: bold;
+  font-size: 17px;
+  margin: 8px 0;
+}
+.update-notes {
+  white-space: pre-wrap;
+  font-size: 13px;
+  margin: 12px 0 20px;
+}
+.update-download {
+  display: inline-block;
+  padding: 10px 22px;
+  border: 1px solid #d0a35e;
+  border-radius: 9px;
+  color: #fff0d2;
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: bold;
+  background: linear-gradient(145deg,#80552c,#4c2d18);
+}
+.update-download[hidden] { display: none; }
+
+/* درباره من */
+.about-content {
+  padding: 28px 20px 30px;
+  text-align: center;
+  line-height: 2.2;
+  overflow-y: auto;
+}
+
+.about-content h3 {
+  color: #f5d293;
+  font-size: 20px;
+  margin: 0 0 14px;
+}
+
+.about-content p {
+  color: #e5d3b7;
+  font-size: 13px;
+  margin: 8px 0;
+}
+
+.about-content .developer {
+  color: #f4d49c;
+  font-size: 13px;
+  font-weight: bold;
+  direction: ltr;
+  display: block;
+  margin-top: 14px;
+}
+
+.email-link {
+  display: inline-block;
+  direction: ltr;
+  color: #f5d293;
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: bold;
+  border: 1px solid #987044;
+  border-radius: 9px;
+  padding: 7px 13px;
+  margin-top: 5px;
+  background: linear-gradient(145deg,#54351e,#28170e);
+}
+
+.email-link:hover {
+  background: #80552c;
+}
+
+/* فهرست کتاب‌ها */
+.book-list {
+  display: grid;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  gap: 9px;
+  padding: 15px;
+  overflow-y: auto;
+}
+
+.list-item {
+  padding: 12px 8px;
+  border: 1px solid #987044;
+  border-radius: 9px;
+  color: #ffe4b4;
+  background: linear-gradient(145deg,#54351e,#28170e);
+  font-size: 12px;
+  text-align: center;
+}
+
+.list-item:active {
+  background: #80552c;
+}
+
+/* موبایل */
+@media (max-width: 600px) {
+  /* منوی اول: قاب تصویر با ارتفاع پایدار و بدون جابه‌جایی هنگام تغییر نوارهای مرورگر */
+  body { min-height: 100svh; }
+  .page {
+    min-height: 100svh;
+    align-items: center;
+    overflow: hidden;
+  }
+  .scene {
+    width: min(100vw, calc(100svh * 0.4908));
+    max-height: 100svh;
+    aspect-ratio: 878 / 1791;
+    flex: 0 0 auto;
+    overflow: hidden;
+  }
+  .scene-image {
+    width: 100%;
+    height: 100%;
+    object-fit: fill;
+  }
+
+  .overlay {
+    padding: 0;
+    align-items: stretch;
+    justify-content: stretch;
+    height: 100vh;
+    height: 100dvh;
+  }
+
+  .app-dialog {
+    width: 100%;
+    height: 100vh;
+    height: 100dvh;
+    max-height: 100vh;
+    max-height: 100dvh;
+    min-height: 0;
+    border-radius: 0;
+    border: 0;
+    box-shadow: none;
+  }
+
+  .app-dialog .dialog-head {
+    min-height: 54px;
+    padding-top: max(9px, env(safe-area-inset-top));
+    padding-right: 10px;
+    padding-left: 10px;
+  }
+
+  .app-dialog .dialog-title {
+    font-size: 12px;
+  }
+
+  .app-dialog .action-btn {
+    padding: 7px 8px;
+    font-size: 10px;
+  }
+
+  #appFrame {
+    width: 100%;
+    flex: 1 1 0;
+    min-height: 0;
+    height: 0;
+  }
+
+  .overlay:not(#appOverlay) {
+    padding: 12px;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .overlay:not(#appOverlay) .dialog {
+    width: 100%;
+    max-height: 85vh;
+    max-height: 85dvh;
+  }
+
+  .book-list {
+    grid-template-columns: 1fr 1fr;
   }
 }
-*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
-html,body{height:100%}
-body{
-  font-family:Vazirmatn,Tahoma,sans-serif;background:var(--bg);color:var(--tx);
-  overflow:hidden;padding-top:env(safe-area-inset-top,0px)
-}
-.blob{
-  position:fixed;width:340px;height:340px;background:var(--pc);opacity:.65;
-  filter:blur(34px);z-index:0;animation:morph 15s ease-in-out infinite alternate
-}
-.b1{top:-120px;right:-100px}
-.b2{bottom:60px;left:-140px;animation-delay:-6s;background:var(--sf2)}
-@keyframes morph{
-  0%{border-radius:60% 40% 55% 45%;transform:rotate(0)}
-  100%{border-radius:35% 65% 40% 60%;transform:rotate(75deg) scale(1.12)}
-}
-#app{position:relative;z-index:1;height:100%;display:flex;flex-direction:column;max-width:840px;margin:auto}
-header{padding:16px 20px 4px}
-h1{font-size:28px;font-weight:800;color:var(--pr)}
-.sub{color:var(--tx2);font-size:13.5px;margin-top:3px}
-.search{
-  margin:10px 20px 2px;display:flex;align-items:center;gap:10px;
-  background:var(--sf);border-radius:28px;padding:0 18px;height:50px;
-  box-shadow:0 2px 10px #00000010
-}
-.search input{
-  flex:1;border:0;background:none;font:inherit;color:var(--tx);
-  outline:none;font-size:15px
-}
-select{
-  margin:10px 20px 0;height:52px;border-radius:20px;border:2px solid var(--pc);
-  background:var(--sf);color:var(--tx);font:inherit;font-size:15px;
-  font-weight:600;padding:0 16px;outline:none
-}
-select:focus{border-color:var(--pr)}
-#chips{
-  display:flex;gap:8px;overflow-x:auto;padding:10px 20px;scrollbar-width:none
-}
-#chips::-webkit-scrollbar{display:none}
-.chip{
-  flex:none;border:0;background:var(--sf);color:var(--tx);font:inherit;
-  font-size:13px;padding:8px 16px;border-radius:14px;cursor:pointer;
-  transition:all .3s cubic-bezier(.34,1.56,.64,1)
-}
-.chip.on{
-  background:var(--pr);color:var(--onpr);border-radius:20px;
-  transform:scale(1.05);font-weight:600
-}
-main{
-  flex:1;overflow-y:auto;padding:10px 16px 110px;
-  display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));
-  gap:12px;align-content:start
-}
-.card{
-  background:var(--sf);border:0;text-align:right;font:inherit;color:inherit;
-  cursor:pointer;overflow:hidden;display:flex;flex-direction:column;
-  box-shadow:var(--sh);transition:transform .35s cubic-bezier(.34,1.56,.64,1),border-radius .35s
-}
-.card:nth-child(4n+1){border-radius:30px 12px 30px 12px}
-.card:nth-child(4n+2){border-radius:12px 30px 12px 30px}
-.card:nth-child(4n+3){border-radius:26px}
-.card:nth-child(4n){border-radius:36px 36px 14px 14px}
-.card:active{transform:scale(.96)}
-.card:hover{border-radius:34px}
-.ph{
-  height:112px;background:linear-gradient(110deg,var(--sf2) 30%,var(--pc) 50%,var(--sf2) 70%);
-  background-size:200%;animation:sh 1.4s linear infinite;overflow:hidden
-}
-.ph.ok{animation:none;background:var(--sf2)}
-.ph img{width:100%;height:100%;object-fit:cover;animation:fi .45s ease}
-.ph.no{animation:none;background:linear-gradient(135deg,var(--sf2),var(--sf));height:42px}
-@keyframes sh{to{background-position:-200%}}
-@keyframes fi{from{opacity:0;transform:scale(1.04)}to{opacity:1;transform:scale(1)}}
-.card h3{font-size:14.5px;padding:10px 12px 4px;line-height:1.45}
-.card .meta{font-size:11.5px;color:var(--tx2);padding:0 12px 12px}
 
-nav{
-  position:fixed;bottom:calc(14px + env(safe-area-inset-bottom,0px));
-  left:50%;transform:translateX(-50%);z-index:5;background:var(--sf);
-  box-shadow:var(--sh);border-radius:32px;padding:6px;display:flex;gap:4px
-}
-nav button{
-  border:0;background:none;font:inherit;color:var(--tx2);padding:10px 22px;
-  border-radius:26px;cursor:pointer;font-size:14px;
-  transition:all .35s cubic-bezier(.34,1.56,.64,1)
-}
-nav button.on{
-  background:var(--pc);color:var(--tx);font-weight:700;padding:10px 28px
+@media (min-width: 601px) {
+  .scene {
+    box-shadow: 0 0 50px #000;
+  }
 }
 
-#sheet{
-  position:fixed;inset:0;z-index:10;background:#0007;opacity:0;
-  pointer-events:none;transition:opacity .3s
+/* تثبیت قاب منوی اول روی ارتفاع کوچکِ پایدار نمایشگر موبایل */
+@media (max-width: 600px) {
+  html, body { height: 100%; min-height: 100%; }
+  body { height: 100svh; min-height: 100svh; overflow: hidden; }
+  .page {
+    height: 100svh;
+    min-height: 100svh;
+    max-height: 100svh;
+    align-items: center;
+    overflow: hidden;
+  }
+  .scene {
+    max-height: 100svh;
+    flex: 0 0 auto;
+  }
 }
-#sheet.open{opacity:1;pointer-events:auto}
-#sheet>div{
-  position:absolute;bottom:0;left:0;right:0;max-width:840px;margin:auto;
-  max-height:92%;overflow-y:auto;background:var(--bg);
-  border-radius:36px 36px 0 0;transform:translateY(100%);
-  transition:transform .45s cubic-bezier(.34,1.25,.64,1)
-}
-#sheet.open>div{transform:none}
-
-.top-banner{
-  position:relative;height:200px;width:100%;
-  background:linear-gradient(135deg,var(--sf2),var(--pc));
-  display:flex;align-items:center;justify-content:center;
-  overflow:hidden;border-bottom:1px solid var(--sf2)
-}
-.top-banner.empty-banner{
-  height:56px;background:var(--sf);border-bottom:1px dashed var(--sf2)
-}
-.top-banner img.zoomout-img{
-  width:100%;height:100%;
-  object-fit:contain;
-  padding:8px;
-  transform:scale(0.93);
-  transition:transform .35s ease, opacity .35s ease;
-  opacity:0;
-}
-.top-banner img.zoomout-img.loaded{
-  opacity:1;
-}
-.banner-status{
-  font-size:12.5px;color:var(--tx2)
-}
-
-.body{padding:18px 20px 46px}
-.body h2{font-size:24px;color:var(--pr);line-height:1.35}
-.body .origin{color:var(--tx2);font-size:13px;margin-top:4px}
-.body h4{
-  margin:20px 0 10px;font-size:16px;color:var(--pr);
-  display:flex;align-items:center;gap:6px
-}
-.ing{display:flex;flex-wrap:wrap;gap:8px}
-.ing span{
-  background:var(--pc);color:var(--tx);padding:7px 14px;border-radius:16px;
-  font-size:13px;line-height:1.5;cursor:pointer;transition:.2s;user-select:none
-}
-.ing span.done{
-  background:var(--okbg);color:var(--oktx);text-decoration:line-through;opacity:.85
-}
-ol{padding-right:22px;line-height:2.2;font-size:14.8px}
-ol li{
-  margin-bottom:10px;padding:7px 11px;border-radius:12px;
-  cursor:pointer;transition:.2s
-}
-ol li::marker{color:var(--pr);font-weight:800}
-ol li.done{
-  background:var(--okbg);color:var(--oktx);text-decoration:line-through;opacity:.8
-}
-.x{
-  position:sticky;top:12px;float:left;margin:12px;z-index:12;border:0;
-  width:42px;height:42px;border-radius:15px;background:var(--bg);
-  color:var(--tx);font-size:19px;cursor:pointer;box-shadow:0 4px 14px #0003
-}
-.tip-box{
-  margin-top:16px;padding:12px 14px;border-radius:18px;
-  background:var(--sf);font-size:12.5px;color:var(--tx2);line-height:1.75
-}
-@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
+
 <body>
-<div class="blob b1"></div><div class="blob b2"></div>
-<div id="app">
-  <header>
-    <h1>دانشنامه آشپزی ایران</h1>
-    <div class="sub" id="sub"></div>
-  </header>
-  <label class="search">
-    <input id="q" type="search" placeholder="جستجو در تمام غذاهای اصیل و ۳۱ استان…">
-  </label>
-  <select id="sel"></select>
-  <div id="chips"></div>
-  <main id="grid"></main>
+
+<!-- صفحه خوش‌آمدگویی -->
+<div class="splash-screen" id="splashScreen" role="status" aria-live="polite">
+  <div class="splash-emblem">
+    <div class="splash-book" aria-hidden="true">📖</div>
+  </div>
+
+  <h1 class="splash-title">درحال ورود به کتابخانه</h1>
+  <p class="splash-subtitle">کتابخانه‌ای از ابزارهای کاربردی</p>
+
+  <div class="splash-loader" aria-hidden="true">
+    <span></span>
+  </div>
+
+  <small class="splash-status">در حال آماده‌سازی کتابخانه...</small>
 </div>
 
-<nav>
-  <button id="t0" class="on">غذاهای اصیل</button>
-  <button id="t1">غذاهای محلی استان‌ها</button>
-</nav>
+<main class="page">
+  <div class="scene">
 
-<div id="sheet" role="dialog" aria-modal="true">
-  <div>
-    <button class="x" id="cl" aria-label="بستن">✕</button>
-    <div class="top-banner" id="hero"></div>
-    <div class="body" id="bd"></div>
+    <img
+      class="scene-image"
+      src="./library-bg.png"
+      alt="کتابخانه دیجیتال"
+      fetchpriority="high"
+      loading="eager"
+      decoding="async"
+      draggable="false"
+    >
+
+    <!-- اعلان نسخه جدید؛ فقط پس از انتشار تأییدشده نمایش داده می‌شود -->
+    <section class="update-banner" id="updateBanner" hidden aria-live="polite">
+      <span class="update-banner-icon" aria-hidden="true">🚀</span>
+      <div class="update-banner-copy">
+        <span class="update-banner-title" id="bannerTitle">نسخه جدید منتشر شد!</span>
+        <span class="update-banner-version" id="bannerVersion"></span>
+      </div>
+      <a class="update-banner-download" id="bannerDownload" href="#" target="_blank" rel="noopener noreferrer">⬇ دانلود نسخه جدید</a>
+      <button class="update-banner-close" type="button" aria-label="بستن اعلان" onclick="document.getElementById('updateBanner').hidden=true">×</button>
+    </section>
+
+    <!-- فهرست و درباره من -->
+    <button
+      class="hotspot list-hotspot"
+      type="button"
+      aria-label="فهرست کتاب‌ها"
+      onclick="showList()">
+    </button>
+
+    <button
+      class="hotspot about-hotspot"
+      type="button"
+      aria-label="درباره من"
+      onclick="showAbout()">
+    </button>
+
+    <!-- قفسه اول: کتاب‌های جدید -->
+    <button class="hotspot book-1" type="button" aria-label="جدول تناوبی" onclick="openBook(0)"></button>
+    <button class="hotspot book-2" type="button" aria-label="داروشناس" onclick="openBook(1)"></button>
+    <button class="hotspot book-3" type="button" aria-label="تقویم" onclick="openBook(2)"></button>
+    <button class="hotspot book-4" type="button" aria-label="اطلاعات سیستمی" onclick="openBook(3)"></button>
+    <button class="hotspot book-5" type="button" aria-label="جواب آزمایش" onclick="openBook(4)"></button>
+
+    <!-- قفسه دوم -->
+    <button class="hotspot book-6" type="button" aria-label="قرعه کشی" onclick="openBook(5)"></button>
+    <button class="hotspot book-7" type="button" aria-label="ماشین حساب" onclick="openBook(6)"></button>
+    <button class="hotspot book-8" type="button" aria-label="اطلس خودشناسی" onclick="openBook(7)"></button>
+    <button class="hotspot book-9" type="button" aria-label="عدد خوان" onclick="openBook(8)"></button>
+    <button class="hotspot book-10" type="button" aria-label="تاس دیجیتال" onclick="openBook(9)"></button>
+
+    <!-- قفسه سوم -->
+    <button class="hotspot book-11" type="button" aria-label="استودیو QR Code" onclick="openBook(10)"></button>
+    <button class="hotspot book-12" type="button" aria-label="استودیو رنگ" onclick="openBook(11)"></button>
+    <button class="hotspot book-13" type="button" aria-label="استخراج متن از عکس" onclick="openBook(12)"></button>
+    <button class="hotspot book-14" type="button" aria-label="مترجم چند زبانه" onclick="openBook(13)"></button>
+    <button class="hotspot book-15" type="button" aria-label="زبان‌های رمزی" onclick="openBook(14)"></button>
+
+    <!-- قفسه چهارم -->
+    <button class="hotspot book-16" type="button" aria-label="آب و هوا" onclick="openBook(15)"></button>
+    <button class="hotspot book-17" type="button" aria-label="دانشنامه جهان شناسی" onclick="openBook(16)"></button>
+    <button class="hotspot book-18" type="button" aria-label="مرکز زمان" onclick="openBook(17)"></button>
+    <button class="hotspot book-19" type="button" aria-label="فاصله یاب" onclick="openBook(18)"></button>
+    <button class="second-library-entry" type="button" onclick="openSecondLibrary()">📚 کتاب خونه دوم</button>
+    <button class="exit-button" type="button" onclick="showExitConfirm()">
+      خروج از برنامه
+    </button>
+
+  </div>
+</main>
+
+<div class="second-library-screen" id="secondLibraryScreen" aria-label="کتابخانه دوم">
+  <div class="second-library-scene">
+    <img class="second-library-image" id="secondLibraryImage" alt="کتابخانه دوم" draggable="false">
+    <button class="second-library-book herbs" type="button" aria-label="گیاهان دارویی" onclick="openBook(19)">
+      <svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="leafGold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#eaffc4"/><stop offset=".48" stop-color="#7ed56f"/><stop offset="1" stop-color="#287c48"/></linearGradient></defs><path d="M12 49C10 22 28 8 54 9 54 35 40 55 12 49Z" fill="url(#leafGold)" stroke="#efffd1" stroke-width="2"/><path d="M13 51C25 39 34 29 50 15M28 37l-2-14m12 4 9-1M22 44l-9-3" fill="none" stroke="#f4ffd8" stroke-width="2.4" stroke-linecap="round"/></svg>
+      <span>گیاهان دارویی</span></button>
+    <button class="second-library-book moein" type="button" aria-label="دانشنامه معین" onclick="openBook(20)">
+      <svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="bookGold" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff0bd"/><stop offset="1" stop-color="#c88a37"/></linearGradient></defs><path d="M7 15Q20 9 31 17v36Q19 29 7 37Z" fill="url(#bookGold)" stroke="#fff1c8" stroke-width="2"/><path d="M57 15Q44 9 33 17v36Q45 29 57 37Z" fill="#e2ad55" stroke="#fff1c8" stroke-width="2"/><path d="M32 17v36M13 22q8-2 14 2m-14 5q8-2 14 2m11-7q8-4 14-2m-14 9q8-4 14-2" fill="none" stroke="#80501e" stroke-width="2" stroke-linecap="round"/></svg>
+      <span>دانشنامه معین</span></button>
+    <button class="second-library-book iran" type="button" aria-label="ایران‌شناسی" onclick="openBook(21)">
+      <svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="archGold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#d9fff6"/><stop offset=".5" stop-color="#6ac9c1"/><stop offset="1" stop-color="#277c82"/></linearGradient></defs><path d="M7 27 32 9l25 18H7Z" fill="url(#archGold)" stroke="#e1fff7" stroke-width="2"/><path d="M12 30h40v5H12zM15 37h34v15H15zM9 55h46v4H9z" fill="#4aaba8" stroke="#d7fffa" stroke-width="1.7"/><path d="M21 39v12m11-12v12m11-12v12" stroke="#e8fffb" stroke-width="3" stroke-linecap="round"/></svg>
+      <span>ایران<br>شناسی</span></button>
+    <button class="second-library-book cooking" type="button" aria-label="دانشنامه آشپزی ایران" onclick="openBook(22)">
+      <svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="foodGold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff0bd"/><stop offset=".55" stop-color="#e7a64d"/><stop offset="1" stop-color="#a94b22"/></linearGradient></defs><path d="M12 27h40c-1 14-8 24-20 24S13 41 12 27Z" fill="url(#foodGold)" stroke="#fff0d0" stroke-width="2.5"/><path d="M8 25h48M18 18c-4-5 4-7 0-12m14 12c-4-5 4-7 0-12m14 12c-4-5 4-7 0-12" fill="none" stroke="#fff0d0" stroke-width="3" stroke-linecap="round"/><path d="M20 33c5 4 19 4 24 0" fill="none" stroke="#8c3d1c" stroke-width="2.5" stroke-linecap="round"/></svg>
+      <span>آشپزی ایران</span></button>
+  </div>
+  <button class="second-library-back" type="button" onclick="closeSecondLibrary()">‹ بازگشت به کتابخانه اول</button>
+</div>
+
+<!-- تأیید خروج -->
+<div class="exit-confirm" id="exitConfirm" role="dialog" aria-modal="true" aria-labelledby="exitConfirmTitle">
+  <div class="exit-confirm-box">
+    <h2 class="exit-confirm-title" id="exitConfirmTitle">خروج از برنامه</h2>
+    <p class="exit-confirm-message">آیا مطمئن هستید که می‌خواهید از برنامه خارج شوید؟</p>
+    <div class="exit-confirm-actions">
+      <button class="exit-cancel" type="button" onclick="hideExitConfirm()">انصراف</button>
+      <button class="exit-accept" type="button" onclick="confirmExit()">خروج</button>
+    </div>
   </div>
 </div>
 
+<!-- پنجره اجرای ابزارها -->
+<div class="overlay" id="appOverlay" onclick="outsideClose(event,'appOverlay')">
+  <div class="dialog app-dialog">
+    <div class="dialog-head">
+      <span class="dialog-title" id="appTitle">عنوان برنامه</span>
+
+      <div class="actions">
+        <button class="action-btn" type="button" onclick="closeApp()">
+          بستن ✕
+        </button>
+      </div>
+    </div>
+
+    <iframe
+      id="appFrame"
+      title="برنامه انتخاب‌شده"
+      allow="clipboard-read; clipboard-write; fullscreen">
+    </iframe>
+  </div>
+</div>
+
+<!-- فهرست کتاب‌ها -->
+<div class="overlay" id="listOverlay" onclick="outsideClose(event,'listOverlay')">
+  <div class="dialog">
+    <div class="dialog-head">
+      <span class="dialog-title">فهرست کتاب‌های من</span>
+
+      <button class="action-btn" type="button" onclick="hideList()">
+        بستن ✕
+      </button>
+    </div>
+
+    <div style="padding:15px 15px 0">
+      <button class="update-entry" type="button" onclick="showUpdate()">به‌روزرسانی برنامه</button>
+    </div>
+    <div class="book-list" id="bookList"></div>
+  </div>
+</div>
+
+<!-- پنجره به‌روزرسانی -->
+<div class="overlay" id="updateOverlay" onclick="outsideClose(event,'updateOverlay')">
+  <div class="dialog">
+    <div class="dialog-head">
+      <span class="dialog-title">به‌روزرسانی برنامه</span>
+      <button class="action-btn" type="button" onclick="hideUpdate()">بستن ✕</button>
+    </div>
+    <div class="update-content">
+      <div id="updateStatus">در حال بررسی نسخه‌های جدید...</div>
+      <div class="update-version" id="updateVersion" hidden></div>
+      <div class="update-notes" id="updateNotes" hidden></div>
+      <a class="update-download" id="updateDownload" href="#" target="_blank" rel="noopener noreferrer" hidden>دانلود نسخه جدید</a>
+    </div>
+  </div>
+</div>
+
+<!-- درباره من -->
+<div class="overlay" id="aboutOverlay" onclick="outsideClose(event,'aboutOverlay')">
+  <div class="dialog">
+    <div class="dialog-head">
+      <span class="dialog-title">درباره من</span>
+
+      <button class="action-btn" type="button" onclick="hideAbout()">
+        بستن ✕
+      </button>
+    </div>
+
+    <div class="about-content">
+      <h3>درباره من</h3>
+      <p>توسعه‌دهنده وب و طراح پروژه‌های دیجیتال</p>
+
+      <span class="developer">
+        Developer: Masoud delavar
+      </span>
+
+      <p>راه ارتباطی:</p>
+
+      <a class="email-link" href="mailto:masoud0098d@gmail.com">
+        masoud0098d@gmail.com
+      </a>
+    </div>
+  </div>
+</div>
+
+
 <script>
-const MAIN = {}, LOC = {};
+/* ورود به کتابخانه دوم با انیمیشن و سوایپ */
+let secondLibraryOpen=false,secondLibraryHistoryEntry=false;
+function openSecondLibrary(){
+ if(secondLibraryOpen)return;
+ const screen=document.getElementById("secondLibraryScreen"),image=document.getElementById("secondLibraryImage");
+ if(!image.getAttribute("src"))image.src="./second-library-image.webp";
+ if(!image.src){console.error("Second library image asset is missing.");return;}
+ secondLibraryOpen=true;document.body.classList.add("second-library-active");screen.classList.add("active");document.body.style.overflow="hidden";
+ try{history.pushState({secondLibrary:true},"",location.href);secondLibraryHistoryEntry=true;}catch(e){}
+}
+function closeSecondLibrary(fromHistory=false){
+ if(!secondLibraryOpen)return;
+ secondLibraryOpen=false;document.getElementById("secondLibraryScreen").classList.remove("active");document.body.classList.remove("second-library-active");document.body.style.overflow="";
+ if(!fromHistory&&secondLibraryHistoryEntry){secondLibraryHistoryEntry=false;try{history.back();}catch(e){}}else secondLibraryHistoryEntry=false;
+}
+window.addEventListener("popstate",()=>{if(secondLibraryOpen)closeSecondLibrary(true);});
+(function(){
+ let sx=0,sy=0;const scene=document.querySelector(".scene"),screen=document.getElementById("secondLibraryScreen");if(!scene||!screen)return;
+ scene.addEventListener("touchstart",e=>{if(e.touches.length===1){sx=e.touches[0].clientX;sy=e.touches[0].clientY;}},{passive:true});
+ scene.addEventListener("touchend",e=>{if(secondLibraryOpen||!e.changedTouches.length)return;const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;if(dx< -70&&Math.abs(dx)>Math.abs(dy)*1.35)openSecondLibrary();},{passive:true});
+ screen.addEventListener("touchstart",e=>{if(e.touches.length===1){sx=e.touches[0].clientX;sy=e.touches[0].clientY;}},{passive:true});
+ screen.addEventListener("touchend",e=>{if(!secondLibraryOpen||!e.changedTouches.length)return;const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;if(dx>75&&Math.abs(dx)>Math.abs(dy)*1.35)closeSecondLibrary();},{passive:true});
+})();
 
-MAIN["غذاهای مرغی"] = [
-"زرشک‌پلو با مرغ|Zereshk polo|برای ۴ نفر،برنج ایرانی ۳ لیوان،مرغ کامل یا ران و سینه ۶۰۰ تا ۷۰۰ گرم،پیاز متوسط ۱ عدد،زرشک سیاه یا قرمز ۱ لیوان،شکر ۱٫۵ تا ۲ قاشق غذاخوری،کره ۵۰ گرم،زعفران دم‌کرده غلیظ ۳ تا ۴ قاشق غذاخوری،زردچوبه ½ قاشق چای‌خوری،نمک ۲ قاشق چای‌خوری،فلفل سیاه ¼ قاشق چای‌خوری،رب گوجه‌فرنگی ۱ قاشق غذاخوری،روغن مایع ۴ قاشق غذاخوری|تکه‌های مرغ را بشویید و با ۲ قاشق روغن و ½ قاشق چای‌خوری زردچوبه و ¼ قاشق چای‌خوری فلفل سیاه کمی سرخ کنید تا پوست آن طلایی شود.؛پیاز نگینی خردشده و ۱ قاشق غذاخوری رب گوجه‌فرنگی را اضافه کنید و ۲ دقیقه تفت دهید تا رنگ رب باز شود.؛۱٫۵ لیوان آب جوش و ۱ قاشق چای‌خوری نمک اضافه کنید، درِ قابلمه را بگذارید و حدود ۴۰ تا ۴۵ دقیقه با حرارت ملایم بپزید؛ در ۱۵ دقیقه آخر ۲ قاشق غذاخوری زعفران دم‌کرده و ۲۰ گرم کره اضافه کنید تا سس غلیظ و خوش‌رنگ شود.؛زرشک را پاک کنید و ۱۵ دقیقه در آب سرد خیس دهید و آبکش کنید؛ در تابه ۳۰ گرم کره باقی‌مانده را ذوب کنید، زرشک و ۱٫۵ تا ۲ قاشق غذاخوری شکر و کمی زعفران را ۱ تا ۲ دقیقه هم بزنید و کنار بگذارید.؛برنج را با ۱ قاشق چای‌خوری نمک نیم‌پز و آبکش کنید، با ته‌دیگ در قابلمه بریزید، ۳۰ تا ۴۰ دقیقه دم کنید و همراه با برنج زعفرانی، مرغ و زرشک سرو نمایید.",
-"اکبرجوجه اصیل|Akbar joojeh|برای ۳ تا ۴ نفر،جوجه مرغ یا مرغ درسته کوچک ۸۰۰ گرم تا ۱ کیلوگرم،پیاز متوسط ۲ عدد،رب انار ترش یا ملس ۳ تا ۴ قاشق غذاخوری،کره یا روغن حیوانی ۶۰ گرم،زعفران دم‌کرده غلیظ ۲ قاشق غذاخوری،زردچوبه ½ قاشق چای‌خوری،نمک ۱٫۵ قاشق چای‌خوری،فلفل سیاه ½ قاشق چای‌خوری،روغن مایع برای سرخ کردن،برنج ایرانی ۳ لیوان و پلو کته یا آبکش|جوجه را به قطعات متوسط خرد کنید و با پیاز خلالی یا نگینی، ½ قاشق چای‌خوری زردچوبه، ½ قاشق چای‌خوری فلفل سیاه و ۱ قاشق چای‌خوری نمک و کمی آب حدود ۴۵ دقیقه بپزید تا مغزپخت شود و آبش کشیده شود.؛تکه‌های مرغ پخته‌شده را از پیاز جدا کنید و در روغن داغ با حرارت متوسط سرخ کنید تا پوست و بیرون آن کاملاً برشته و طلایی شود.؛در ظرف یا تابه جداگانه ۶۰ گرم کره یا روغن حیوانی را ذوب کنید، ۳ تا ۴ قاشق غذاخوری رب انار، ۲ قاشق غذاخوری زعفران دم‌کرده و کمی نمک را ۱ تا ۲ دقیقه گرم و یکدست کنید.؛مرغ‌های برشته را با سس رب انار و کره آغشته کنید و همراه با برنج ساده یا کته و نارنج تازه سرو نمایید.",
-"ته‌چین مرغ زعفرانی|Tahchin|برای ۶ نفر،برنج ایرانی ۳ لیوان،ماست چکیده پرچرب ۲ لیوان،تخم‌مرغ ۲ عدد،سینه یا ران مرغ ۵۰۰ گرم،زعفران دم‌کرده بسیار غلیظ ۴ قاشق غذاخوری،زرشک سیاه یا قرمز ۱ لیوان،کره ۵۰ گرم،نمک ۲ قاشق چای‌خوری،فلفل سیاه ¼ قاشق چای‌خوری،پیاز متوسط ۱ عدد،زردچوبه ½ قاشق چای‌خوری|مرغ را با پیاز، ½ قاشق چای‌خوری زردچوبه، ¼ قاشق چای‌خوری فلفل سیاه، ۱ قاشق چای‌خوری نمک و آب بپزید تا نرم شود و سپس ریش‌ریش کنید.؛برنج را با ۱ قاشق چای‌خوری نمک بجوشانید و کمی زنده‌تر آبکش کنید تا دانه‌ها در قالب منسجم بایستند.؛در کاسه بزرگ ماست چکیده، تخم‌مرغ‌ها، ۴ قاشق غذاخوری زعفران غلیظ، کمی نمک و فلفل را خوب هم بزنید و با نیمی از برنج آبکش‌شده مخلوط نمایید.؛کف قابلمه یا قالب را چرب کنید، نیمی از برنج زعفرانی را کف آن فشرده کنید، مرغ ریش‌شده و زرشک را وسط بگذارید و بقیه برنج را رویش بریزید.؛کره ذوب‌شده را روی برنج بدهید، درِ قابلمه را با دم‌کنی ببندید و ۱ تا ۱٫۵ ساعت روی حرارت ملایم دم کنید و در دیس برگردانید.",
-"جوجه کباب زعفرانی|Joojeh kabab|برای ۴ نفر،سینه و ران مرغ بدون استخوان و پوست ۸۰۰ گرم،پیاز متوسط ۲ عدد،ماست چکیده یا معمولی ½ لیوان،آبلیمو تازه ۳ قاشق غذاخوری،زعفران دم‌کرده غلیظ ۳ تا ۴ قاشق غذاخوری،نمک ۱٫۵ قاشق چای‌خوری،فلفل سیاه ½ قاشق چای‌خوری،روغن زیتون یا مایع ۲ قاشق غذاخوری،کره زعفرانی|پیازها را رنده یا خلالی کنید و با ۳ قاشق غذاخوری آبلیمو، ½ لیوان ماست، ۳ تا ۴ قاشق زعفران، ۱٫۵ قاشق چای‌خوری نمک، ½ قاشق چای‌خوری فلفل سیاه و ۲ قاشق روغن مخلوط نمایید.؛تکه‌های مرغ را به مواد آغشته کنید و ۶ تا ۲۴ ساعت در یخچال مزه‌دار نمایید تا بافت مرغ نرم و خوش‌عطر شود.؛تکه‌های مرغ را به سیخ بکشید و پیازهای چسبیده به آن را جدا کنید تا روی آتش نسوزند.؛روی حرارت ملایم تا متوسط زغال یا گریل بچرخانید تا مغزپخت و طلایی شود و در پایان کره زعفرانی بمالید.",
-"مرغ شکم‌پر مجلسی|Stuffed chicken|برای ۵ نفر،مرغ کامل ۱ عدد (حدود ۱٫۲ تا ۱٫۵ کیلوگرم)،مغز گردوی خردشده ½ لیوان،زرشک سیاه یا قرمز ½ لیوان،پیاز متوسط ۲ عدد،رب انار یا آلو بخارا ۲ قاشق غذاخوری،سبزی معطر شامل گشنیز و جعفری و نعنا ۱ لیوان خردشده،زعفران دم‌کرده ۳ قاشق غذاخوری،نمک ۱٫۵ قاشق چای‌خوری،فلفل سیاه ½ قاشق چای‌خوری،زردچوبه ۱ قاشق چای‌خوری،روغن ۴ قاشق غذاخوری|پیاز نگینی را در ۲ قاشق روغن تفت دهید؛ سبزی خردشده، گردو، زرشک، رب انار، ۱ قاشق چای‌خوری نمک، ½ قاشق چای‌خوری فلفل سیاه و ½ قاشق چای‌خوری زردچوبه را اضافه کنید و ۵ دقیقه تفت دهید تا مواد میانی آماده شود.؛داخل شکم مرغ تمیز‌شده را با مواد پر کنید و با نخ آشپزی یا خلال دندان ببندید.؛سطح مرغ را با مخلوط ۲ قاشق روغن، ۳ قاشق زعفران و ½ قاشق چای‌خوری نمک آغشته کنید.؛در قابلمه یا فر ۱۸۰ درجه حدود ۱٫۵ تا ۲ ساعت با حرارت ملایم بپزید تا مرغ کاملاً نرم و طلایی شود."
+const books = [
+  { name: "جدول تناوبی", url: "https://masoud73d.github.io/jadval-tanavobi/" },
+  { name: "داروشناس", url: "https://masoud73d.github.io/darooshenas/" },
+  { name: "تقویم", url: "https://masoud73d.github.io/taghvim/" },
+  { name: "اطلاعات سیستمی", url: "https://masoud73d.github.io/etela-ate-system-/" },
+  { name: "جواب آزمایش", url: "https://masoud73d.github.io/azmayeshgah/" },
+  { name: "قرعه کشی", url: "https://masoud73d.github.io/ghoree-keshi/" },
+  { name: "ماشین حساب", url: "https://masoud73d.github.io/calculator/" },
+  { name: "اطلس خودشناسی", url: "https://masoud73d.github.io/Khodshenasi-va-taghvim/" },
+  { name: "عدد خوان", url: "https://masoud73d.github.io/adad-khan/" },
+  { name: "تاس دیجیتال", url: "https://masoud73d.github.io/Taas/" },
+  { name: "استودیو QR Code", url: "https://masoud73d.github.io/Qr.Code/" },
+  { name: "استودیو رنگ", url: "https://masoud73d.github.io/Colors/" },
+  { name: "استخراج متن از عکس", url: "https://masoud73d.github.io/Text-reader/" },
+  { name: "مترجم چند زبانه", url: "https://masoud73d.github.io/dictionary/" },
+  { name: "زبان‌های رمزی", url: "https://masoud73d.github.io/motarjeme-ramzi/" },
+  { name: "آب و هوا", url: "https://masoud73d.github.io/weather/" },
+  { name: "دانشنامه جهان‌شناسی", url: "https://masoud73d.github.io/Jaahaan-shenasi/?v=20261121-contrast-fix" },
+  { name: "مرکز زمان", url: "https://masoud73d.github.io/markaz-zaman/" },
+  { name: "فاصله‌یاب", url: "https://masoud73d.github.io/fasle-yab/" },
+  { name: "گیاهان دارویی", url: "https://masoud73d.github.io/attari/" },
+  { name: "دانشنامه معین", url: "https://masoud73d.github.io/daneshnameye-moein/" },
+  { name: "ایران‌شناسی", url: "https://masoud73d.github.io/iran-shenasi/" },
+  { name: "دانشنامه آشپزی ایران", url: "https://masoud73d.github.io/library/ashpazi/index.html" }
 ];
 
-MAIN["چلو و کباب‌ها"] = [
-"چلوکوبیده|Koobideh kebab|برای ۴ نفر،گوشت گوسفند چرخ‌کرده ۳۵۰ گرم،گوشت گوساله چرخ‌کرده ۲۰۰ گرم،پیاز درشت ۱ عدد،نمک ۱ تا ۱٫۵ قاشق چای‌خوری،فلفل سیاه ½ قاشق چای‌خوری،زعفران دم‌کرده ۲ قاشق غذاخوری،سماق و کره برای سرو،گوجه‌فرنگی ۴ عدد،برنج ایرانی ۳ لیوان|پیاز را رنده ریز کنید و با فشار دست آب اضافی آن را کاملاً بگیرید تا کباب از سیخ نریزد.؛گوشت گوسفند و گوساله دو بار چرخ‌شده را با تفاله پیاز، ۱ تا ۱٫۵ قاشق چای‌خوری نمک، ½ قاشق چای‌خوری فلفل سیاه و ۲ قاشق غذاخوری زعفران ۱۰ تا ۱۵ دقیقه خوب ورز دهید تا چسبندگی لازم ایجاد شود.؛مواد را ۳۰ تا ۶۰ دقیقه در یخچال استراحت دهید تا منسجم شود.؛دست را خیس کنید، گلوله گوشت را روی سیخ پهن باز کنید و سر و ته آن را محکم به سیخ بچسبانید.؛روی زغال داغ بی‌دود ۸ تا ۱۰ دقیقه مرتب بچرخانید و همراه با چلو زعفرانی، کره، سماق و گوجه کبابی سرو کنید.",
-"چلوگردن زعفرانی|Neck stew rice|برای ۴ نفر،گردن گوسفندی ۶۰۰ تا ۸۰۰ گرم،پیاز بزرگ ۲ عدد،زعفران دم‌کرده غلیظ ۳ تا ۴ قاشق غذاخوری،چوب دارچین ۱ تکه،زردچوبه ۱ قاشق چای‌خوری،نمک ۱٫۵ تا ۲ قاشق چای‌خوری،فلفل سیاه ½ قاشق چای‌خوری،روغن مایع یا کره ۴ قاشق غذاخوری،برنج ایرانی ۳ لیوان|گردن را بشویید و در قابلمه با ۲ قاشق روغن، ۱ قاشق چای‌خوری زردچوبه و ½ قاشق چای‌خوری فلفل سیاه کمی تفت دهید تا رنگ بگیرد.؛پیازهای خلالی یا خردشده و چوب دارچین را اضافه کنید و ۴ تا ۵ لیوان آب جوش بریزید؛ کف روی آب را بگیرید، درِ قابلمه را بگذارید و ۲ تا ۲٫۵ ساعت با حرارت ملایم بپزید تا گوشت کاملاً از استخوان جدا شود.؛۱٫۵ تا ۲ قاشق چای‌خوری نمک و ۳ تا ۴ قاشق غذاخوری زعفران دم‌کرده و ۲۰ گرم کره را در ۳۰ دقیقه پایانی اضافه کنید تا سس غلیظ و معطر شود.؛برنج را آبکش و دم کنید و همراه با گردن زعفرانی و سس غلیظ سرو نمایید.",
-"چلوماهی سرخ‌شده|Fried fish rice|برای ۴ نفر،ماهی سفید یا قزل‌آلا یا شیر تکه‌شده ۴ تکه (حدود ۶۰۰ تا ۷۰۰ گرم)،آرد سفید یا سبوس‌دار ۳ قاشق غذاخوری،سیر ۳ تا ۴ حبه،گشنیز یا جعفری خردشده ۲ قاشق غذاخوری،آبلیمو یا آب نارنج ۲ قاشق غذاخوری،زردچوبه ۱ قاشق چای‌خوری،نمک ۱٫۵ قاشق چای‌خوری،فلفل سیاه ½ قاشق چای‌خوری،روغن سرخ‌کردنی،برنج ایرانی ۳ لیوان|تکه‌های ماهی را بشویید و کاملاً خشک کنید؛ با سیر رنده‌شده، ۲ قاشق آبلیمو یا آب نارنج، ۱ قاشق چای‌خوری زردچوبه، ½ قاشق چای‌خوری فلفل سیاه و ۱٫۵ قاشق چای‌خوری نمک مزه‌دار کنید و ۱ ساعت در یخچال استراحت دهید.؛سطح ماهی‌ها را کمی در آرد بغلتانید تا هنگام سرخ شدن وا نروند و پوستشان برشته شود.؛در تابه با روغن داغ و حرارت متوسط هر طرف ماهی را ۵ تا ۷ دقیقه سرخ کنید تا طلایی و مغزپخت شود.؛برنج را آبکش و دم کنید و همراه با ماهی سرخ‌شده، سبزی خوردن و نارنج سرو نمایید.",
-"چلوگوشت مجلسی|Braided meat rice|برای ۴ نفر،گوشت سردست یا ران یا ماهیچه گوسفندی ۵۰۰ تا ۶۰۰ گرم،پیاز بزرگ ۲ عدد،زعفران دم‌کرده غلیظ ۳ قاشق غذاخوری،برگ بو یا چوب دارچین ۱ عدد،زردچوبه ۱ قاشق چای‌خوری،نمک ۱٫۵ قاشق چای‌خوری،فلفل سیاه ½ قاشق چای‌خوری،روغن مایع ۳ قاشق غذاخوری،برنج ایرانی ۳ لیوان|تکه‌های گوشت را با ۳ قاشق روغن، ۱ قاشق چای‌خوری زردچوبه و ½ قاشق چای‌خوری فلفل سیاه تفت دهید تا کاملاً تغییر رنگ دهد.؛پیاز خردشده و چوب دارچین را اضافه کنید و ۴ لیوان آب جوش بریزید؛ درِ قابلمه را بگذارید و حدود ۲ ساعت با حرارت ملایم بپزید تا گوشت کاملاً نرم شود.؛۱٫۵ قاشق چای‌خوری نمک و ۳ قاشق غذاخوری زعفران دم‌کرده را در ۲۰ دقیقه آخر اضافه کنید تا آب گوشت غلیظ و خوش‌رنگ شود.؛برنج را آبکش و دم کنید و همراه با گوشت و سس زعفرانی سرو نمایید.",
-"کباب برگ|Kabab barg|برای ۴ نفر،فیله یا راسته گوسفندی تمیز ۵۰۰ گرم،پیاز متوسط ۱ تا ۲ عدد،آبلیمو تازه ۲ تا ۳ قاشق غذاخوری،زعفران دم‌کرده غلیظ ۳ قاشق غذاخوری،نمک ۱ قاشق چای‌خوری،فلفل سیاه ½ قاشق چای‌خوری،روغن مایع یا کره ۳۰ گرم|گوشت را ورقه‌ای نازک برش بزنید و با بیفتک‌کوب به آرامی نازک کنید تا بافت آن نرم شود.؛پیاز رنده‌شده، ۲ تا ۳ قاشق آبلیمو، ۳ قاشق زعفران، ½ قاشق چای‌خوری فلفل سیاه و کمی روغن را مخلوط کنید و گوشت را ۲ تا ۴ ساعت در یخچال بخوابانید.؛گوشت‌ها را چین‌خورده روی سیخ بکشید و ۱ قاشق چای‌خوری نمک را نزدیک پخت بزنید تا آب گوشت خارج نشود.؛روی حرارت تند و کوتاه زغال ۶ تا ۸ دقیقه کباب کنید تا آبدار بماند و با کره و برنج سرو کنید.",
-"کباب چنجه|Chenjeh kabab|برای ۴ نفر،گوشت راسته یا فیله گوسفندی ۵۰۰ گرم،پیاز متوسط ۱ عدد،ماست ۲ قاشق غذاخوری،آبلیمو یا روغن زیتون ۲ قاشق غذاخوری،نمک ۱ قاشق چای‌خوری،فلفل سیاه ½ قاشق چای‌خوری،زعفران دم‌کرده ۲ قاشق غذاخوری|تکه‌های گوشت را به صورت مکعب‌های ۲٫۵ تا ۳ سانتی‌متری خرد کنید و با پیاز، ۲ قاشق ماست، ۲ قاشق زعفران، ½ قاشق چای‌خوری فلفل سیاه و کمی روغن ۴ تا ۶ ساعت مزه‌دار نمایید.؛۱ قاشق چای‌خوری نمک بزنید و گوشت‌ها را بدون پیاز اضافی به سیخ بکشید.؛روی زغال داغ ۱۰ تا ۱۲ دقیقه با چرخاندن مداوم کباب کنید تا نرم و آبدار شود."
-];
+let activeUrl = "";
 
-MAIN["غذاهای برنجی"] = [
-"عدس‌پلو مجلسی|Adas polo|برای ۴ نفر،برنج ایرانی ۳ لیوان،عدس ریز ۱ لیوان،کشمش پلویی ۱ لیوان،خرما بدون هسته ۸ تا ۱۰ عدد،پیاز متوسط ۳ عدد،پودر دارچین ½ قاشق چای‌خوری،زعفران دم‌کرده ۲ قاشق غذاخوری،نمک ۲ قاشق چای‌خوری،روغن مایع ۶ قاشق غذاخوری|عدس پاک‌شده را با ۳ لیوان آب حدود ۱۰ تا ۱۲ دقیقه بجوشانید تا نیم‌پز شود و آبکش کنید تا له نشود.؛پیازها را خلالی خرد کنید و با ۴ قاشق روغن روی حرارت ملایم سرخ کنید تا طلایی و برشته شوند؛ نیمی را برای تزیین بردارید.؛کشمش شسته‌شده را با ½ قاشق چای‌خوری پودر دارچین، کمی نمک و بقیه پیاز داغ در ۲ قاشق روغن ۱ تا ۲ دقیقه تفت دهید.؛برنج را با بقیه نمک نیم‌پز و آبکش کنید و لایه‌لایه با عدس و کشمش در قابلمه بریزید، ۴۰ دقیقه دم کنید و با پیاز داغ، خرما و زعفران تزیین نمایید.",
-"استامبولی‌پلو|Estamboli polo|برای ۵ نفر،برنج ایرانی ۳ لیوان،سیب‌زمینی متوسط ۳ عدد،گوجه‌فرنگی رسیده ۳ تا ۴ عدد،رب گوجه‌فرنگی ۱٫۵ قاشق غذاخوری،پیاز متوسط ۱ عدد،گوشت چرخ‌کرده ۲۰۰ گرم (اختیاری)،زردچوبه ۱ قاشق چای‌خوری،نمک ۲ قاشق چای‌خوری،فلفل سیاه ½ قاشق چای‌خوری،روغن مایع ۵ قاشق غذاخوری|پیاز نگینی را با ۳ قاشق روغن تفت دهید تا سبک شود؛ در صورت تمایل گوشت چرخ‌کرده را اضافه کنید و سرخ کنید؛ ۱ قاشق چای‌خوری زردچوبه و ½ قاشق چای‌خوری فلفل سیاه بزنید.؛سیب‌زمینی‌های نگینی خردشده و گوجه‌فرنگی‌های نگینی یا رنده‌شده و ۱٫۵ قاشق غذاخوری رب گوجه‌فرنگی را اضافه کنید و ۵ تا ۷ دقیقه تفت دهید تا رنگ رب باز شود.؛برنج خیس‌خورده و شسته‌شده را با ۲ قاشق چای‌خوری نمک و حدود ۳٫۵ تا ۴ لیوان آب جوش داخل قابلمه بریزید و روی حرارت متوسط بپزید تا آبش کشیده شود.؛۲ قاشق روغن باقی‌مانده را روی برنج بدهید، دم‌کنی بگذارید و ۴۰ تا ۴۵ دقیقه با حرارت ملایم دم کنید تا کاملاً جا بیفتد.",
-"لوبیاپلو|Loobia polo|برای ۵ نفر،برنج ایرانی ۳ لیوان،لوبیا سبز تازه ۳۰۰ گرم،گوشت چرخ‌کرده ۲۵۰ تا ۳۰۰ گرم،رب گوجه‌فرنگی ۲ قاشق غذاخوری،پیاز متوسط ۱ عدد،پودر دارچین ½ قاشق چای‌خوری،زردچوبه ½ قاشق چای‌خوری،نمک ۲ قاشق چای‌خوری،فلفل سیاه ¼ قاشق چای‌خوری،زعفران دم‌کرده ۲ قاشق غذاخوری،روغن مایع ۵ قاشق غذاخوری|لوبیا سبزها را خرد کنید و در کمی روغن تفت دهید تا سبک و خوش‌رنگ شوند.؛پیاز نگینی را با ۲ قاشق روغن تفت دهید و گوشت چرخ‌کرده را سرخ کنید؛ ½ قاشق چای‌خوری زردچوبه، ¼ قاشق چای‌خوری فلفل سیاه و ½ قاشق چای‌خوری پودر دارچین بزنید و ۲ قاشق غذاخوری رب را ۲ دقیقه تفت دهید.؛لوبیا سبز را با کمی نمک و نصف استکان آب ۱۰ تا ۱۵ دقیقه بپزید تا نرم شود و با گوشت مخلوط کنید.؛برنج را با بقیه نمک نیم‌پز و آبکش کنید و لایه‌لایه با مایه لوبیا و گوشت و زعفران دم‌کرده در قابلمه بریزید و ۴۰ تا ۴۵ دقیقه دم کنید.",
-"باقالی‌پلو با ماهیچه|Baghali polo|برای ۴ نفر،برنج ایرانی ۳ لیوان،باقالی سبز پاک‌شده ۲ لیوان،شوید تازه خردشده ۱ تا ۱٫۵ لیوان،ماهیچه گوسفندی ۳ تا ۴ عدد،پیاز متوسط ۱ عدد،زعفران دم‌کرده ۳ قاشق غذاخوری،پودر دارچین ½ قاشق چای‌خوری،نمک ۲ قاشق چای‌خوری،فلفل سیاه ¼ قاشق چای‌خوری،روغن مایع ۴ قاشق غذاخوری|ماهیچه‌ها را با پیاز، ½ قاشق چای‌خوری پودر دارچین، ¼ قاشق چای‌خوری فلفل سیاه، ۱ قاشق چای‌خوری نمک و ۴ لیوان آب حدود ۲ تا ۲٫۵ ساعت با حرارت ملایم بپزید تا گوشت کاملاً نرم شود.؛باقالی‌ها را در آب جوش ۳ تا ۵ دقیقه بجوشانید و آبکش کنید تا پوستشان حفظ شود.؛برنج را با بقیه نمک نیم‌پز و آبکش کنید و لایه‌لایه با باقالی، شوید و کمی زعفران در قابلمه بریزید.؛۴۰ دقیقه دم کنید و همراه با ماهیچه‌های زعفرانی و آب گوشت غلیظ سرو نمایید.",
-"کلم‌پلو شیرازی|Kalam polo|برای ۵ نفر،برنج ایرانی ۳ لیوان،کلم سفید ریز خردشده ۳۰۰ گرم،گوشت چرخ‌کرده ۲۵۰ تا ۳۰۰ گرم،سبزی کلم‌پلو ۱٫۵ لیوان خردشده،پیاز متوسط ۱ عدد،زردچوبه ½ قاشق چای‌خوری،نمک ۲ قاشق چای‌خوری،فلفل سیاه ¼ قاشق چای‌خوری،زعفران دم‌کرده ۲ قاشق غذاخوری،روغن مایع ۵ قاشق غذاخوری|پیاز نگینی را تفت دهید و گوشت چرخ‌کرده را سرخ کنید؛ ½ قاشق چای‌خوری زردچوبه و ¼ قاشق چای‌خوری فلفل سیاه بزنید.؛کلم خردشده را در تابه با ۱ قاشق روغن ۱۰ دقیقه تفت دهید و سبزی معطر را ۵ دقیقه دیگر تفت دهید و به گوشت با نمک اضافه کنید.؛برنج را نیم‌پز و آبکش کنید، با مواد و زعفران مخلوط یا لایه‌لایه کنید و ۴۰ دقیقه دم کنید.",
-"چلو زعفرانی ایرانی|Persian steamed rice|برای ۴ نفر،برنج ایرانی ۳ لیوان،نمک برای خیساندن ۳ قاشق غذاخوری،نمک برای جوشاندن ۲ قاشق غذاخوری،آب ۸ تا ۹ لیوان،روغن مایع ۴ قاشق غذاخوری،کره ۳۰ تا ۴۰ گرم،زعفران دم‌کرده غلیظ ۳ تا ۴ قاشق غذاخوری،نان لواش یا سیب‌زمینی برای ته‌دیگ|برنج را ۳ تا ۴ بار بشویید و با ۳ قاشق غذاخوری نمک و آب ولرم ۱٫۵ تا ۲ ساعت خیس کنید.؛۸ تا ۹ لیوان آب را با ۲ قاشق غذاخوری نمک بجوشانید و برنج آبکش‌شده را داخل آن بریزید.؛۷ تا ۱۰ دقیقه بجوشانید و وقتی اطراف دانه نرم و مغز آن کمی سفت شد، آبکش کنید و با آب ولرم بشویید.؛کف قابلمه را با ۴ قاشق روغن و ۳ قاشق آب چرب کنید، ته‌دیگ بچینید و برنج را به صورت هرمی بریزید و ۵ سوراخ برای خروج بخار ایجاد کنید.؛۱۰ دقیقه روی حرارت زیاد قرار دهید؛ سپس کره را روی برنج بگذارید، دم‌کنی بگذارید و ۳۰ تا ۴۵ دقیقه با حرارت ملایم دم کنید و با زعفران سرو نمایید."
-];
-
-MAIN["خورشت‌ها"] = [
-"قورمه‌سبزی اصیل|Ghormeh sabzi stew|برای ۵ تا ۶ نفر،سبزی قورمه شامل تره و جعفری و گشنیز و شنبلیله ریز خردشده ۶۰۰ گرم (حدود ۵۰٪ تره، ۲۵٪ جعفری، ۱۵٪ گشنیز و ۱۰٪ شنبلیله)،گوشت گوسفند یا گوساله خورشتی ۵۰۰ گرم،لوبیا قرمز درشت ۱ لیوان (۲۰۰ گرم)،پیاز زرد متوسط ۲ عدد،لیمو عمانی ۴ تا ۵ عدد،زردچوبه ۱ قاشق چای‌خوری پر،نمک ۲ قاشق چای‌خوری،فلفل سیاه آسیاب‌شده ½ قاشق چای‌خوری،روغن مایع یا روغن حیوانی ۶ قاشق غذاخوری،آب جوش ۶ تا ۷ لیوان|لوبیا قرمز را پاک کنید و از شب قبل در ۴ لیوان آب سرد بخیسانید و ۱ تا ۲ بار آبش را عوض کنید تا نفخش گرفته شود.؛پیازها را نگینی ریز خرد کنید، در قابلمه ۳ قاشق غذاخوری روغن بریزید و روی حرارت متوسط ۸ تا ۱۰ دقیقه تفت دهید تا سبک و طلایی روشن شوند.؛گوشت خورشتی را به پیاز اضافه کنید و حدود ۱۰ دقیقه روی حرارت متوسط تفت دهید تا رنگ قرمزش تغییر کند و آب اضافه آن کشیده شود.؛حالا ۱ قاشق چای‌خوری پر زردچوبه و ½ قاشق چای‌خوری فلفل سیاه را به گوشت و پیاز اضافه کنید و ۱ دقیقه هم بزنید تا ادویه‌ها با روغن باز شوند و بوی خامشان برود.؛۶ لیوان آب جوش و لوبیای خیس‌خورده و آبکش‌شده را داخل قابلمه بریزید، درِ قابلمه را بگذارید و با حرارت ملایم ۱ ساعت بپزید تا گوشت و لوبیا نیم‌پز شوند.؛سبزی خردشده را در تابه‌ای جداگانه با ۳ قاشق غذاخوری روغن روی حرارت ملایم ۲۰ تا ۲۵ دقیقه مرتب هم بزنید تا رنگش تیره و زیتونی شود و عطر سبزی و شنبلیله بلند شود.؛سبزی تفت‌داده را به قابلمه گوشت و لوبیا اضافه کنید و خوب هم بزنید؛ لیمو عمانی‌ها را با چنگال چند سوراخ ریز بزنید و داخل خورشت بیندازید.؛در این مرحله ۲ قاشق چای‌خوری نمک اضافه کنید، درِ قابلمه را نیمه‌باز یا بسته بگذارید و ۱ تا ۱٫۵ ساعت با حرارت بسیار ملایم بپزید تا خورشت جا بیفتد و روغن روی آن جمع شود.",
-"قیمه مجلسی|Gheimeh stew|برای ۵ نفر،گوشت گوسفند یا گوساله خورشتی ۴۵۰ گرم،لپه زرد ۱ لیوان (۲۰۰ گرم)،پیاز متوسط ۲ عدد،رب گوجه‌فرنگی ۲٫۵ قاشق غذاخوری،لیمو عمانی ۳ تا ۴ عدد،زردچوبه ۱ قاشق چای‌خوری،نمک ۲ قاشق چای‌خوری،فلفل سیاه ½ قاشق چای‌خوری،پودر دارچین ½ قاشق چای‌خوری،روغن مایع ۵ قاشق غذاخوری،سیب‌زمینی متوسط ۲ تا ۳ عدد،آب جوش ۵ لیوان|لپه را بشویید و حدود ۲ ساعت در آب ولرم خیس کنید تا کمی نرم شود و تلخی احتمالی آن گرفته شود.؛پیازها را نگینی خرد کنید و با ۳ قاشق روغن روی حرارت متوسط ۸ دقیقه تفت دهید تا طلایی شوند.؛گوشت خورشتی را اضافه کنید و حدود ۸ تا ۱۰ دقیقه تفت دهید تا کاملاً تغییر رنگ دهد.؛۱ قاشق چای‌خوری زردچوبه و ½ قاشق چای‌خوری فلفل سیاه را به گوشت اضافه کنید و ۱ دقیقه هم بزنید تا عطر ادویه‌ها آزاد شود.؛۲٫۵ قاشق غذاخوری رب گوجه‌فرنگی را وسط قابلمه یا کنار گوشت بریزید و ۲ تا ۳ دقیقه تفت دهید تا رنگ قرمز باز کند.؛۵ لیوان آب جوش را به قابلمه اضافه کنید، درِ قابلمه را بگذارید و با حرارت ملایم حدود ۱ ساعت بپزید تا گوشت نیم‌پز شود.؛لپه آبکش‌شده و لیمو عمانی‌های سوراخ‌شده را به خورشت اضافه کنید؛ حالا ۲ قاشق چای‌خوری نمک و ½ قاشق چای‌خوری پودر دارچین را اضافه کنید و به آرامی هم بزنید.؛۱ تا ۱٫۵ ساعت دیگر روی حرارت ملایم بپزید تا لپه‌ها کاملاً پخته و لعاب‌دار شوند و روغن خورشت روی آن بیاید و در آخر با سیب‌زمینی خلالی سرخ‌شده سرو نمایید.",
-"خورشت قیمه‌بادمجان|Khoresh bademjan|برای ۵ نفر،بادمجان قلمی ۴ تا ۵ عدد،گوشت خورشتی ۴۰۰ گرم،لپه ¾ لیوان،پیاز متوسط ۲ عدد،رب گوجه‌فرنگی ۲ قاشق غذاخوری،لیمو عمانی ۲ تا ۳ عدد،زردچوبه ۱ قاشق چای‌خوری،نمک ۲ قاشق چای‌خوری،فلفل سیاه ½ قاشق چای‌خوری،پودر دارچین ½ قاشق چای‌خوری،روغن مایع ۷ قاشق غذاخوری،آب جوش ۴٫۵ لیوان|بادمجان‌ها را راه‌راه پوست بگیرید، برش بزنید، ۱ قاشق چای‌خوری نمک بپاشید و ۳۰ دقیقه در آبکش بگذارید تا تلخی آن گرفته شود، سپس خشک کنید و در روغن سرخ کنید.؛پیاز نگینی را با ۳ قاشق روغن تفت دهید؛ گوشت را اضافه کنید و ۸ دقیقه تفت دهید، سپس ۱ قاشق چای‌خوری زردچوبه و ½ قاشق چای‌خوری فلفل سیاه بزنید و ۲ قاشق رب را ۲ دقیقه تفت دهید.؛۴٫۵ لیوان آب جوش بریزید و ۱ ساعت بپزید؛ لپه خیس‌خورده، لیمو عمانی، ۱ قاشق چای‌خوری نمک باقی‌مانده و ½ قاشق چای‌خوری پودر دارچین را اضافه کنید و ۴۵ دقیقه ملایم بپزید.؛بادمجان‌های سرخ‌شده را روی خورشت بچینید و ۲۰ تا ۳۰ دقیقه دیگر با حرارت ملایم بپزید تا خورشت جا بیفتد.",
-"فسنجان گردویی|Fesenjan stew|برای ۵ نفر،مغز گردوی تازه و مرغوب ۳۰۰ گرم،رب انار طبیعی و غلیظ ۱۵۰ گرم،مرغ ۶۰۰ گرم یا گوشت قلقلی ۴۰۰ گرم،پیاز متوسط ۲ عدد،شکر ۱ تا ۲ قاشق غذاخوری،زردچوبه ۱ قاشق چای‌خوری،نمک ۱٫۵ قاشق چای‌خوری،فلفل سیاه ½ قاشق چای‌خوری،روغن ۳ قاشق غذاخوری،آب سرد یا جوش ۴ تا ۵ لیوان،زعفران دم‌کرده غلیظ ۲ قاشق غذاخوری|مغز گردوها را در آسیاب یا غذاساز بریزید و پالس بزنید تا کاملاً ریز و یکدست شوند و کمی روغن پس بدهند.؛پودر گردو را در قابلمه یا تابه خشک بدون روغن روی حرارت بسیار ملایم ۵ تا ۷ دقیقه تفت دهید تا بوی خام آن گرفته شود و عطر گردو بلند شود.؛در تابه دیگر پیازهای رنده‌شده را با ۳ قاشق روغن تفت دهید تا طلایی شوند؛ ۱ قاشق چای‌خوری زردچوبه و ½ قاشق چای‌خوری فلفل سیاه را اضافه کنید و ۱ دقیقه هم بزنید.؛تکه‌های مرغ یا گوشت قلقلی را اضافه کنید و حدود ۸ تا ۱۰ دقیقه تفت دهید تا رنگ بگیرند.؛۴ لیوان آب سرد یا ولرم را به پودر گردو و مرغ اضافه کنید، درِ قابلمه را ببندید و ۱٫۵ ساعت با حرارت ملایم بپزید و هر ۱۵ تا ۲۰ دقیقه هم بزنید.؛رب انار، ۱ تا ۲ قاشق غذاخوری شکر و ۱٫۵ قاشق چای‌خوری نمک را اضافه کنید و خوب هم بزنید.؛۱ تا ۱٫۵ ساعت دیگر روی شعله ملایم بپزید تا خورشت غلیظ و تیره شود و روغن گردو روی آن جمع شود؛ در ۱۰ دقیقه آخر ۲ قاشق غذاخوری زعفران دم‌کرده را اضافه کنید.",
-"خورشت بامیه|Khoresh bamieh|برای ۴ نفر،بامیه قلمی و تازه ۳۰۰ گرم،گوشت گوسفند یا گوساله خورشتی ۳۵۰ گرم،پیاز متوسط ۱ عدد،رب گوجه‌فرنگی ۱٫۵ قاشق غذاخوری،سیر تازه ۳ تا ۴ حبه،آبغوره طبیعی ۳ قاشق غذاخوری،زردچوبه ½ قاشق چای‌خوری،نمک ۱٫۵ قاشق چای‌خوری،فلفل سیاه ¼ قاشق چای‌خوری،روغن مایع ۶ قاشق غذاخوری،آب جوش ۳٫۵ لیوان،سرکه سفید ۲ قاشق غذاخوری|سرِ مخروطی بامیه‌ها را با دقت بچینید، ۱۰ دقیقه در آب و سرکه بخیسانید، آبکشی کنید و روی دستمال کاملاً خشک نمایید.؛در تابه ۳ قاشق روغن بریزید و بامیه‌ها را ۵ تا ۶ دقیقه روی حرارت متوسط تفت دهید تا سبک و خوش‌رنگ شوند و کنار بگذارید.؛در قابلمه پیاز نگینی را با ۲ قاشق روغن تفت دهید؛ گوشت خورشتی را اضافه کنید و ۸ دقیقه تفت دهید.؛½ قاشق چای‌خوری زردچوبه و ¼ قاشق چای‌خوری فلفل سیاه را اضافه کنید و ۱ دقیقه هم بزنید.؛سیر رنده‌شده و ۱٫۵ قاشق غذاخوری رب گوجه‌فرنگی را اضافه کنید و ۲ دقیقه تفت دهید؛ سپس ۳٫۵ لیوان آب جوش بریزید و ۱ ساعت با حرارت ملایم بپزید.؛بامیه‌های سرخ‌شده، ۳ قاشق غذاخوری آبغوره و ۱٫۵ قاشق چای‌خوری نمک را به آرامی به خورشت اضافه کنید و ۳۰ تا ۴۰ دقیقه دیگر با شعله ملایم بپزید.",
-"خورشت کرفس|Khoresh karafs|برای ۵ نفر،ساقه و برگ لطیف کرفس ۵ تا ۶ ساقه متوسط،سبزی خورشتی شامل جعفری و نعنا ۳۰۰ گرم،گوشت خورشتی ۴۰۰ تا ۵۰۰ گرم،پیاز متوسط ۱ عدد،لیمو عمانی ۲ تا ۳ عدد،زردچوبه ۱ قاشق چای‌خوری،نمک ۱٫۵ قاشق چای‌خوری،فلفل سیاه ½ قاشق چای‌خوری،روغن مایع ۶ قاشق غذاخوری،آب جوش ۵ لیوان|پیاز نگینی را در قابلمه با ۲ قاشق روغن تفت دهید؛ گوشت را اضافه کنید و ۸ تا ۱۰ دقیقه تفت دهید.؛۱ قاشق چای‌خوری زردچوبه و ½ قاشق چای‌خوری فلفل سیاه را اضافه کنید و ۱ دقیقه هم بزنید؛ سپس ۵ لیوان آب جوش بریزید و ۱ ساعت با حرارت ملایم بپزید.؛ساقه‌های کرفس را پوست بگیرید و قطعات ۲ سانتی‌متری خرد کنید؛ در تابه ۲ قاشق روغن بریزید و کرفس‌ها را ۱۰ تا ۱۵ دقیقه تفت دهید.؛در تابه دیگر جعفری و نعنای خردشده را با ۲ قاشق روغن ۱۵ دقیقه تفت دهید تا عطرشان آزاد شود.؛کرفس، سبزی سرخ‌شده، لیمو عمانی‌های سوراخ‌شده و ۱٫۵ قاشق چای‌خوری نمک را به قابلمه گوشت اضافه کنید و ۱ ساعت دیگر روی حرارت ملایم بپزید.",
-"خورشت آلو اسفناج|Khoresh aloo esfenaj|برای ۵ نفر،برگ اسفناج تازه ۵۰۰ گرم،آلو خورشتی ۱۰ تا ۱۲ عدد،گوشت خورشتی ۴۰۰ گرم،پیاز متوسط ۲ عدد،زردچوبه ۱ قاشق چای‌خوری،نمک ۱٫۵ قاشق چای‌خوری،فلفل سیاه ¼ قاشق چای‌خوری،آبلیمو یا آبغوره ۲ قاشق غذاخوری،شکر ۱ قاشق چای‌خوری،روغن مایع ۵ قاشق غذاخوری،آب جوش ۴ لیوان|پیاز خردشده را با ۲ قاشق روغن تفت دهید؛ گوشت را اضافه کنید و ۸ تا ۱۰ دقیقه تفت دهید.؛۱ قاشق چای‌خوری زردچوبه و ¼ قاشق چای‌خوری فلفل سیاه را اضافه کنید و ۱ دقیقه هم بزنید؛ سپس ۴ لیوان آب جوش بریزید و ۱ ساعت با حرارت ملایم بپزید.؛اسفناج را بشویید و درشت خرد کنید؛ در تابه با ۳ قاشق روغن روی حرارت متوسط ۱۵ تا ۲۰ دقیقه تفت دهید تا آب اضافی آن کشیده شود.؛آلوها را ۱۵ دقیقه در آب ولرم خیس کنید و همراه با اسفناج سرخ‌شده و ۱٫۵ قاشق چای‌خوری نمک به گوشت اضافه کنید.؛۳۰ تا ۴۰ دقیقه با حرارت ملایم بپزید و در ۱۰ دقیقه پایانی ۲ قاشق غذاخوری آبلیمو و ۱ قاشق چای‌خوری شکر اضافه کنید.",
-"خورشت به|Khoresh beh|برای ۵ نفر،به رسیده و خوش‌عطر ۲ عدد بزرگ،گوشت خورشتی ۴۰۰ گرم،پیاز متوسط ۲ عدد،شکر ۲ قاشق غذاخوری،آبلیمو تازه ۲ قاشق غذاخوری،زردچوبه ۱ قاشق چای‌خوری،نمک ۱٫۵ قاشق چای‌خوری،فلفل سیاه ¼ قاشق چای‌خوری،زعفران دم‌کرده ۲ قاشق غذاخوری،روغن ۵ قاشق غذاخوری،آب جوش ۳٫۵ لیوان|میوه به را پوست بگیرید، هسته‌ها و بخش سفت وسط آن را خارج کنید و به شکل قاچ‌های ضخیم برش بزنید.؛در تابه ۳ قاشق روغن بریزید و قاچ‌های به را هر دو طرف ۵ تا ۷ دقیقه سرخ کنید تا طلایی شوند و کنار بگذارید.؛در قابلمه پیاز را با ۲ قاشق روغن تفت دهید، گوشت را اضافه کنید و ۸ دقیقه تفت دهید؛ ۱ قاشق چای‌خوری زردچوبه و ¼ قاشق چای‌خوری فلفل سیاه اضافه کنید.؛۳٫۵ لیوان آب جوش بریزید و ۱ ساعت با حرارت ملایم بپزید تا گوشت نرم شود.؛قاچ‌های به سرخ‌شده، ۱٫۵ قاشق چای‌خوری نمک، ۲ قاشق غذاخوری شکر و ۲ قاشق غذاخوری آبلیمو را به خورشت اضافه کنید و ۳۰ تا ۴۰ دقیقه ملایم بپزید و در ۵ دقیقه آخر زعفران بریزید."
-];
-
-MAIN["آش، آبگوشت و خوراک"] = [
-"آبگوشت (دیزی)|Abgoosht stew|برای ۵ نفر،گوشت گردن یا سردست گوسفندی ۵۰۰ گرم،نخود ¾ لیوان،لوبیا سفید ½ لیوان،سیب‌زمینی متوسط ۲ عدد،گوجه‌فرنگی رسیده ۲ عدد،پیاز متوسط ۱ عدد،لیمو عمانی ۲ عدد،زردچوبه ۱ قاشق چای‌خوری،نمک ۲ قاشق چای‌خوری،فلفل سیاه ½ قاشق چای‌خوری،رب گوجه‌فرنگی ۱ قاشق غذاخوری،آب جوش ۸ لیوان|نخود و لوبیا سفید را از شب قبل در آب خیس کنید و چند بار آبش را عوض کنید.؛پیاز را خرد کنید و همراه با گوشت، ۱ قاشق چای‌خوری زردچوبه، ½ قاشق چای‌خوری فلفل سیاه و ۸ لیوان آب در قابلمه یا دیزی بپزید و کف روی آن را بگیرید.؛نخود و لوبیای آبکش‌شده و لیمو عمانی‌های سوراخ‌شده را اضافه کنید و ۱ ساعت بپزید.؛سیب‌زمینی، گوجه‌فرنگی، ۱ قاشق غذاخوری رب تفت‌داده و ۲ قاشق چای‌خوری نمک را اضافه کنید و ۴۵ تا ۶۰ دقیقه بپزید.؛ترید و آبگوشت را جدا و گوشت و حبوبات و سیب‌زمینی را کوبیده همراه با سبزی خوردن و ترشی سرو کنید.",
-"آش رشته|Ash reshteh soup|برای ۶ نفر،رشته آش ۲۰۰ گرم،نخود ۱ لیوان،لوبیا چیتی ۱ لیوان،عدس ½ لیوان،سبزی آش ۱ کیلوگرم خردشده،پیاز بزرگ ۲ عدد،کشک غلیظ ۴ تا ۶ قاشق غذاخوری،نعنا خشک ۲ قاشق غذاخوری،سیر تازه ۴ تا ۵ حبه،زردچوبه ۱ قاشق چای‌خوری،نمک ۲ قاشق چای‌خوری،فلفل سیاه ½ قاشق چای‌خوری،روغن مایع ۸ قاشق غذاخوری،آب ۸ تا ۹ لیوان|نخود و لوبیا را از شب قبل در آب خیس کنید و چند بار آبش را عوض کنید؛ در قابلمه بزرگ با ۸ لیوان آب بریزید و ۱ تا ۱٫۵ ساعت بپزید تا نیم‌پز شوند.؛پیازها را خرد کنید و با ۴ قاشق روغن و ۱ قاشق چای‌خوری زردچوبه تفت دهید تا طلایی شوند؛ نیمی از پیاز داغ را داخل آش بریزید.؛عدس شسته‌شده را اضافه کنید و ۳۰ دقیقه بپزید تا حبوبات کاملاً پخته شوند.؛سبزی آش خردشده را اضافه کنید و ۳۰ تا ۴۰ دقیقه روی حرارت ملایم بپزید تا سبزی کاملاً بپزد.؛رشته‌های آش را خرد کنید و داخل آش بریزید؛ ۱۵ تا ۲۰ دقیقه با هم‌زدن ملایم بپزید؛ ۲ قاشق چای‌خوری نمک و ½ قاشق چای‌خوری فلفل سیاه بزنید.؛سیر رنده‌شده و ۲ قاشق غذاخوری نعنا خشک را با ۴ قاشق روغن داغ کنید و همراه با کشک سرو نمایید.",
-"آش دوغ|Yogurt herb soup|برای ۵ نفر،دوغ ترش و غلیظ ۱ لیتر،برنج نیم‌دانه ½ لیوان،نخود ½ لیوان،سبزی آش ۳۰۰ گرم،پیاز متوسط ۲ عدد،تخم‌مرغ ۱ عدد،نمک ۱٫۵ قاشق چای‌خوری،نعنا خشک ۱٫۵ قاشق غذاخوری،سیر ۲ حبه،روغن ۳ تا ۴ قاشق غذاخوری،آب ۵ لیوان|نخود را از شب قبل خیس کنید؛ سپس با ۵ لیوان آب و برنج شسته‌شده بپزید تا نخود و برنج کاملاً نرم شوند.؛در ظرفی دوغ و تخم‌مرغ را خوب هم بزنید.؛مخلوط دوغ را کم‌کم و با هم‌زدن مداوم به قابلمه برنج و نخود اضافه کنید تا به جوش آید.؛سبزی خردشده و ۱٫۵ قاشق چای‌خوری نمک را اضافه کنید و ۱۵ تا ۲۰ دقیقه با حرارت ملایم بپزید.؛پیاز داغ و سیر داغ درست کنید، ۱٫۵ قاشق غذاخوری نعنا خشک را لحظه‌ای در روغن تفت دهید و روی آش بریزید.",
-"آش شله‌قلمکار|Sholeh ghalamkar|برای ۶ نفر،لوبیا قرمز و لوبیا چیتی و نخود و عدس و ماش هرکدام ½ لیوان،گوشت گوسفند ۲۰۰ تا ۲۵۰ گرم،برنج ½ لیوان،شلغم متوسط ۱ عدد،سبزی شله‌قلمکار ۵۰۰ گرم،رشته آش ۱۰۰ گرم،پیاز ۲ عدد،نمک ۲ قاشق چای‌خوری،فلفل سیاه ½ قاشق چای‌خوری،زردچوبه ۱ قاشق چای‌خوری،روغن ۵ قاشق غذاخوری،آب ۱۰ لیوان|حبوبات به‌جز عدس و ماش را از شب قبل خیس کنید؛ پیاز خردشده و گوشت را با ۳ قاشق روغن تفت دهید و ۱ قاشق چای‌خوری زردچوبه و ½ قاشق چای‌خوری فلفل سیاه بزنید.؛حبوبات خیس‌خورده را با ۱۰ لیوان آب اضافه کنید و حدود ۲ ساعت بپزید؛ سپس عدس، ماش، برنج و شلغم خردشده را اضافه کنید و ۱ ساعت دیگر بپزید.؛سبزی خردشده را اضافه کنید و ۴۰ دقیقه بپزید و کمی بکوبید تا کش‌دار شود.؛رشته را اضافه کنید و ۱۵ تا ۲۰ دقیقه با هم‌زدن بپزید؛ ۲ قاشق چای‌خوری نمک بزنید و با پیاز داغ و نعنا داغ سرو کنید.",
-"حلیم سنتی|Haleem dish|برای ۶ نفر،گندم پوست‌کنده ۲ لیوان،گوشت گردن یا سردست گوسفند ۵۰۰ گرم،پیاز متوسط ۱ عدد،زردچوبه ½ قاشق چای‌خوری،نمک ۲ قاشق چای‌خوری،آب ۱۰ تا ۱۲ لیوان،دارچین و شکر و کنجد و روغن یا کره برای سرو|گندم را بشویید و از شب قبل در آب خیس کنید؛ با گوشت، پیاز درسته، ½ قاشق چای‌خوری زردچوبه و ۱۰ لیوان آب روی حرارت ملایم ۳٫۵ تا ۴ ساعت بپزید.؛گوشت را خارج کنید، استخوان‌ها را جدا کنید و گوشت را کاملاً ریش‌ریش کنید.؛گندم پخته و لعاب‌دار را با گوشت‌کوب خوب بزنید تا کاملاً کش‌دار و یکدست شود.؛گوشت ریش‌ریش‌شده و ۲ قاشق چای‌خوری نمک را به گندم اضافه کنید و ۳۰ تا ۴۵ دقیقه دیگر روی شعله ملایم بپزید و هم بزنید.؛در کاسه بکشید و با پودر دارچین، شکر، کنجد و روغن داغ یا کره سرو کنید.",
-"کوکوسبزی|Kuku sabzi|برای ۴ نفر،سبزی کوکو ۳۰۰ تا ۳۵۰ گرم خردشده،تخم‌مرغ ۶ عدد،زرشک پلویی ۲ قاشق غذاخوری،مغز گردوی خردشده ۲ قاشق غذاخوری،آرد سفید ۲ قاشق غذاخوری،زردچوبه ½ قاشق چای‌خوری،نمک ۱ قاشق چای‌خوری،فلفل سیاه ¼ قاشق چای‌خوری،بکینگ پودر ½ قاشق چای‌خوری،روغن مایع ۶ قاشق غذاخوری|سبزی‌ها را بشویید، آبش را بگیرید و بسیار ریز خرد کنید.؛۶ عدد تخم‌مرغ را بزنید و ۲ قاشق غذاخوری آرد، ½ قاشق چای‌خوری بکینگ پودر، ۱ قاشق چای‌خوری نمک، ½ قاشق چای‌خوری زردچوبه و ¼ قاشق چای‌خوری فلفل سیاه اضافه کنید.؛سبزی خردشده، ۲ قاشق زرشک و ۲ قاشق گردو را اضافه کنید و هم بزنید.؛در تابه با ۳ تا ۴ قاشق روغن داغ و درِ بسته ۱۰ دقیقه با حرارت ملایم بپزید.؛برگردانید، بقیه روغن را اضافه کنید و ۱۰ دقیقه دیگر سرخ کنید تا طلایی و برشته شود.",
-"کوکو سیب‌زمینی|Potato patty|برای ۴ نفر،سیب‌زمینی متوسط ۴ عدد،تخم‌مرغ ۳ عدد،پیاز کوچک ۱ عدد،زردچوبه ½ قاشق چای‌خوری،نمک ۱ قاشق چای‌خوری،فلفل سیاه ¼ قاشق چای‌خوری،آرد سفید یا نخودچی ۱ تا ۲ قاشق غذاخوری،روغن مایع ۶ قاشق غذاخوری|سیب‌زمینی‌ها را بپزید، پوست بگیرید و گرم‌گرم کاملاً له کنید.؛پیاز رنده‌شده (آب‌گرفته)، ۳ عدد تخم‌مرغ، ۱ تا ۲ قاشق آرد، ۱ قاشق چای‌خوری نمک، ¼ قاشق چای‌خوری فلفل سیاه و ½ قاشق چای‌خوری زردچوبه را اضافه و ورز دهید.؛به شکل گرد یا بیضی فرم دهید.؛در روغن داغ روی حرارت متوسط هر دو طرف را ۴ تا ۵ دقیقه سرخ کنید تا طلایی و ترد شود.",
-"میرزاقاسمی|Mirza ghasemi|برای ۴ نفر،بادمجان قلمی ۴ عدد بزرگ،سیر تازه ۶ تا ۷ حبه،گوجه‌فرنگی رسیده ۳ عدد متوسط،تخم‌مرغ ۲ تا ۳ عدد،رب گوجه‌فرنگی ۱ قاشق غذاخوری،زردچوبه ½ قاشق چای‌خوری،نمک ۱ قاشق چای‌خوری،فلفل سیاه ¼ قاشق چای‌خوری،روغن مایع ۴ تا ۵ قاشق غذاخوری|بادمجان‌ها را کبابی کنید تا پوستشان کاملاً چروک و دودی شود، پوست بگیرید و ریز و له کنید.؛سیرهای رنده‌شده را با روغن و ½ قاشق چای‌خوری زردچوبه تفت دهید.؛گوجه‌فرنگی رنده‌شده، ۱ قاشق غذاخوری رب، ۱ قاشق چای‌خوری نمک و ¼ قاشق چای‌خوری فلفل سیاه را اضافه کنید و ۱۰ تا ۱۵ دقیقه بپزید.؛بادمجان را اضافه کنید و ۱۰ دقیقه تفت دهید؛ سپس تخم‌مرغ‌ها را در تابه بشکنید و هم بزنید تا ببندند.",
-"کشک‌بادمجان|Kashk-e bademjan|برای ۴ نفر،بادمجان قلمی ۴ تا ۵ عدد،کشک مایع ۱ لیوان،پیاز متوسط ۲ عدد،سیر ۳ تا ۴ حبه،مغز گردوی خردشده ۲ تا ۳ قاشق غذاخوری،نعنا خشک ۱٫۵ قاشق غذاخوری،نمک ۱ قاشق چای‌خوری،فلفل سیاه ¼ قاشق چای‌خوری،روغن مایع ۵ قاشق غذاخوری|بادمجان‌ها را سرخ کنید و له کنید.؛پیاز را سرخ کنید، نیمی را بردارید و به بقیه سیر رنده‌شده را اضافه کنید و ۱ دقیقه تفت دهید.؛بادمجان له شده، نصف کشک، کمی نمک و ¼ قاشق چای‌خوری فلفل سیاه را اضافه کنید و ۱۰ دقیقه ملایم بپزید.؛با بقیه کشک، گردو، پیاز داغ، سیر داغ و نعنا داغ تزیین و سرو کنید.",
-"کوفته تبریزی|Tabriz kofte|برای ۶ نفر،گوشت چرخ‌کرده ۵۰۰ گرم،برنج نیم‌دانه ۱ لیوان،لپه ½ لیوان،تخم‌مرغ ۱ عدد،سبزی کوفته ۱٫۵ لیوان خردشده،پیاز متوسط ۲ عدد،رب گوجه‌فرنگی ۲ قاشق غذاخوری،آلو بخارا و برگه زردآلو ۱۰ تا ۱۲ عدد،زعفران دم‌کرده ۲ قاشق غذاخوری،نمک ۲ قاشق چای‌خوری،فلفل سیاه و زردچوبه هرکدام ½ قاشق چای‌خوری،روغن ۴ قاشق غذاخوری|برنج و لپه را بپزید و آبکش کنید.؛گوشت، پیاز رنده‌شده (آب‌گرفته)، برنج، لپه، سبزی، تخم‌مرغ، ۱٫۵ قاشق چای‌خوری نمک، ½ قاشق چای‌خوری فلفل سیاه و ½ قاشق چای‌خوری زردچوبه را ورز دهید.؛گلوله‌های درشت بسازید و وسط هر کدام آلو یا زردآلو بگذارید.؛پیاز دوم و ۲ قاشق رب را با ½ قاشق چای‌خوری زردچوبه و بقیه نمک تفت دهید و با ۴ تا ۵ لیوان آب جوش کوفته‌ها را ۱ ساعت ملایم بپزید و در آخر زعفران بدهید.",
-"دلمه برگ مو|Dolma|برای ۵ نفر،برگ مو ۴۰ تا ۵۰ عدد،برنج ½ لیوان،لپه ¼ لیوان،گوشت چرخ‌کرده ۲۰۰ تا ۲۵۰ گرم،سبزی دلمه ۱٫۵ لیوان خردشده،پیاز متوسط ۱ عدد،آبغوره یا آبلیمو ۳ تا ۴ قاشق غذاخوری،شکر ۱ قاشق غذاخوری،نمک ۱٫۵ قاشق چای‌خوری،فلفل سیاه ¼ قاشق چای‌خوری،زردچوبه ½ قاشق چای‌خوری،روغن مایع ۴ قاشق غذاخوری|برگ‌های مو را ۲ تا ۳ دقیقه در آب جوش نرم کنید و آبکش کنید.؛لپه را نیم‌پز کنید؛ پیاز و گوشت را تفت دهید و ½ قاشق چای‌خوری زردچوبه و ¼ قاشق چای‌خوری فلفل سیاه بزنید.؛گوشت، لپه، برنج، سبزی خردشده و ۱٫۵ قاشق چای‌خوری نمک را مخلوط کنید و داخل برگ‌ها بپیچید.؛دلمه‌ها را منظم بچینید، روی آن بشقاب بگذارید و با ۲ تا ۳ لیوان آب، ۳ تا ۴ قاشق آبغوره و ۱ قاشق شکر ۱ ساعت ملایم بپزید."
-];
-
-// هر ۳۱ استان با ۶ غذای محلی متنوع و دستور پخت کامل
-LOC["آذربایجان شرقی"] = [
-"کوفته تبریزی|Tabriz kofte|برای ۶ نفر،گوشت چرخ‌کرده ۵۰۰ گرم،برنج ۱ لیوان،لپه ½ لیوان،تخم‌مرغ ۱ عدد،سبزی معطر ۱٫۵ لیوان،پیاز ۲ عدد،رب ۲ قاشق،آلو و زردآلو ۱۰ عدد،زعفران ۲ قاشق،نمک ۲ قاشق چای‌خوری،فلفل سیاه ½ قاشق چای‌خوری،زردچوبه ۱ قاشق چای‌خوری،روغن ۴ قاشق|برنج و لپه را بپزید و آبکش کنید؛ گوشت، برنج، لپه، سبزی، تخم‌مرغ، پیاز رنده‌شده (آب‌گرفته)، ۱٫۵ قاشق چای‌خوری نمک، ½ قاشق چای‌خوری فلفل سیاه و ½ قاشق چای‌خوری زردچوبه را خوب ورز دهید.؛گلوله‌های بزرگ بسازید و وسط آن‌ها آلو و زردآلو بگذارید؛ پیاز دوم و رب را با ½ قاشق چای‌خوری زردچوبه و بقیه نمک تفت دهید و آب جوش بریزید.؛کوفته‌ها را آرام در آب جوش قرار دهید، ۱ ساعت با حرارت ملایم بپزید و در انتها زعفران دم‌کرده اضافه کنید.",
-"آش اوماج|Umaj ash|برای ۵ نفر،آرد گندم ۲ لیوان،نخود ½ لیوان،لوبیا چیتی ½ لیوان،عدس ½ لیوان،پیاز ۲ عدد،سیر ۳ حبه،دوغ غلیظ ۱ لیتر،سبزی آش ۲۰۰ گرم،نعنا خشک ۱٫۵ قاشق غذاخوری،نمک ۱٫۵ قاشق چای‌خوری،فلفل سیاه ¼ قاشق چای‌خوری،زردچوبه ½ قاشق چای‌خوری،روغن ۴ قاشق|حبوبات خیس‌خورده را بپزید؛ آرد را با کمی آب و کمی نمک ورز دهید تا خمیر سفتی شود و ریز خرد یا رنده کنید تا اوماج تشکیل شود.؛اوماج را به حبوبات اضافه کنید و بپزید؛ ½ قاشق چای‌خوری زردچوبه و ¼ قاشق چای‌خوری فلفل سیاه بزنید.؛دوغ را کم‌کم با هم‌زدن اضافه کنید تا به جوش آید؛ سبزی و ۱٫۵ قاشق چای‌خوری نمک را بریزید و ۱۵ دقیقه بپزید و با پیاز داغ، سیر داغ و نعنا داغ سرو کنید.",
-"بزباش تبریزی|Bozbash stew|برای ۵ نفر،گوشت گردن یا سردست ۵۰۰ گرم،لپه ۱ لیوان،پیاز ۲ عدد،گوجه‌فرنگی ۲ عدد،سیب‌زمینی ۲ عدد،شنبلیله خشک ۱ قاشق غذاخوری،لیمو عمانی ۲ عدد،زردچوبه ۱ قاشق چای‌خوری،نمک ۲ قاشق چای‌خوری،فلفل سیاه ½ قاشق چای‌خوری،روغن ۴ قاشق|پیاز خردشده و گوشت را با روغن تفت دهید؛ ۱ قاشق چای‌خوری زردچوبه و ½ قاشق چای‌خوری فلفل سیاه بزنید و ۱ دقیقه هم بزنید.؛آب جوش بریزید و ۱ ساعت بپزید؛ لپه، لیمو عمانی و شنبلیله تفت‌داده را اضافه کنید و ۳۰ دقیقه بپزید.؛سیب‌زمینی، گوجه و ۲ قاشق چای‌خوری نمک را اضافه کنید و ۴۵ دقیقه دیگر با حرارت ملایم بپزید تا جا بیفتد.",
-"دلمه برگ موی تبریز|Dolma|برای ۵ نفر،برگ مو ۴۰ عدد،برنج ½ لیوان،لپه ¼ لیوان،گوشت چرخ‌کرده ۲۰۰ گرم،سبزی معطر ۱٫۵ لیوان،پیاز ۱ عدد،آبغوره ۳ قاشق،شکر ۱ قاشق،نمک ۱٫۵ قاشق چای‌خوری،فلفل سیاه ¼ قاشق چای‌خوری،زردچوبه ½ قاشق چای‌خوری،روغن ۴ قاشق|لپه را نیم‌پز کنید؛ پیاز و گوشت را تفت دهید و ½ قاشق چای‌خوری زردچوبه و ¼ قاشق چای‌خوری فلفل سیاه اضافه کنید.؛با برنج، لپه، سبزی خردشده و ۱٫۵ قاشق چای‌خوری نمک مخلوط کنید؛ داخل برگ مو بپیچید و منظم در قابلمه بچینید.؛با آب، ۳ قاشق آبغوره و ۱ قاشق شکر ۱ ساعت با حرارت بسیار ملایم بپزید.",
-"خورشت هویج آذربایجان|Carrot stew|برای ۵ نفر،هویج متوسط ۶۰۰ گرم،گوشت خورشتی ۴۰۰ گرم،پیاز ۱ عدد،آلو بخارا ۸ عدد،لیمو عمانی ۲ عدد،زعفران ۲ قاشق،نمک ۱٫۵ قاشق چای‌خوری،فلفل سیاه ¼ قاشق چای‌خوری،زردچوبه ½ قاشق چای‌خوری،روغن ۴ قاشق|پیاز و گوشت را تفت دهید؛ ½ قاشق چای‌خوری زردچوبه و ¼ قاشق چای‌خوری فلفل سیاه بزنید و با آب بپزید تا گوشت نرم شود.؛هویج‌های حلقه‌ای را در روغن کمی تفت دهید؛ هویج، آلو، لیمو عمانی و ۱٫۵ قاشق چای‌خوری نمک را به گوشت اضافه کنید.؛۳۰ تا ۴۰ دقیقه بپزید تا خورشت لعاب بگیرد و در پایان ۲ قاشق زعفران دم‌کرده اضافه کنید.",
-"خامه‌پلا (خامه پلو)|Persian steamed rice|برای ۴ نفر،برنج ۳ لیوان،سرشیر یا خامه صبحانه ۱۵۰ گرم،پیاز ۱ عدد،کشمش ½ لیوان،زعفران ۲ قاشق،نمک ۲ قاشق چای‌خوری،روغن ۴ قاشق|برنج را با نمک نیم‌پز و آبکش کنید؛ پیاز خلالی و کشمش را جداگانه در روغن تفت دهید.؛سرشیر یا خامه را با کمی آب و زعفران رقیق کنید و با نیمی از برنج مخلوط نمایید.؛لایه‌لایه با بقیه برنج و کشمش در قابلمه بریزید و ۴۰ دقیقه دم کنید."
-];
-
-LOC["آذربایجان غربی"] = [
-"آش دوغ ارومیه|Yogurt herb soup|برای ۵ نفر،دوغ غلیظ ۱ لیتر،نخود ½ لیوان،برنج ½ لیوان،سبزی شامل شوید و نعنا و تره ۳۰۰ گرم،تخم‌مرغ ۱ عدد،سیر ۲ حبه،پیاز ۱ عدد،نمک ۱٫۵ قاشق چای‌خوری،فلفل سیاه ¼ قاشق چای‌خوری،نعنا خشک ۱٫۵ قاشق غذاخوری،روغن ۳ قاشق|نخود و برنج خیس‌خورده را با آب بپزید تا کاملاً نرم شوند.؛تخم‌مرغ و دوغ را هم بزنید و آرام‌آرام به قابلمه اضافه کنید و مرتب هم بزنید تا به جوش آید.؛سبزی خردشده، ۱٫۵ قاشق چای‌خوری نمک و ¼ قاشق چای‌خوری فلفل سیاه را بریزید و ۱۵ دقیقه بپزید؛ در آخر سیر داغ و نعنا داغ بدهید.",
-"کوفته ارومیه‌ای|Tabriz kofte|برای ۵ نفر،گوشت چرخ‌کرده ۴۰۰ گرم،برنج ½ لیوان،لپه ½ لیوان،پیاز ۱ عدد،سبزی معطر ۱ لیوان،تخم‌مرغ ۱ عدد،رب گوجه‌فرنگی ۲ قاشق،نمک ۱٫۵ قاشق چای‌خوری،فلفل سیاه ½ قاشق چای‌خوری،زردچوبه ½ قاشق چای‌خوری،روغن ۳ قاشق|برنج و لپه را بپزید؛ با گوشت، سبزی، تخم‌مرغ، پیاز رنده‌شده، ۱ قاشق چای‌خوری نمک، ½ قاشق چای‌خوری فلفل سیاه و ½ قاشق چای‌خوری زردچوبه خوب ورز دهید و گلوله کنید.؛پیاز دوم و ۲ قاشق رب را تفت دهید، ½ قاشق چای‌خوری نمک باقی‌مانده و آب جوش بریزید.؛کوفته‌ها را در قابلمه بگذارید و ۴۵ تا ۶۰ دقیقه با حرارت ملایم بپزید.",
-"خورشت قیمه ارومیه|Gheimeh stew|برای ۵ نفر،گوشت خورشتی ۴۰۰ گرم،لپه ¾ لیوان،پیاز ۲ عدد،رب گوجه‌فرنگی ۲ قاشق،لیمو عمانی ۳ عدد،زردچوبه ۱ قاشق چای‌خوری،نمک ۲ قاشق چای‌خوری،فلفل سیاه ½ قاشق چای‌خوری،پودر دارچین ½ قاشق چای‌خوری،روغن ۴ قاشق|پیاز و گوشت را تفت دهید؛ ۱ قاشق چای‌خوری زردچوبه و ½ قاشق چای‌خوری فلفل سیاه بزنید و ۲ قاشق رب را ۲ دقیقه تفت دهید.؛آب جوش بریزید و ۱ ساعت بپزید؛ لپه خیس‌خورده، لیمو عمانی، ۲ قاشق چای‌خوری نمک و ½ قاشق چای‌خوری پودر دارچین را اضافه کنید و ۱ ساعت دیگر ملایم بپزید.",
-"یتیمچه محلی|Eggplant stew|برای ۴ نفر،بادمجان ۳ عدد،گوجه‌فرنگی ۳ عدد،سیب‌زمینی ۲ عدد،نخود پخته ½ لیوان،پیاز ۱ عدد،سیر ۳ حبه،رب ۱ قاشق،زردچوبه ½ قاشق چای‌خوری،نمک ۱٫۵ قاشق چای‌خوری،فلفل سیاه ¼ قاشق چای‌خوری،روغن ۴ قاشق|پیاز و سیر را در روغن تفت دهید؛ ½ قاشق چای‌خوری زردچوبه و ¼ قاشق چای‌خوری فلفل سیاه را اضافه کنید و ۱ دقیقه هم بزنید.؛بادمجان، سیب‌زمینی و گوجه خردشده، ۱ قاشق رب و نخود پخته را بریزید.؛۱٫۵ قاشق چای‌خوری نمک و کمی آب اضافه کنید و ۳۰ تا ۴۰ دقیقه با حرارت ملایم بپزید تا آبش کشیده شود.",
-"کباب تابه ارومیه|Pan kebab|برای ۴ نفر،گوشت چرخ‌کرده ۵۰۰ گرم،پیاز ۱ عدد بزرگ،گوجه‌فرنگی ۳ عدد،فلفل سبز ۲ عدد،نمک ۱ قاشق چای‌خوری،فلفل سیاه ½ قاشق چای‌خوری،زردچوبه ½ قاشق چای‌خوری،روغن ۳ قاشق|پیاز را رنده و آبش را بگیرید؛ با گوشت، ۱ قاشق چای‌خوری نمک، ½ قاشق چای‌خوری فلفل سیاه و ½ قاشق چای‌خوری زردچوبه ورز دهید.؛کف تابه پهن کنید و برش بزنید؛ گوجه و فلفل را روی آن بچینید.؛با حرارت ملایم بپزید تا آبش کشیده شود و هر دو طرف کمی برشته شود.",
-"دلمه فلفل و بادمجان ارومیه|Dolma|برای ۵ نفر،فلفل دلمه‌ای و بادمجان کوچک ۶ عدد،برنج ½ لیوان،لپه ¼ لیوان،گوشت چرخ‌کرده ۲۰۰ گرم،سبزی معطر ۱ لیوان،پیاز ۱ عدد،رب ۱ قاشق،آبغوره ۲ قاشق،نمک ۱٫۵ قاشق چای‌خوری،فلفل سیاه ¼ قاشق چای‌خوری،زردچوبه ½ قاشق چای‌خوری،روغن ۳ قاشق|پیاز و گوشت را تفت دهید و ½ قاشق چای‌خوری زردچوبه، ¼ قاشق چای‌خوری فلفل سیاه و ۱ قاشق رب بزنید.؛با برنج، لپه، سبزی و ۱٫۵ قاشق چای‌خوری نمک مخلوط کنید و داخل فلفل‌ها و بادمجان‌ها پر کنید.؛در قابلمه بچینید و با آب و ۲ قاشق آبغوره ۱ ساعت ملایم بپزید."
-];
-
-LOC["اردبیل"] = [
-"آش دوغ اردبیل|Yogurt herb soup|برای ۶ نفر،دوغ ترش و غلیظ ۱٫۵ لیتر،نخود ½ لیوان،برنج ½ لیوان،سبزی آش شامل تره و جعفری و گشنیز ۴۰۰ گرم،سیر ۴ حبه،تخم‌مرغ ۱ عدد،نمک ۱٫۵ قاشق چای‌خوری،فلفل سیاه ¼ قاشق چای‌خوری،نعنا خشک ۱٫۵ قاشق غذاخوری،روغن ۴ قاشق|نخود و برنج را با آب بپزید تا نرم شوند.؛دوغ و تخم‌مرغ را هم بزنید و آرام به قابلمه اضافه کنید و مرتب هم بزنید تا به جوش آید.؛سبزی خردشده، ۱٫۵ قاشق چای‌خوری نمک و ¼ قاشق چای‌خوری فلفل سیاه را بریزید و ۲۰ دقیقه بپزید.؛سیر له‌شده را در روغن با ۱٫۵ قاشق غذاخوری نعنا خشک تفت دهید و روی آش بریزید.",
-"قیمه نثار اردبیل|Qeimeh nesar|برای ۴ نفر،مرغ یا گوشت ۶۰۰ گرم،برنج ۳ لیوان،زرشک ½ لیوان،خلال پوست پرتقال ۲ قاشق غذاخوری،خلال بادام و پسته هرکدام ۲ قاشق،زعفران ۲ قاشق،پیاز ۲ عدد،شکر ۱ قاشق،نمک ۱٫۵ قاشق چای‌خوری،فلفل سیاه ¼ قاشق چای‌خوری،زردچوبه ½ قاشق چای‌خوری،روغن ۵ قاشق|مرغ یا گوشت را با پیاز، ½ قاشق چای‌خوری زردچوبه، ¼ قاشق چای‌خوری فلفل سیاه، ۱ قاشق چای‌خوری نمک و کمی آب بپزید و ریش‌ریش کنید.؛خلال پوست پرتقال را چند بار بجوشانید تا تلخی آن برود و با زرشک، ۱ قاشق شکر و کمی زعفران تفت دهید؛ خلال بادام و پسته را در روغن سبک کنید.؛برنج را با بقیه نمک نیم‌پز و دم کنید و در دیس با گوشت، زرشک، پوست پرتقال و خلال‌ها تزیین کنید.",
-"خورشت آلو مسما|Aloo mosamma|برای ۵ نفر،مرغ یا گوشت ۵۰۰ گرم،آلو بخارا ۱۵ عدد،پیاز ۲ عدد،زعفران ۲ قاشق غذاخوری،نمک ۱٫۵ قاشق چای‌خوری،فلفل سیاه ¼ قاشق چای‌خوری،زردچوبه ½ قاشق چای‌خوری،روغن ۴ قاشق|پیاز خلالی را سرخ کنید؛ گوشت یا مرغ را اضافه کنید و تفت دهید.؛½ قاشق چای‌خوری زردچوبه و ¼ قاشق چای‌خوری فلفل سیاه بزنید و ۱ دقیقه هم بزنید؛ سپس آلوها و ۱٫۵ قاشق چای‌خوری نمک را اضافه کنید.؛با کمی آب جوش بپزید تا نرم شوند و روغن بیندازند و در پایان ۲ قاشق زعفران دم‌کرده بریزید.",
-"خورشت قلیه اردبیل|Meat herb stew|برای ۵ نفر،گوشت خورشتی ۵۰۰ گرم،لوبیا سفید ½ لیوان،پیاز ۲ عدد،سیر ۳ حبه،گشنیز و شنبلیله خردشده ۱ لیوان،رب گوجه‌فرنگی ۲ قاشق،نمک ۱٫۵ قاشق چای‌خوری،فلفل سیاه ¼ قاشق چای‌خوری،زردچوبه ½ قاشق چای‌خوری،روغن ۴ قاشق|پیاز، سیر و گوشت را تفت دهید؛ ½ قاشق چای‌خوری زردچوبه و ¼ قاشق چای‌خوری فلفل سیاه اضافه کنید و ۱ دقیقه هم بزنید.؛لوبیا خیس‌خورده را با آب اضافه کنید و ۱ ساعت بپزید.؛سبزی سرخ‌شده، ۲ قاشق رب و ۱٫۵ قاشق چای‌خوری نمک را بریزید و ۱ ساعت دیگر با حرارت ملایم بپزید تا جا بیفتد.",
-"پلو با کشمش و گردو|Persian steamed rice|برای ۴ نفر،برنج ۳ لیوان،کشمش پلویی ¾ لیوان،مغز گردو خردشده ½ لیوان،پیاز ۱ عدد،پودر دارچین ½ قاشق چای‌خوری،زعفران ۲ قاشق،نمک ۲ قاشق چای‌خوری،روغن ۴ قاشق|پیاز را طلایی کنید؛ کشمش، گردو، ½ قاشق چای‌خوری پودر دارچین و کمی نمک را در روغن کمی تفت دهید.؛برنج را با بقیه نمک نیم‌پز و آبکش کنید و لایه‌لایه با مواد کشمش و گردو در قابلمه بریزید.؛با زعفران دم‌کرده ۴۰ دقیقه دم کنید و سرو نمایید.",
-"سوپ شیر اردبیل|Barley soup|برای ۵ نفر،شیر پرچرب ۲ لیوان،برنج یا جو ½ لیوان،هویج متوسط ۱ عدد،سیب‌زمینی کوچک ۱ عدد،قارچ یا مرغ خردشده ۱۰۰ گرم،پیاز ۱ عدد،نمک ۱ قاشق چای‌خوری،فلفل سفید یا سیاه ¼ قاشق چای‌خوری،کره ۳۰ گرم|پیاز خردشده و مرغ یا قارچ را با کره کمی تفت دهید؛ برنج یا جو، هویج و سیب‌زمینی نگینی را با کمی آب بپزید تا نرم شوند.؛¼ قاشق چای‌خوری فلفل و ۱ قاشق چای‌خوری نمک بزنید.؛۲ لیوان شیر را آرام اضافه کنید و ۱۵ دقیقه با حرارت ملایم هم بزنید تا سوپ غلیظ و لطیف شود."
-];
-
-LOC["اصفهان"] = [
-"بریانی اصفهان|Beryani|برای ۴ نفر،گوشت گوسفند چرخ‌کرده ۵۰۰ گرم،پیاز ۲ عدد،زعفران دم‌کرده ۲ قاشق،پودر دارچین ½ قاشق چای‌خوری،پودر زیره ½ قاشق چای‌خوری،نمک ۱٫۵ قاشق چای‌خوری،فلفل سیاه ¼ قاشق چای‌خوری،روغن ۳ قاشق،نان لواش،ماست،سبزی خوردن|پیاز رنده‌شده (آب‌گرفته) را با گوشت، ۲ قاشق زعفران، ۱٫۵ قاشق چای‌خوری نمک، ¼ قاشق چای‌خوری فلفل سیاه، ½ قاشق چای‌خوری دارچین و ½ قاشق چای‌خوری زیره خوب ورز دهید.؛در قالب یا تابه پهن کنید و در فر ۱۸۰ درجه حدود ۲۰ دقیقه بپزید.؛روی نان لواش قرار دهید و همراه با ماست، سبزی خوردن و پیاز خام سرو کنید.",
-"خورشت ماست اصفهان|Khoresh mast|برای ۵ نفر،ماست چکیده یا پرچرب ۲ لیوان،گوشت گردن یا سینه مرغ ۴۰۰ گرم،تخم‌مرغ ۲ عدد،زعفران دم‌کرده ۳ قاشق غذاخوری،شکر ½ لیوان،خلال پوست پرتقال و خلال بادام و پسته برای تزیین،نمک ۱ قاشق چای‌خوری،کره ۳۰ گرم|گوشت گردن یا مرغ را با کمی آب و پیاز بپزید تا کاملاً نرم شود و بکوبید یا ریش‌ریش کنید.؛ماست، زرده تخم‌مرغ، ½ لیوان شکر، ۳ قاشق زعفران و ۱ قاشق چای‌خوری نمک را خوب هم بزنید تا یکدست شود.؛گوشت را به مخلوط ماست اضافه کنید و در ظرف بریزید؛ در فر ۱۸۰ درجه حدود ۳۰ تا ۴۰ دقیقه بپزید تا ببندد؛ سرد یا ولرم با خلال بادام و پسته سرو کنید.",
-"کشک بادمجان اصفهان|Kashk-e bademjan|برای ۵ نفر،بادمجان ۴ عدد،کشک مایع ۱ لیوان،پیاز ۲ عدد،سیر ۳ حبه،گردو ۲ قاشق،نعنا خشک ۱ قاشق،نمک ۱ قاشق چای‌خوری،فلفل سیاه ¼ قاشق چای‌خوری،روغن ۴ قاشق|بادمجان‌ها را سرخ و له کنید؛ پیاز و سیر را در روغن تفت دهید و ¼ قاشق چای‌خوری فلفل سیاه بزنید.؛بادمجان و کشک را اضافه کنید، نمک را با توجه به شوری کشک تنظیم کنید و ۱۵ دقیقه با حرارت ملایم بپزید.؛در آخر با گردو، نعنا داغ و کشک تزیین نمایید.",
-"یخنی نخود اصفهان|Chickpea stew|برای ۵ نفر،نخود ۱ لیوان،گوشت گوسفند با استخوان ۳۰۰ گرم،پیاز ۱ عدد،سیب‌زمینی ۱ عدد،زردچوبه ½ قاشق چای‌خوری،نمک ۱٫۵ قاشق چای‌خوری،فلفل سیاه ¼ قاشق چای‌خوری،روغن ۲ قاشق|نخود خیس‌خورده، گوشت، پیاز، ½ قاشق چای‌خوری زردچوبه و آب را در قابلمه بریزید و حدود ۲ ساعت با حرارت ملایم بپزید.؛سیب‌زمینی خردشده، ۱٫۵ قاشق چای‌خوری نمک و ¼ قاشق چای‌خوری فلفل سیاه را اضافه کنید.؛۳۰ دقیقه دیگر بپزید تا نخود و گوشت کاملاً نرم شوند و آب غلیظی بماند.",
-"خورشت به و آلو اصفهان|Quince stew|برای ۵ نفر،به ۲ عدد،آلو بخارا ۱۰ عدد،گوشت خورشتی ۴۰۰ گرم،پیاز ۱ عدد،شکر ۱ قاشق،زعفران ۲ قاشق،نمک ۱٫۵ قاشق چای‌خوری،فلفل سیاه ¼ قاشق چای‌خوری،زردچوبه ½ قاشق چای‌خوری،روغن ۴ قاشق|پیاز و گوشت را تفت دهید؛ ½ قاشق چای‌خوری زردچوبه و ¼ قاشق چای‌خوری فلفل سیاه بزنید و با آب بپزید تا نیم‌پز شود.؛قاچ‌های به سرخ‌شده، آلوها، ۱ قاشق شکر و ۱٫۵ قاشق چای‌خوری نمک را اضافه کنید.؛۴۰ دقیقه دیگر بپزید تا جا بیفتد و در آخر ۲ قاشق زعفران دم‌کرده اضافه کنید.",
-"خورشت ماش و گوشت اصفهان|Meat herb stew|برای ۵ نفر،ماش پاک‌شده ۱ لیوان،گوشت خورشتی ۳۰۰ گرم،پیاز ۱ عدد،سبزی گشنیز و شنبلیله خردشده ۱ لیوان،لیمو عمانی ۲ عدد،زردچوبه ½ قاشق چای‌خوری،نمک ۱٫۵ قاشق چای‌خوری،فلفل سیاه ¼ قاشق چای‌خوری،روغن ۳ قاشق|پیاز و گوشت را با ½ قاشق چای‌خوری زردچوبه و ¼ قاشق چای‌خوری فلفل سیاه تفت دهید و با آب بپزید.؛ماش شسته‌شده و سبزی تفت‌داده را اضافه کنید و ۴۵ دقیقه بپزید.؛لیمو عمانی و ۱٫۵ قاشق چای‌خوری نمک را بزنید و ۳۰ دقیقه دیگر ملایم بپزید تا جا بیفتد."
-];
-
-LOC["البرز"] = [
-"آش کدو حلوایی|Pumpkin soup|برای ۴ نفر،کدو حلوایی ۵۰۰ گرم،عدس ½ لیوان،پیاز ۱ عدد،سیر ۲ حبه،نعنا خشک ۱ قاشق،زردچوبه ½ قاشق چای‌خوری،نمک ۱٫۵ قاشق چای‌خوری،فلفل سیاه ¼ قاشق چای‌خوری،روغن ۳ قاشق|کدوهای خردشده و عدس را با ۴ لیوان آب بپزید تا کاملاً نرم شوند و با گوشت‌کوب له کنید.؛پیاز و سیر خردشده را با روغن تفت دهید، ½ قاشق چای‌خوری زردچوبه و ¼ قاشق چای‌خوری فلفل سیاه بزنید و به آش اضافه کنید.؛۱٫۵ قاشق چای‌خوری نمک بزنید، ۱۵ دقیقه بپزید و با نعنا داغ سرو کنید.",
-"خورشت آلو و اسفناج|Khoresh aloo esfenaj|برای ۵ نفر،اسفناج ۵۰۰ گرم،آلو خورشتی ۱۰ عدد،گوشت ۴۰۰ گرم،پیاز ۲ عدد،آبلیمو ۲ قاشق،زردچوبه ۱ قاشق چای‌خوری،نمک ۱٫۵ قاشق چای‌خوری،فلفل سیاه ¼ قاشق چای‌خوری،روغن ۵ قاشق|پیاز و گوشت را تفت دهید؛ ۱ قاشق چای‌خوری زردچوبه و ¼ قاشق چای‌خوری فلفل سیاه بزنید و با آب بپزید.؛اسفناج خردشده را جداگانه در روغن تفت دهید؛ اسفناج، آلو و ۱٫۵ قاشق چای‌خوری نمک را به گوشت اضافه کنید.؛۴۰ دقیقه ملایم بپزید و در پایان ۲ قاشق آبلیمو اضافه کنید.",
-"باقالی‌پلو با گردن|Baghali polo|برای ۴ نفر،برنج ۳ لیوان،باقالی پاک‌شده ۲ لیوان،شوید ۱ لیوان،گردن گوسفندی ۵۰۰ گرم،پیاز ۱ عدد،زعفران ۲ قاشق،نمک ۲ قاشق چای‌خوری،فلفل سیاه ¼ قاشق چای‌خوری،زردچوبه ½ قاشق چای‌خوری،روغن ۴ قاشق|گردن را با پیاز، ½ قاشق چای‌خوری زردچوبه، ¼ قاشق چای‌خوری فلفل سیاه و ۱ قاشق چای‌خوری نمک بپزید تا نرم شود؛ باقالی را در آب جوش چند دقیقه بجوشانید.؛برنج را با بقیه نمک نیم‌پز و آبکش کنید و لایه‌لایه با باقالی و شوید در قابلمه بریزید.؛با زعفران ۴۰ دقیقه دم کنید و با گردن سرو نمایید.",
-"میرزاقاسمی|Mirza ghasemi|برای ۴ نفر،بادمجان ۴ عدد،سیر ۶ حبه،گوجه‌فرنگی ۳ عدد،تخم‌مرغ ۲ عدد،رب ۱ قاشق،زردچوبه ½ قاشق چای‌خوری،نمک ۱ قاشق چای‌خوری،فلفل سیاه ¼ قاشق چای‌خوری،روغن ۴ قاشق|بادمجان‌ها را کبابی و له کنید؛ سیر، گوجه رنده‌شده و ۱ قاشق رب را با روغن، ½ قاشق چای‌خوری زردچوبه، ¼ قاشق چای‌خوری فلفل سیاه و ۱ قاشق چای‌خوری نمک تفت دهید.؛بادمجان را اضافه کنید و ۱۰ دقیقه بپزید.؛تخم‌مرغ‌ها را بشکنید و هم بزنید تا ببندند.",
-"آش رشته|Ash reshteh soup|برای ۶ نفر،رشته آش ۲۰۰ گرم،نخود ۱ لیوان،لوبیا چیتی ۱ لیوان،عدس ½ لیوان،سبزی آش ۱ کیلو،پیاز ۲ عدد،کشک،نعنا خشک ۱٫۵ قاشق،سیر ۳ حبه،نمک ۲ قاشق چای‌خوری،فلفل سیاه ½ قاشق چای‌خوری،زردچوبه ۱ قاشق چای‌خوری،روغن ۶ قاشق|حبوبات را بپزید؛ پیاز داغ زردچوبه‌دار را اضافه کنید؛ عدس و سبزی را بریزید و ۳۰ تا ۴۰ دقیقه بپزید.؛رشته را اضافه کنید و ۲۰ دقیقه با هم‌زدن بپزید؛ ۲ قاشق چای‌خوری نمک و ½ قاشق چای‌خوری فلفل سیاه بزنید.؛با پیاز داغ، سیر داغ، نعنا داغ و کشک سرو کنید.",
-"خورشت کرفس|Khoresh karafs|برای ۵ نفر،ساقه و برگ کرفس ۵ ساقه،سبزی جعفری و نعنا ۳۰۰ گرم،گوشت ۴۰۰ گرم،پیاز ۱ عدد،لیمو عمانی ۲ عدد،زردچوبه ۱ قاشق چای‌خوری،نمک ۱٫۵ قاشق چای‌خوری،فلفل سیاه ¼ قاشق چای‌خوری،روغن ۵ قاشق،آب ۵ لیوان|پیاز و گوشت را تفت دهید؛ ۱ قاشق چای‌خوری زردچوبه و ½ قاشق چای‌خوری فلفل سیاه بزنید و با ۵ لیوان آب ۱ ساعت بپزید.؛کرفس و سبزی را جداگانه در روغن تفت دهید.؛کرفس، سبزی، لیمو عمانی و ۱٫۵ قاشق چای‌خوری نمک را اضافه کنید و ۱ ساعت ملایم بپزید."
-];
-
-LOC["ایلام"] = [
-"کله‌جوش ایلامی|Kaleh joosh|برای ۴ نفر،کشک محلی یا مایع ۱ لیوان،پیاز ۳ عدد،مغز گردو خردشده ۳ قاشق،نعنا خشک ۱٫۵ قاشق،سیر ۳ حبه،زردچوبه ½ قاشق چای‌خوری،نمک ۱ قاشق چای‌خوری،فلفل سیاه ¼ قاشق چای‌خوری،روغن ۴ قاشق،آب ۴ لیوان|پیاز خلالی را با روغن و ½ قاشق چای‌خوری زردچوبه سرخ کنید.؛۴ لیوان آب و کشک رقیق‌شده را اضافه کنید و ۱۵ تا ۲۰ دقیقه با حرارت ملایم بجوشانید و هم بزنید.؛سیر، گردو، ¼ قاشق چای‌خوری فلفل سیاه، نمک (با احتیاط به دلیل شوری کشک) و نعنا داغ را اضافه کنید و ۵ دقیقه دیگر بجوشانید.",
-"شله‌ماست ایلام|Yogurt herb soup|برای ۵ نفر،ماست چکیده یا غلیظ ۲ لیوان،برنج ¾ لیوان،نخود ½ لیوان،پیاز ۱ عدد،سیر ۲ حبه،نعنا خشک ۱ قاشق،نمک ۱٫۵ قاشق چای‌خوری،فلفل سیاه ¼ قاشق چای‌خوری،روغن ۳ قاشق،آب ۵ لیوان|نخود خیس‌خورده و برنج را با آب بپزید تا کاملاً نرم و لعاب‌دار شوند.؛ماست را خوب هم بزنید و آرام‌آرام به قابلمه اضافه کنید و مدام هم بزنید تا به جوش آید.؛۱٫۵ قاشق چای‌خوری نمک، ¼ قاشق چای‌خوری فلفل سیاه، پیاز داغ، سیر داغ و نعنا داغ را اضافه کنید و ۱۵ دقیقه ملایم بپزید.",
-"خورشت ترخینه|Tarkhineh stew|برای ۵ نفر،ترخینه ۲ تا ۳ قرص،گوشت یا مرغ ۳۰۰ گرم،نخود و لوبیا ½ لیوان،پیاز ۱ عدد،زردچوبه ½ قاشق چای‌خوری،نمک ۱٫۵ قاشق چای‌خوری،فلفل سیاه ¼ قاشق چای‌خوری،روغن ۳ قاشق|ترخینه را با آب خیس کنید؛ گوشت، حبوبات و پیاز را با ½ قاشق چای‌خوری زردچوبه و ¼ قاشق چای‌خوری فلفل سیاه بپزید تا نرم شوند.؛ترخینه را با آبش اضافه کنید و ۱٫۵ قاشق چای‌خوری نمک بزنید.؛۳۰ تا ۴۰ دقیقه با حرارت ملایم بپزید تا خورشت غلیظ و جا بیفتد.",
-"دلمه ایلامی|Dolma|برای ۵ نفر،برگ مو یا برگ کلم ۳۰ عدد،برنج ½ لیوان،لپه ¼ لیوان،گوشت چرخ‌کرده ۲۰۰ گرم،سبزی معطر ۱ لیوان،پیاز ۱ عدد،رب ۱ قاشق،آبغوره ۲ قاشق،نمک ۱٫۵ قاشق چای‌خوری،فلفل سیاه ¼ قاشق چای‌خوری،زردچوبه ½ قاشق چای‌خوری،روغن ۳ قاشق|پیاز و گوشت را تفت دهید و ½ قاشق چای‌خوری زردچوبه، ¼ قاشق چای‌خوری فلفل سیاه و ۱ قاشق رب اضافه کنید.؛با برنج، لپه، سبزی خردشده و ۱٫۵ قاشق چای‌خوری نمک مخلوط کنید و داخل برگ‌ها بپیچید.؛دلمه‌ها را منظم در قابلمه بچینید و با آب و ۲ قاشق آبغوره ۱ ساعت با حرارت ملایم بپزید.",
-"آش دوغ ایلام|Yogurt herb soup|برای ۵ نفر،دوغ ۱ لیتر،برنج ½ لیوان،نخود ½ لیوان،سبزی کوهی یا تره و گشنیز ۳۰۰ گرم،پیاز ۱ عدد،نعنا خشک ۱ قاشق،نمک ۱٫۵ قاشق چای‌خوری،روغن ۳ قاشق|نخود و برنج را با آب بپزید؛ دوغ هم‌زده را کم‌کم با هم‌زدن اضافه کنید تا بجوشد.؛سبزی خردشده و ۱٫۵ قاشق چای‌خوری نمک را بریزید و ۱۵ دقیقه بپزید.؛در آخر نعنا داغ را روی آش بدهید و سرو کنید.",
-"آبگوشت محلی ایلام|Abgoosht stew|برای ۵ نفر،گوشت گوسفندی ۴۰۰ گرم،نخود و لوبیا ½ لیوان،سیب‌زمینی ۲ عدد،گوجه‌فرنگی ۲ عدد،پیاز ۱ عدد،زردچوبه ۱ قاشق چای‌خوری،نمک ۲ قاشق چای‌خوری،فلفل سیاه ½ قاشق چای‌خوری،آب ۶ لیوان|گوشت، پیاز، ۱ قاشق چای‌خوری زردچوبه، ½ قاشق چای‌خوری فلفل سیاه و آب را بپزید؛ حبوبات خیس‌خورده را اضافه کنید و ۱ ساعت بپزید.؛سیب‌زمینی، گوجه و ۲ قاشق چای‌خوری نمک را بزنید و ۴۵ دقیقه بپزید و با نان سرو نمایید."
-];
-
-LOC["بوشهر"] = [
-"میگوپلو بوشهری|Meygoo polo|برای ۵ نفر،برنج ایرانی ۳ لیوان،میگو تازه پاک‌شده ۵۰۰ گرم،پیاز ۲ عدد،رب گوجه‌فرنگی ۲ قاشق،گشنیز تازه خردشده ½ لیوان،زردچوبه ۱ قاشق چای‌خوری،زیره ½ قاشق چای‌خوری،پودر دارچین ½ قاشق چای‌خوری،فلفل سیاه ¼ قاشق چای‌خوری،تمر هندی ۲ قاشق،نمک ۲ قاشق چای‌خوری،روغن ۵ قاشق|پیاز نگینی را با روغن تفت دهید تا طلایی شود؛ میگوها را اضافه کنید و ۱ قاشق چای‌خوری زردچوبه، ½ قاشق چای‌خوری زیره، ½ قاشق چای‌خوری دارچین و ¼ قاشق چای‌خوری فلفل سیاه بزنید و ۵ دقیقه تفت دهید.؛۲ قاشق رب، گشنیز، کمی آب تمر هندی و نمک مایه را اضافه کنید.؛برنج را نیم‌پز و آبکش کنید و لایه‌لایه با مواد میگو در قابلمه بریزید و ۴۰ دقیقه دم کنید.",
-"قلیه ماهی بوشهر|Qalieh mahi|برای ۴ نفر،ماهی جنوب پاک‌شده ۵۰۰ گرم،سبزی قلیه شامل گشنیز و شنبلیله ۴۰۰ تا ۵۰۰ گرم،سیر ۸ تا ۱۰ حبه،تمر هندی ۵۰ تا ۷۰ گرم،رب گوجه‌فرنگی ۱ قاشق،پیاز ۱ عدد،زردچوبه ۱ قاشق چای‌خوری،فلفل قرمز تند ½ قاشق چای‌خوری،نمک ۱٫۵ قاشق چای‌خوری،روغن ۶ قاشق|پیاز خردشده را سرخ کنید؛ سبزی ریز خردشده و سیر له‌شده را در روغن ۱۵ تا ۲۰ دقیقه تفت دهید تا تیره و معطر شود.؛۱ قاشق چای‌خوری زردچوبه، ½ قاشق چای‌خوری فلفل قرمز، ۱ قاشق رب و عصاره صاف‌شده تمر هندی را با ۲ لیوان آب اضافه کنید و ۲۰ دقیقه بپزید.؛۱٫۵ قاشق چای‌خوری نمک بزنید و تکه‌های ماهی را به آرامی در سس بگذارید و ۲۰ تا ۲۵ دقیقه با حرارت ملایم بپزید.",
-"قلیه میگو بوشهر|Qalieh meygoo|برای ۴ نفر،میگو ۵۰۰ گرم،سبزی قلیه ۴۰۰ گرم،سیر ۸ حبه،تمر هندی ۵۰ گرم،پیاز ۱ عدد،رب ۱ قاشق،زردچوبه ۱ قاشق چای‌خوری،فلفل قرمز تند ½ قاشق چای‌خوری،نمک ۱٫۵ قاشق چای‌خوری،روغن ۶ قاشق|پیاز را سرخ کنید؛ سبزی و سیر را ۲۰ دقیقه تفت دهید؛ ۱ قاشق چای‌خوری زردچوبه، ½ قاشق چای‌خوری فلفل قرمز، ۱ قاشق رب و تمر هندی صاف‌شده را با ۲ لیوان آب ۱۵ دقیقه بپزید.؛۱٫۵ قاشق چای‌خوری نمک بزنید، میگوها را اضافه کنید و ۱۰ تا ۱۵ دقیقه با حرارت ملایم بپزید تا جا بیفتد.",
-"دَم‌پخت ماهی بوشهر|Dampokht|برای ۵ نفر،برنج ۳ لیوان،ماهی فیله یا تکه‌شده ۵۰۰ گرم،پیاز ۲ عدد،گشنیز و شوید ۱ لیوان،زردچوبه ۱ قاشق چای‌خوری،پودر دارچین ½ قاشق چای‌خوری،فلفل سیاه ¼ قاشق چای‌خوری،نمک ۲ قاشق چای‌خوری،روغن ۵ قاشق|پیاز را سرخ کنید؛ ماهی، ۱ قاشق چای‌خوری زردچوبه، ½ قاشق چای‌خوری دارچین، ¼ قاشق چای‌خوری فلفل سیاه و سبزی را کمی تفت دهید.؛برنج خیس‌خورده و ۲ قاشق چای‌خوری نمک را با کمی آب اضافه کنید و بگذارید آبش کشیده شود، سپس ۴۰ دقیقه دم کنید.",
-"لخ‌لخ بوشهری|Persian steamed rice|برای ۴ نفر،برنج ۲ لیوان،ماش یا عدس ½ لیوان،پیاز ۱ عدد،سیر ۳ حبه،تمر هندی ۳ قاشق،زردچوبه ۱ قاشق چای‌خوری،فلفل سیاه ¼ قاشق چای‌خوری،نمک ۱٫۵ قاشق چای‌خوری،روغن ۴ قاشق|پیاز و سیر را در روغن تفت دهید؛ ۱ قاشق چای‌خوری زردچوبه و ¼ قاشق چای‌خوری فلفل سیاه بزنید.؛ماش یا عدس و برنج را با ۱٫۵ قاشق چای‌خوری نمک و آب بپزید؛ عصاره تمر هندی را اضافه کنید و بگذارید آب آن کشیده و دم بکشد.",
-"ماهی شکم‌پر جنوبی|Stuffed fish|برای ۴ نفر،ماهی درسته ۸۰۰ گرم،گشنیز و تمر هندی و سیر و پیاز،زردچوبه ۱ قاشق چای‌خوری،فلفل قرمز ½ قاشق چای‌خوری،نمک ۱٫۵ قاشق چای‌خوری،روغن ۴ قاشق|پیاز، سیر، گشنیز، تمر هندی، ۱ قاشق چای‌خوری زردچوبه، ½ قاشق چای‌خوری فلفل قرمز و ۱ قاشق چای‌خوری نمک را تفت دهید.؛داخل شکم ماهی پر کنید و سطح آن را با بقیه نمک و روغن بمالید.؛در فر یا تابه دردار حدود ۴۰ تا ۴۵ دقیقه بپزید تا مغزپخت شود."
-];
-
-LOC["چهارمحال و بختیاری"] = [
-"کباب بختیاری|Kabab bakhtiari|برای ۴ نفر،فیله یا سینه مرغ ۳۰۰ گرم،گوشت راسته یا فیله گوسفند ۳۰۰ گرم،پیاز متوسط ۱ عدد،زعفران دم‌کرده ۳ قاشق غذاخوری،آبلیمو ۲ قاشق،نمک ۱ قاشق چای‌خوری،فلفل سیاه ½ قاشق چای‌خوری،روغن زیتون یا کره ۳۰ گرم|گوشت گوسفند و مرغ را به صورت مکعب‌های یک‌اندازه برش بزنید و با پیاز رنده‌شده، ۳ قاشق زعفران، ۲ قاشق آبلیمو، ½ قاشق چای‌خوری فلفل سیاه و کمی روغن مخلوط کنید؛ ۴ تا ۶ ساعت در یخچال مزه‌دار نمایید.؛۱ قاشق چای‌خوری نمک بزنید و یک در میان مرغ و گوشت را به سیخ بکشید.؛روی زغال یا گریل حدود ۱۲ تا ۱۵ دقیقه کباب کنید و در انتها با کره سرو نمایید.",
-"آش کارده بختیاری|Herb soup|برای ۵ نفر،سبزی کارده یا تره و جعفری خردشده ۴۰۰ گرم،برنج ½ لیوان،نخود ½ لیوان،کشک یا دوغ ۱ لیوان،پیاز ۱ عدد،سیر ۲ حبه،زردچوبه ½ قاشق چای‌خوری،نمک ۱٫۵ قاشق چای‌خوری،فلفل سیاه ¼ قاشق چای‌خوری،روغن ۳ قاشق|نخود خیس‌خورده و برنج را با آب بپزید؛ سبزی کارده را اضافه کنید و ۲۰ دقیقه بپزید.؛پیاز و سیر را با ½ قاشق چای‌خوری زردچوبه و ¼ قاشق چای‌خوری فلفل سیاه تفت دهید و همراه با ۱٫۵ قاشق چای‌خوری نمک و کشک رقیق‌شده اضافه کنید.؛۱۵ دقیقه دیگر با حرارت ملایم بپزید تا جا بیفتد.",
-"خورشت بادام بختیاری|Almond stew|برای ۵ نفر،مغز بادام پوست‌کنده و پودرشده ۲۰۰ گرم،گوشت گوسفند ۴۰۰ گرم،پیاز ۱ عدد،گلاب ۲ قاشق غذاخوری،زعفران ۲ قاشق،شکر ۱ قاشق،نمک ۱٫۵ قاشق چای‌خوری،فلفل سیاه ¼ قاشق چای‌خوری،زردچوبه ½ قاشق چای‌خوری،روغن ۴ قاشق|پیاز و گوشت را تفت دهید؛ ½ قاشق چای‌خوری زردچوبه و ¼ قاشق چای‌خوری فلفل سیاه بزنید و با آب بپزید تا گوشت نرم شود.؛پودر بادام را با کمی آب سرد حل کنید و به همراه ۱٫۵ قاشق چای‌خوری نمک و ۱ قاشق شکر به خورشت اضافه کنید.؛۱ ساعت با حرارت ملایم بپزید تا روغن بیندازد و در آخر ۲ قاشق زعفران و ۲ قاشق گلاب بریزید.",
-"کله‌جوش بختیاری|Kaleh joosh|برای ۴ نفر،کشک ۱ لیوان،پیاز ۲ عدد،گردو ۳ قاشق،نعنا خشک ۱ قاشق،سیر ۲ حبه،زردچوبه ½ قاشق چای‌خوری،نمک ۱ قاشق چای‌خوری،روغن ۴ قاشق،آب ۴ لیوان|پیاز را با روغن و ½ قاشق چای‌خوری زردچوبه سرخ کنید؛ ۴ لیوان آب و کشک رقیق‌شده را اضافه کنید و ۱۵ دقیقه بجوشانید.؛سیر، گردو خردشده، نمک (با احتیاط به دلیل شوری کشک) و نعنا داغ را بریزید و ۵ دقیقه دیگر بجوشانید و با نان سرو کنید.",
-"شله‌ماست بختیاری|Yogurt herb soup|برای ۵ نفر،ماست ۲ لیوان،برنج ½ لیوان،نخود ½ لیوان،پیاز ۱ عدد،نعنا خشک ۱ قاشق،نمک ۱٫۵ قاشق چای‌خوری،فلفل سیاه ¼ قاشق چای‌خوری،روغن ۳ قاشق،آب ۵ لیوان|نخود و برنج را با آب بپزید؛ ماست را هم بزنید و به آرامی به قابلمه اضافه کنید و مدام هم بزنید تا به جوش آید.؛۱٫۵ قاشق چای‌خوری نمک، ¼ قاشق چای‌خوری فلفل سیاه، پیاز داغ و نعنا داغ را اضافه کنید و ۱۵ دقیقه ملایم بپزید.",
-"کوفته بختیاری|Tabriz kofte|برای ۵ نفر،گوشت چرخ‌کرده ۴۰۰ گرم،برنج ½ لیوان،لپه ½ لیوان،سبزی معطر ۱ لیوان،پیاز ۱ عدد،رب ۱٫۵ قاشق،زردچوبه ½ قاشق چای‌خوری،نمک ۱٫۵ قاشق چای‌خوری،فلفل سیاه ½ قاشق چای‌خوری،روغن ۳ قاشق|مواد کوفته را با ۱ قاشق چای‌خوری نمک، ½ قاشق چای‌خوری فلفل سیاه و ½ قاشق چای‌خوری زردچوبه ورز دهید و گلوله کنید.؛در سس پیاز و رب با آب جوش و بقیه نمک ۴۵ دقیقه ملایم بپزید."
-];
-
-LOC["خراسان جنوبی"] = [
-"زرشک‌پلو بیرجندی|Zereshk polo|برای ۴ نفر،برنج ایرانی ۳ لیوان،زرشک سیاه یا قرمز ۱ لیوان،گوشت یا مرغ ۶۰۰ گرم،پیاز ۱ عدد،شکر ۲ قاشق،زعفران دم‌کرده ۳ قاشق،کره ۵۰ گرم،نمک ۲ قاشق چای‌خوری،فلفل سیاه ¼ قاشق چای‌خوری،زردچوبه ½ قاشق چای‌خوری،روغن ۳ قاشق|مرغ یا گوشت را با پیاز، ½ قاشق چای‌خوری زردچوبه، ¼ قاشق چای‌خوری فلفل سیاه و ۱ قاشق چای‌خوری نمک بپزید.؛زرشک را پس از شستن با کره و ۲ قاشق شکر ۱ تا ۲ دقیقه تفت دهید.؛برنج را با بقیه نمک آبکش کنید و با ته‌دیگ دم کنید؛ در دیس با برنج زعفرانی، زرشک و گوشت سرو نمایید.",
-"آش بلغور بیرجند|Bulgur soup|برای ۵ نفر،بلغور گندم ۱ لیوان،نخود ½ لیوان،لوبیا سفید ½ لیوان،گوشت یا قلم ۲۰۰ گرم،پیاز ۱ عدد،سبزی آش ۲۰۰ گرم،نعنا خشک ۱ قاشق،نمک ۱٫۵ قاشق چای‌خوری،فلفل سیاه ¼ قاشق چای‌خوری،زردچوبه ½ قاشق چای‌خوری،روغن ۳ قاشق|حبوبات و بلغور خیس‌خورده را با گوشت، پیاز، ½ قاشق چای‌خوری زردچوبه، ¼ قاشق چای‌خوری فلفل سیاه و آب بپزید تا نرم شوند.؛سبزی خردشده و ۱٫۵ قاشق چای‌خوری نمک را اضافه کنید و ۳۰ دقیقه بپزید.؛در آخر پیاز داغ و نعنا داغ را روی آش بریزید.",
-"قاووت (قوتو) سنتی|Qavoot|برای ۶ نفر،نخودچی یا گندم برشته‌شده ۱۵۰ گرم،مغز بادام و پسته و گردو جمعاً ۱۵۰ گرم،تخمه آفتاب‌گردان و خشخاش ۵۰ گرم،شکر یا پودر نبات ۱۰۰ گرم،پودر هل ۱ قاشق چای‌خوری|همه مغزها و غلات را در صورت نیاز کمی تفت دهید تا عطرشان بلند شود.؛با آسیاب یا غذاساز کاملاً پودر و یکدست کنید.؛۱۰۰ گرم شکر یا پودر نبات و ۱ قاشق چای‌خوری پودر هل را اضافه و مخلوط نمایید و در ظرف دردار نگهداری کنید.",
-"خورشت چغندر|Beetroot stew|برای ۵ نفر،چغندر متوسط ۳ عدد،گوشت خورشتی ۴۰۰ گرم،آلو یا تمر هندی ۲ قاشق،پیاز ۱ عدد،شکر ۱ قاشق،نمک ۱٫۵ قاشق چای‌خوری،فلفل سیاه ¼ قاشق چای‌خوری،زردچوبه ½ قاشق چای‌خوری،روغن ۴ قاشق|پیاز و گوشت را تفت دهید؛ ½ قاشق چای‌خوری زردچوبه و ¼ قاشق چای‌خوری فلفل سیاه بزنید و با آب بپزید.؛چغندرهای خردشده را در روغن کمی تفت دهید؛ چغندر، آلو یا تمر هندی، ۱ قاشق شکر و ۱٫۵ قاشق چای‌خوری نمک را به گوشت اضافه کنید.؛۴۵ دقیقه ملایم بپزید تا غلیظ و جاافتاده شود.",
-"شله خراسان جنوبی|Sholeh ghalamkar|برای ۶ نفر،برنج ۱ لیوان،لپه ½ لیوان،نخود ½ لیوان،گوشت ۳۰۰ گرم،پیاز ۲ عدد،زردچوبه ½ قاشق چای‌خوری،نمک ۲ قاشق چای‌خوری،فلفل سیاه ¼ قاشق چای‌خوری،پودر دارچین ½ قاشق چای‌خوری،روغن ۴ قاشق|گوشت و حبوبات خیس‌خورده را با پیاز، ½ قاشق چای‌خوری زردچوبه و آب بپزید.؛برنج و لپه را اضافه کنید و ۱ ساعت بپزید؛ ۲ قاشق چای‌خوری نمک و ¼ قاشق چای‌خوری فلفل سیاه بزنید.؛مواد را با گوشت‌کوب له و یکدست کنید و با پودر دارچین و روغن داغ سرو نمایید.",
-"آش دوغ بیرجندی|Yogurt herb soup|برای ۵ نفر،دوغ ۱ لیتر،برنج ½ لیوان،نخود ½ لیوان،سبزی معطر ۳۰۰ گرم،پیاز ۱ عدد،نعنا خشک ۱ قاشق،نمک ۱٫۵ قاشق چای‌خوری،روغن ۳ قاشق|نخود و برنج را بپزید؛ دوغ هم‌زده را آرام اضافه کنید و هم بزنید تا بجوشد.؛سبزی و ۱٫۵ قاشق چای‌خوری نمک را اضافه کنید، ۱۵ دقیقه بپزید و با نعنا داغ سرو کنید."
-];
-
-LOC["خراسان رضوی"] = [
-"شله مشهدی|Sholeh ghalamkar|برای ۶ نفر،برنج ۱ لیوان،لپه ½ لیوان،نخود ½ لیوان،لوبیا سفید ½ لیوان،گوشت گوسفند ۳۰۰ گرم،پیاز ۲ عدد،نعنا خشک ۲ قاشق،زردچوبه ۱ قاشق چای‌خوری،نمک ۲ قاشق چای‌خوری،فلفل سیاه ½ قاشق چای‌خوری،پودر دارچین ½ قاشق چای‌خوری،روغن ۶ قاشق،آب ۱۰ لیوان|حبوبات خیس‌خورده را با گوشت، پیاز، ۱ قاشق چای‌خوری زردچوبه و ۱۰ لیوان آب حدود ۲ ساعت بپزید تا گوشت کاملاً نرم شود؛ گوشت را ریش‌ریش کنید و برگردانید.؛برنج و لپه را اضافه کنید و ۱ تا ۱٫۵ ساعت دیگر بپزید تا لعاب بیندازد؛ ۲ قاشق چای‌خوری نمک و ½ قاشق چای‌خوری فلفل سیاه بزنید.؛با گوشت‌کوب خوب بزنید و بکوبید تا یکدست و کش‌دار شود و با نعنا داغ و پودر دارچین سرو کنید.",
-"شیشلیک|Chenjeh kabab|برای ۴ نفر،دنده و راسته یک‌تکه گوسفندی ۵۰۰ تا ۶۰۰ گرم،پیاز ۲ عدد،آبلیمو یا ماست ۲ قاشق،زعفران دم‌کرده ۳ قاشق،نمک ۱ قاشق چای‌خوری،فلفل سیاه ½ قاشق چای‌خوری،روغن زیتون ۲ قاشق|تکه‌های گوشت را با پیاز خلالی یا رنده‌شده، ۳ قاشق زعفران، ۲ قاشق آبلیمو یا ماست، ½ قاشق چای‌خوری فلفل سیاه و ۲ قاشق روغن مخلوط کنید؛ ۶ تا ۱۲ ساعت در یخچال مزه‌دار نمایید.؛۱ قاشق چای‌خوری نمک را نزدیک پخت بزنید و گوشت‌ها را به سیخ بکشید.؛روی زغال داغ حدود ۱۲ تا ۱۵ دقیقه کباب کنید تا مغزپخت و آبدار شود.",
-"دیزی سنگی مشهد|Abgoosht stew|برای ۵ نفر،گوشت گردن یا سردست ۵۰۰ گرم،نخود ¾ لیوان،لوبیا سفید ½ لیوان،سیب‌زمینی ۲ عدد،گوجه‌فرنگی ۲ عدد،پیاز ۱ عدد،لیمو عمانی ۲ عدد،زردچوبه ۱ قاشق چای‌خوری،نمک ۲ قاشق چای‌خوری،فلفل سیاه ½ قاشق چای‌خوری،آب ۸ لیوان|حبوبات را از شب قبل خیس کنید؛ گوشت، پیاز، ۱ قاشق چای‌خوری زردچوبه و ۸ لیوان آب را در دیزی یا قابلمه بپزید.؛نخود و لوبیا و لیمو عمانی‌های سوراخ‌شده را اضافه کنید و ۱ ساعت بپزید.؛سیب‌زمینی، گوجه، ۲ قاشق چای‌خوری نمک و ½ قاشق چای‌خوری فلفل سیاه را بریزید و ۴۵ دقیقه بپزید؛ ترید آن را جدا و گوشت و حبوبات را کوبیده سرو کنید.",
-"آش رشته مشهدی|Ash reshteh soup|برای ۶ نفر،رشته آش ۲۰۰ گرم،نخود ۱ لیوان،لوبیا چیتی ۱ لیوان،عدس ½ لیوان،سبزی آش ۱ کیلو،پیاز ۲ عدد،کشک،نعنا خشک ۲ قاشق،سیر ۳ حبه،نمک ۲ قاشق چای‌خوری،فلفل سیاه ½ قاشق چای‌خوری،زردچوبه ۱ قاشق چای‌خوری،روغن ۶ قاشق|حبوبات را بپزید؛ پیاز داغ زردچوبه‌دار را اضافه کنید؛ عدس و سبزی را بریزید و ۳۰ تا ۴۰ دقیقه بپزید.؛رشته را اضافه کنید و ۲۰ دقیقه با هم‌زدن بپزید؛ ۲ قاشق چای‌خوری نمک و ½ قاشق چای‌خوری فلفل سیاه بزنید.؛با پیاز داغ، سیر داغ، نعنا داغ و کشک سرو کنید.",
-"باقالی‌پلو با گوشت|Baghali polo|برای ۴ نفر،برنج ۳ لیوان،باقالی پاک‌شده ۲ لیوان،شوید ۱ لیوان،گوشت گوسفندی ۴۰۰ گرم،پیاز ۱ عدد،زعفران ۲ قاشق،نمک ۲ قاشق چای‌خوری،فلفل سیاه ¼ قاشق چای‌خوری،زردچوبه ½ قاشق چای‌خوری،روغن ۴ قاشق|گوشت را با پیاز، ½ قاشق چای‌خوری زردچوبه، ¼ قاشق چای‌خوری فلفل سیاه و ۱ قاشق چای‌خوری نمک بپزید؛ باقالی را در آب جوش چند دقیقه بجوشانید.؛برنج را با بقیه نمک نیم‌پز و آبکش کنید و لایه‌لایه با باقالی و شوید در قابلمه بریزید.؛با زعفران ۴۰ دقیقه دم کنید و با گوشت سرو نمایید.",
-"خورشت قیمه مشهدی|Gheimeh stew|برای ۵ نفر،گوشت ۴۰۰ گرم،لپه ۱ لیوان،پیاز ۲ عدد،رب ۲ قاشق،لیمو عمانی ۳ عدد،زردچوبه ۱ قاشق چای‌خوری،نمک ۲ قاشق چای‌خوری،فلفل سیاه ½ قاشق چای‌خوری،پودر دارچین ½ قاشق چای‌خوری،روغن ۴ قاشق|پیاز و گوشت را تفت دهید؛ ۱ قاشق چای‌خوری زردچوبه و ½ قاشق چای‌خوری فلفل سیاه بزنید و ۲ قاشق رب را ۲ دقیقه تفت دهید.؛با آب ۱ ساعت بپزید؛ لپه، لیمو عمانی، ۲ قاشق چای‌خوری نمک و ½ قاشق چای‌خوری دارچین را بریزید و ۱ ساعت ملایم بپزید."
-];
-
-LOC["خراسان شمالی"] = [
-"آش جو بجنورد|Barley soup|برای ۶ نفر،جو پوست‌کنده ۱ لیوان،نخود ½ لیوان،لوبیا سفید ½ لیوان،گوشت ۲۰۰ گرم،پیاز ۱ عدد،هویج ۱ عدد،سبزی آش ۱ لیوان،زردچوبه ½ قاشق چای‌خوری،نمک ۱٫۵ قاشق چای‌خوری،فلفل سیاه ¼ قاشق چای‌خوری،روغن ۳ قاشق،آب ۸ لیوان|جو، نخود و لوبیا را از شب قبل خیس کنید؛ با گوشت، پیاز، ½ قاشق چای‌خوری زردچوبه و ۸ لیوان آب حدود ۲ ساعت بپزید تا نرم شوند.؛هویج رنده‌شده و سبزی خردشده را اضافه کنید و ۳۰ دقیقه بپزید.؛۱٫۵ قاشق چای‌خوری نمک و ¼ قاشق چای‌خوری فلفل سیاه بزنید و سرو کنید.",
-"خورشت قیمه بجنوردی|Gheimeh stew|برای ۵ نفر،گوشت خورشتی ۴۰۰ گرم،لپه ۱ لیوان،پیاز ۲ عدد،رب گوجه‌فرنگی ۲ قاشق،لیمو عمانی ۳ عدد،زردچوبه ۱ قاشق چای‌خوری،نمک ۲ قاشق چای‌خوری،فلفل سیاه ½ قاشق چای‌خوری،پودر دارچین ½ قاشق چای‌خوری،روغن ۴ قاشق|پیاز و گوشت را تفت دهید؛ ۱ قاشق چای‌خوری زردچوبه و ½ قاشق چای‌خوری فلفل سیاه بزنید و ۲ قاشق رب را ۲ دقیقه تفت دهید.؛با آب جوش ۱ ساعت بپزید؛ لپه، لیمو عمانی، ۲ قاشق چای‌خوری نمک و ½ قاشق چای‌خوری دارچین را اضافه کنید و ۱ ساعت دیگر ملایم بپزید.",
-"آش اوماج بجنورد|Umaj ash|برای ۵ نفر،آرد ۲ لیوان،نخود و لوبیا هرکدام ½ لیوان،پیاز ۱ عدد،دوغ یا کشک ۱ لیوان،نعنا خشک ۱ قاشق،نمک ۱٫۵ قاشق چای‌خوری،زردچوبه ½ قاشق چای‌خوری،روغن ۳ قاشق|حبوبات خیس‌خورده را بپزید؛ خمیر سفت آرد و آب را ریز کنید و در آش بجوشانید.؛½ قاشق چای‌خوری زردچوبه، ۱٫۵ قاشق چای‌خوری نمک و دوغ یا کشک رقیق‌شده را اضافه کنید و ۱۵ دقیقه بپزید.؛در آخر نعنا داغ و پیاز داغ بدهید و سرو کنید.",
-"خورشت کدو حلوایی|Pumpkin stew|برای ۵ نفر،کدو حلوایی ۵۰۰ گرم،گوشت ۴۰۰ گرم،پیاز ۱ عدد،آلو یا تمر هندی ۲ قاشق،شکر ۱ قاشق،زعفران ۲ قاشق،نمک ۱٫۵ قاشق چای‌خوری،فلفل سیاه ¼ قاشق چای‌خوری،زردچوبه ½ قاشق چای‌خوری،روغن ۴ قاشق|پیاز و گوشت را تفت دهید؛ ½ قاشق چای‌خوری زردچوبه و ¼ قاشق چای‌خوری فلفل سیاه بزنید و با آب بپزید.؛کدوهای برش‌خورده را در روغن کمی تفت دهید؛ کدو، آلو یا تمر هندی، ۱٫۵ قاشق چای‌خوری نمک و ۱ قاشق شکر را اضافه کنید.؛۳۰ دقیقه ملایم بپزید و ۲ قاشق زعفران دم‌کرده بریزید.",
-"پلو با کشمش و نخود|Persian steamed rice|برای ۴ نفر،برنج ۳ لیوان،نخود پخته ½ لیوان،کشمش ½ لیوان،پیاز ۱ عدد،زعفران ۲ قاشق،نمک ۲ قاشق چای‌خوری،فلفل سیاه ¼ قاشق چای‌خوری،روغن ۴ قاشق|پیاز را سرخ کنید؛ کشمش، نخود، ¼ قاشق چای‌خوری فلفل سیاه و ۲ قاشق زعفران را کمی تفت دهید.؛برنج را با ۲ قاشق چای‌خوری نمک نیم‌پز و آبکش کنید و لایه‌لایه با مواد در قابلمه بریزید.؛۴۰ دقیقه دم کنید و سرو نمایید.",
-"آش رشته شمالی خراسان|Ash reshteh soup|برای ۶ نفر،رشته آش ۲۰۰ گرم،نخود و لوبیا و عدس هرکدام ½ لیوان،سبزی آش ۸۰۰ گرم،پیاز ۲ عدد،کشک،نعنا خشک ۱٫۵ قاشق،نمک ۲ قاشق چای‌خوری،روغن ۵ قاشق|حبوبات و عدس را بپزید؛ سبزی خردشده را اضافه کنید و ۳۰ دقیقه بپزید.؛رشته و ۲ قاشق چای‌خوری نمک را بزنید و ۲۰ دقیقه هم بزنید و با کشک و نعنا داغ سرو کنید."
-];
-
-LOC["خوزستان"] = [
-"قلیه ماهی خوزستان|Qalieh mahi|برای ۴ نفر،ماهی جنوب ۵۰۰ گرم،سبزی قلیه شامل گشنیز و شنبلیله ۵۰۰ گرم،سیر ۸ تا ۱۰ حبه،تمر هندی ۶۰ گرم،رب گوجه‌فرنگی ۱ قاشق،پیاز ۱ عدد،زردچوبه ۱ قاشق چای‌خوری،نمک ۱٫۵ قاشق چای‌خوری،فلفل قرمز تند ۱ قاشق چای‌خوری،روغن ۶ قاشق|پیاز نگینی را سرخ کنید؛ سبزی ریز خردشده و سیر له‌شده را در روغن ۱۵ تا ۲۰ دقیقه تفت دهید تا تیره و معطر شود.؛تمر هندی را در آب گرم حل و صاف کنید؛ عصاره تمر هندی، ۱ قاشق رب، ۱ قاشق چای‌خوری زردچوبه و ۱ قاشق چای‌خوری فلفل قرمز را با ۲ لیوان آب ۲۰ دقیقه بجوشانید.؛۱٫۵ قاشق چای‌خوری نمک بزنید، ماهی را اضافه کنید و ۲۰ تا ۲۵ دقیقه با حرارت ملایم بپزید.",
-"دمپخت خوزستانی|Dampokht|برای ۵ نفر،برنج ایرانی ۲٫۵ لیوان،لپه ۱ لیوان،گوشت گوسفند یا مرغ ۳۰۰ گرم،رب گوجه‌فرنگی ۲ قاشق،پیاز ۲ عدد،زردچوبه ۱ قاشق چای‌خوری،نمک ۲ قاشق چای‌خوری،فلفل سیاه ½ قاشق چای‌خوری،روغن ۵ قاشق|پیاز خردشده و گوشت را تفت دهید؛ ۱ قاشق چای‌خوری زردچوبه و ½ قاشق چای‌خوری فلفل سیاه بزنید و ۱ دقیقه هم بزنید.؛لپه خیس‌خورده را اضافه کنید و با کمی آب بپزید تا نرم شود؛ ۲ قاشق رب را تفت دهید و اضافه کنید.؛برنج و ۲ قاشق چای‌خوری نمک را بریزید و آب جوش را به حدی بریزید که کمی روی برنج را بگیرد؛ پس از کشیده شدن آب ۴۰ دقیقه دم کنید.",
-"قلیه میگو خوزستان|Qalieh meygoo|برای ۴ نفر،میگو ۵۰۰ گرم،سبزی قلیه ۴۰۰ گرم،سیر ۸ حبه،تمر هندی ۵۰ گرم،پیاز ۱ عدد،رب ۱ قاشق،زردچوبه ۱ قاشق چای‌خوری،نمک ۱٫۵ قاشق چای‌خوری،فلفل قرمز تند ۱ قاشق چای‌خوری،روغن ۶ قاشق|پیاز را سرخ کنید؛ سبزی و سیر را ۲۰ دقیقه تفت دهید؛ تمر هندی صاف‌شده، ۱ قاشق رب، ۱ قاشق چای‌خوری زردچوبه و ۱ قاشق چای‌خوری فلفل قرمز را با ۲ لیوان آب ۱۵ دقیقه بپزید.؛۱٫۵ قاشق چای‌خوری نمک بزنید، میگوها را اضافه کنید و ۱۰ تا ۱۵ دقیقه ملایم بپزید.",
-"فلافل جنوبی|Falafel|برای ۴ نفر،نخود خیس‌خورده و چرخ‌شده ۳۰۰ گرم،پیاز ۱ عدد،سیر ۳ حبه،گشنیز و جعفری خردشده ½ لیوان،آرد نخودچی ۱ قاشق،زیره ۱ قاشق چای‌خوری،گشنیز خشک ۱ قاشق چای‌خوری،فلفل قرمز ½ قاشق چای‌خوری،نمک ۱ قاشق چای‌خوری،بکینگ پودر ½ قاشق چای‌خوری،روغن برای سرخ کردن|نخود چرخ‌شده، پیاز، سیر، سبزی، ۱ قاشق آرد نخودچی، ½ قاشق چای‌خوری بکینگ پودر، ۱ قاشق چای‌خوری نمک، ½ قاشق چای‌خوری فلفل قرمز، زیره و گشنیز خشک را خوب مخلوط کنید.؛۳۰ دقیقه در یخچال استراحت دهید.؛با قالب یا دست فرم دهید و در روغن داغ سرخ کنید تا برشته و طلایی شود.",
-"سمبوسه جنوبی|Samosa|برای ۵ نفر،نان لواش یا خمیر سمبوسه،سیب‌زمینی پخته و نگینی ۲ عدد،گشنیز خردشده ½ لیوان،پیاز ۱ عدد،فلفل قرمز ½ قاشق چای‌خوری،زردچوبه ½ قاشق چای‌خوری،نمک ۱ قاشق چای‌خوری،روغن سرخ‌کردنی|سیب‌زمینی نگینی، گشنیز، پیاز خردشده، ½ قاشق چای‌خوری زردچوبه، ½ قاشق چای‌خوری فلفل قرمز و ۱ قاشق چای‌خوری نمک را مخلوط کنید.؛داخل نان یا خمیر به شکل مثلث بپیچید و لبه‌ها را ببندید.؛در روغن داغ سرخ کنید تا ترد و طلایی شود.",
-"میگوپلو جنوبی|Meygoo polo|برای ۵ نفر،برنج ۳ لیوان،میگو پاک‌شده ۵۰۰ گرم،پیاز ۲ عدد،رب ۱٫۵ قاشق،گشنیز ½ لیوان،تمر هندی ۲ قاشق،زردچوبه ۱ قاشق چای‌خوری،فلفل قرمز ½ قاشق چای‌خوری،نمک ۲ قاشق چای‌خوری،روغن ۵ قاشق|پیاز را سرخ کنید؛ میگو، ۱ قاشق چای‌خوری زردچوبه، ½ قاشق چای‌خوری فلفل قرمز، رب، گشنیز و تمر هندی را ۵ دقیقه تفت دهید.؛برنج را با ۲ قاشق چای‌خوری نمک نیم‌پز و آبکش کنید و لایه‌لایه با میگو ۴۰ دقیقه دم کنید."
-];
-
-LOC["زنجان"] = [
-"آش ماست زنجان|Yogurt herb soup|برای ۵ نفر،ماست چکیده یا غلیظ ۲ لیوان،برنج نیم‌دانه ½ لیوان،نخود ½ لیوان،سبزی آش شامل شوید و نعنا و تره ۳۰۰ گرم،پیاز ۲ عدد،نعنا خشک ۱ قاشق،نمک ۱٫۵ قاشق چای‌خوری،فلفل سیاه ¼ قاشق چای‌خوری،روغن ۳ قاشق،آب ۵ لیوان|نخود و برنج را با آب بپزید تا کاملاً نرم شوند.؛ماست را خوب بزنید و آرام‌آرام به قابلمه اضافه کنید و مرتب هم بزنید تا به جوش آید.؛سبزی خردشده، ۱٫۵ قاشق چای‌خوری نمک و ¼ قاشق چای‌خوری فلفل سیاه را بریزید و ۱۵ تا ۲۰ دقیقه بپزید؛ در آخر با پیاز داغ و نعنا داغ سرو کنید.",
-"جغور بغور زنجان|Offal stir fry|برای ۴ نفر،دل و جگر و قلوه گوسفندی جمعاً ۴۰۰ گرم،پیاز ۲ عدد بزرگ،سیب‌زمینی ۱ عدد،رب گوجه‌فرنگی ۱ قاشق،زردچوبه ۱ قاشق چای‌خوری،نمک ۱ قاشق چای‌خوری،فلفل سیاه ½ قاشق چای‌خوری،روغن ۴ قاشق|دل و جگر و قلوه را خرد کنید؛ پیاز نگینی را سرخ کنید، دل و قلوه، ۱ قاشق چای‌خوری زردچوبه و ½ قاشق چای‌خوری فلفل سیاه را اضافه کنید و تفت دهید.؛جگر و سیب‌زمینی خردشده را اضافه کنید و سرخ کنید.؛۱ قاشق رب و ۱ قاشق چای‌خوری نمک را بزنید و با کمی آب بپزید تا آبش کشیده و جا بیفتد.",
-"آش ترش زنجان|Beetroot soup|برای ۵ نفر،چغندر ۲ عدد،کدو حلوایی ۲۰۰ گرم،برنج ½ لیوان،نخود و لوبیا ½ لیوان،سبزی آش ۳۰۰ گرم،آلو یا تمر هندی ۳ قاشق،شکر ۱ قاشق،نعنا خشک ۱ قاشق،نمک ۱٫۵ قاشق چای‌خوری،روغن ۳ قاشق|حبوبات و برنج را بپزید؛ چغندر و کدو خردشده و سبزی را اضافه کنید و ۳۰ دقیقه بپزید.؛عصاره تمر هندی یا آلو، ۱٫۵ قاشق چای‌خوری نمک و ۱ قاشق شکر را بریزید.؛۱۵ دقیقه دیگر بپزید و با نعنا داغ سرو کنید.",
-"کوفته زنجانی|Tabriz kofte|برای ۵ نفر،گوشت چرخ‌کرده ۴۰۰ گرم،برنج ½ لیوان،لپه ½ لیوان،سبزی معطر ۱ لیوان،پیاز ۱ عدد،رب ۲ قاشق،آلو ۴ عدد،نمک ۱٫۵ قاشق چای‌خوری،فلفل سیاه ½ قاشق چای‌خوری،زردچوبه ½ قاشق چای‌خوری،روغن ۳ قاشق|مواد کوفته را با ۱ قاشق چای‌خوری نمک، ½ قاشق چای‌خوری فلفل سیاه و ½ قاشق چای‌خوری زردچوبه ورز دهید و وسط هر گلوله یک آلو بگذارید.؛پیاز و ۲ قاشق رب را تفت دهید و بقیه نمک و آب جوش بریزید.؛کوفته‌ها را ۴۵ تا ۶۰ دقیقه با حرارت ملایم بپزید تا جا بیفتد.",
-"خورشت قیمه زنجان|Gheimeh stew|برای ۵ نفر،گوشت ۴۰۰ گرم،لپه ۱ لیوان،پیاز ۲ عدد،رب ۲ قاشق،لیمو عمانی ۳ عدد،زردچوبه ۱ قاشق چای‌خوری،نمک ۲ قاشق چای‌خوری،فلفل سیاه ½ قاشق چای‌خوری،پودر دارچین ½ قاشق چای‌خوری،روغن ۴ قاشق|پیاز و گوشت را تفت دهید؛ ۱ قاشق چای‌خوری زردچوبه و ½ قاشق چای‌خوری فلفل سیاه بزنید و ۲ قاشق رب را ۲ دقیقه تفت دهید.؛با آب ۱ ساعت بپزید؛ لپه، لیمو عمانی، ۲ قاشق چای‌خوری نمک و ½ قاشق چای‌خوری دارچین را اضافه کنید و ۱ ساعت دیگر ملایم بپزید.",
-"آبگوشت زنجان|Abgoosht stew|برای ۵ نفر،گوشت گوسفندی ۵۰۰ گرم،نخود و لوبیا ½ لیوان،سیب‌زمینی ۲ عدد،گوجه ۲ عدد،پیاز ۱ عدد،زردچوبه ۱ قاشق چای‌خوری،نمک ۲ قاشق چای‌خوری،فلفل سیاه ½ قاشق چای‌خوری،آب ۷ لیوان|گوشت، پیاز، ۱ قاشق چای‌خوری زردچوبه، ½ قاشق چای‌خوری فلفل سیاه و آب را بپزید؛ حبوبات خیس‌خورده را اضافه کنید و ۱ ساعت بپزید.؛سیب‌زمینی، گوجه و ۲ قاشق چای‌خوری نمک را بزنید و ۴۵ دقیقه بپزید و سرو کنید."
-];
-
-LOC["سمنان"] = [
-"آش ترخینه سمنان|Tarkhineh soup|برای ۵ نفر،ترخینه خشک ۲ تا ۳ قرص،نخود ½ لیوان،لوبیا سفید ½ لیوان،عدس ½ لیوان،پیاز ۲ عدد،سیر ۳ حبه،نعنا خشک ۱ قاشق،نمک ۱٫۵ قاشق چای‌خوری،فلفل سیاه ¼ قاشق چای‌خوری،زردچوبه ½ قاشق چای‌خوری،روغن ۳ قاشق،آب ۶ لیوان|ترخینه را از چند ساعت قبل یا شب قبل در آب خیس کنید تا نرم شود؛ حبوبات را با آب بپزید تا نرم شوند.؛ترخینه را با آبش به قابلمه اضافه کنید، ½ قاشق چای‌خوری زردچوبه و ¼ قاشق چای‌خوری فلفل سیاه بزنید.؛۱٫۵ قاشق چای‌خوری نمک اضافه کنید، ۴۵ تا ۶۰ دقیقه ملایم بپزید تا آش غلیظ شود و در آخر پیاز داغ، سیر داغ و نعنا داغ بدهید.",
-"ته‌دیگ ماست سمنانی|Tahchin|برای ۴ نفر،برنج ۳ لیوان،ماست چکیده ۱ لیوان،زرده تخم‌مرغ ۱ عدد،زعفران دم‌کرده ۲ قاشق،نمک ۲ قاشق چای‌خوری،روغن یا کره ۴۰ گرم|برنج را با نمک نیم‌پز و آبکش کنید؛ ۱ لیوان ماست، ۱ زرده تخم‌مرغ، ۲ قاشق زعفران و کمی نمک را با هم مخلوط کنید.؛کف قابلمه روغن بریزید و مخلوط ماست و برنج را کف آن پهن کنید، سپس بقیه برنج را رویش بریزید.؛۴۰ دقیقه دم کنید تا ته‌دیگ طلایی و منسجم شود و در دیس برگردانید.",
-"آش گندم سمنان|Wheat soup|برای ۵ نفر،گندم پوست‌کنده ۱ لیوان،نخود و لوبیا ½ لیوان،سبزی آش ۳۰۰ گرم،پیاز ۱ عدد،کشک یا دوغ ۱ لیوان،نعنا خشک ۱ قاشق،نمک ۱٫۵ قاشق چای‌خوری،زردچوبه ½ قاشق چای‌خوری،روغن ۳ قاشق|گندم و حبوبات خیس‌خورده را با آب بپزید تا کاملاً نرم شوند؛ سبزی خردشده را اضافه کنید و ۲۰ دقیقه بپزید.؛½ قاشق چای‌خوری زردچوبه، ۱٫۵ قاشق چای‌خوری نمک و کشک یا دوغ رقیق‌شده را اضافه کنید.؛با پیاز داغ و نعنا داغ سرو نمایید.",
-"خورشت آلوی سمنان|Aloo mosamma|برای ۵ نفر،گوشت ۴۰۰ گرم،آلو بخارا ۱۵ عدد،پیاز ۱ عدد،شکر ۱ قاشق،زعفران ۲ قاشق،نمک ۱٫۵ قاشق چای‌خوری،فلفل سیاه ¼ قاشق چای‌خوری،زردچوبه ½ قاشق چای‌خوری،روغن ۴ قاشق|پیاز و گوشت را تفت دهید؛ ½ قاشق چای‌خوری زردچوبه و ¼ قاشق چای‌خوری فلفل سیاه بزنید و با آب بپزید.؛آلوها، ۱٫۵ قاشق چای‌خوری نمک و ۱ قاشق شکر را اضافه کنید و ۳۰ دقیقه با حرارت ملایم بپزید.؛در پایان ۲ قاشق زعفران دم‌کرده را اضافه نمایید.",
-"کباب دیگی سمنانی|Pan kebab|برای ۴ نفر،گوشت چرخ‌کرده یا قطعه ۴۰۰ گرم،پیاز ۱ عدد،گوجه‌فرنگی ۲ عدد،زعفران ۲ قاشق،نمک ۱ قاشق چای‌خوری،فلفل سیاه ½ قاشق چای‌خوری،زردچوبه ½ قاشق چای‌خوری،روغن ۳ قاشق|گوشت و پیاز رنده‌شده را با ½ قاشق چای‌خوری زردچوبه، ½ قاشق چای‌خوری فلفل سیاه و ۱ قاشق چای‌خوری نمک مخلوط کنید و در تابه با روغن بپزید.؛گوجه‌های برش‌خورده و ۲ قاشق زعفران را اضافه کنید.؛تا آب آن کشیده و گوشت کاملاً بپزد روی حرارت ملایم قرار دهید.",
-"آش رشته سمنان|Ash reshteh soup|برای ۶ نفر،رشته آش ۲۰۰ گرم،نخود و لوبیا و عدس هرکدام ½ لیوان،سبزی آش ۸۰۰ گرم،پیاز ۲ عدد،کشک،نعنا خشک ۱٫۵ قاشق،نمک ۲ قاشق چای‌خوری،روغن ۵ قاشق|حبوبات و عدس را بپزید؛ سبزی خردشده را اضافه کنید و ۳۰ دقیقه بپزید.؛رشته و ۲ قاشق چای‌خوری نمک را بزنید و ۲۰ دقیقه هم بزنید و با کشک و نعنا داغ سرو کنید."
-];
-
-LOC["سیستان و بلوچستان"] = [
-"ماهی کبابی و تند سیستان و بلوچستان|Grilled fish|برای ۴ نفر،ماهی درسته یا فیله ۸۰۰ گرم تا ۱ کیلو،آبلیمو یا تمر هندی ۳ قاشق،سیر ۴ حبه،زردچوبه ۱ قاشق چای‌خوری،فلفل قرمز تند ۱ قاشق چای‌خوری،پودر گشنیز و زیره ۱ قاشق چای‌خوری،نمک ۱٫۵ قاشق چای‌خوری،روغن ۳ قاشق|سیر، ۱ قاشق چای‌خوری زردچوبه، ۱ قاشق چای‌خوری فلفل قرمز، ۱ قاشق چای‌خوری گشنیز و زیره، ۱٫۵ قاشق چای‌خوری نمک، ۳ قاشق آبلیمو یا تمر هندی و ۳ قاشق روغن را مخلوط کنید.؛مواد را به تمام سطح و داخل شکم ماهی بمالید و ۲ ساعت در یخچال استراحت دهید.؛ماهی را روی زغال یا گریل بپزید و هر دو طرف را طلایی و مغزپخت کنید.",
-"تباهگ (تَباگ) بلوچی|Roasted meat|برای ۵ نفر،گوشت گوسفند یا بز بدون استخوان ۶۰۰ گرم،نمک ۱٫۵ قاشق چای‌خوری،زردچوبه ۱ قاشق چای‌خوری،فلفل سیاه ½ قاشق چای‌خوری،آبلیمو یا سرکه ۲ قاشق،روغن یا پیه برای پخت|برش‌های پهن و نازک گوشت را با ۱٫۵ قاشق چای‌خوری نمک، ۱ قاشق چای‌خوری زردچوبه، ½ قاشق چای‌خوری فلفل سیاه و ۲ قاشق آبلیمو یا سرکه مزه‌دار کنید.؛کمی بگذارید تا رطوبت سطحی آن کم شود.؛در تابه یا روی حرارت ملایم با کمی روغن یا چربی خودش کاملاً بپزید و برشته کنید تا نرم و خوش‌طعم شود.",
-"خوراک تند محلی سیستان و بلوچستان|Spicy stew|برای ۴ نفر،سیب‌زمینی یا مرغ یا ماهی ۴۰۰ گرم،پیاز ۱ عدد،گوجه‌فرنگی ۲ عدد،سیر ۳ حبه،فلفل سبز یا قرمز ۱ قاشق چای‌خوری،تمر هندی ۲ قاشق،نمک ۱٫۵ قاشق چای‌خوری،زردچوبه ۱ قاشق چای‌خوری،روغن ۳ قاشق|پیاز، سیر و فلفل را در روغن تفت دهید؛ ۱ قاشق چای‌خوری زردچوبه بزنید و ۱ دقیقه هم بزنید.؛گوجه، ۲ قاشق تمر هندی و ۱٫۵ قاشق چای‌خوری نمک را اضافه کنید و سس غلیظی درست کنید.؛مواد اصلی را در سس بپزید تا کاملاً جا بیفتد و با نان یا برنج سرو کنید.",
-"پلو ماهی بلوچی|Fish rice|برای ۵ نفر،برنج ۳ لیوان،ماهی ۵۰۰ گرم،پیاز ۲ عدد،گشنیز و شوید ۱ لیوان،زردچوبه ۱ قاشق چای‌خوری،فلفل سیاه ½ قاشق چای‌خوری،نمک ۲ قاشق چای‌خوری،روغن ۵ قاشق|پیاز را سرخ کنید؛ ماهی، ۱ قاشق چای‌خوری زردچوبه، ½ قاشق چای‌خوری فلفل سیاه و سبزی را کمی تفت دهید.؛برنج را با ۲ قاشق چای‌خوری نمک نیم‌پز و آبکش کنید و لایه‌لایه با مواد ماهی در قابلمه بریزید.؛۴۰ دقیقه دم کنید و سرو نمایید.",
-"کشک زرد سیستان|Kashk soup|برای ۵ نفر،کشک خشک یا مایع ۱ لیوان،آرد گندم ۲ قاشق،پیاز ۱ عدد،سیر ۲ حبه،زردچوبه ۱ قاشق چای‌خوری،شنبلیله و نعنا خشک ۱٫۵ قاشق،نمک ۱ قاشق چای‌خوری،روغن ۳ قاشق|پیاز و سیر را در روغن تفت دهید و ۱ قاشق چای‌خوری زردچوبه بزنید.؛کشک حل‌شده در آب و ۲ قاشق آرد را اضافه کنید و هم بزنید تا بجوشد و غلیظ شود.؛نمک (با احتیاط به دلیل شوری کشک) را بزنید و در آخر نعنا و شنبلیله داغ اضافه کنید.",
-"قلیه ماهی جنوبی|Qalieh mahi|برای ۴ نفر،ماهی ۵۰۰ گرم،گشنیز و شنبلیله ۴۰۰ گرم،سیر ۶ حبه،تمر هندی ۵۰ گرم،رب ۱ قاشق،زردچوبه ۱ قاشق چای‌خوری،فلفل قرمز ½ قاشق چای‌خوری،نمک ۱٫۵ قاشق چای‌خوری،روغن ۵ قاشق|سبزی و سیر را تفت دهید؛ ۱ قاشق چای‌خوری زردچوبه، ½ قاشق چای‌خوری فلفل قرمز، رب و تمر هندی صاف‌شده را با آب ۱۵ دقیقه بپزید.؛۱٫۵ قاشق چای‌خوری نمک بزنید، ماهی را اضافه کنید و ۲۰ دقیقه ملایم بپزید."
-];
-
-LOC["فارس"] = [
-"کلم‌پلو شیرازی|Kalam polo|برای ۵ نفر،برنج ایرانی ۳ لیوان،کلم سفید ریز خردشده ۳۰۰ گرم،گوشت چرخ‌کرده ۳۰۰ گرم،سبزی کلم‌پلو شامل ترخون و ریحان و شوید و تره ۱٫۵ لیوان خردشده،پیاز ۱ عدد،زعفران دم‌کرده ۲ قاشق،پودر دارچین ½ قاشق چای‌خوری،زردچوبه ½ قاشق چای‌خوری،نمک ۲ قاشق چای‌خوری،فلفل سیاه ¼ قاشق چای‌خوری،روغن ۵ قاشق|پیاز را تفت دهید، گوشت چرخ‌کرده را اضافه کنید و سرخ کنید؛ ½ قاشق چای‌خوری زردچوبه، ¼ قاشق چای‌خوری فلفل سیاه و ½ قاشق چای‌خوری دارچین بزنید و ۱ دقیقه هم بزنید.؛کلم خردشده و سبزی معطر را در تابه با کمی روغن تفت دهید تا نرم شوند و با گوشت و نمک مخلوط کنید.؛برنج را نیم‌پز و آبکش کنید؛ در قابلمه با ته‌دیگ لایه‌لایه برنج و مواد کلم و گوشت بریزید، زعفران بدهید و ۴۰ دقیقه دم کنید.",
-"فالوده شیرازی|Faloodeh|برای ۶ نفر،نشاسته گندم یا ذرت ۱ لیوان،شکر ۲ لیوان،گلاب مرغوب ½ لیوان،آبلیمو تازه ۱ تا ۲ قاشق،آب ۸ لیوان،یخ خردشده فراوان|نشاسته را با ۲ لیوان آب سرد حل کنید تا گلوله نماند؛ ۶ لیوان آب باقی‌مانده را بجوشانید و نشاسته را آرام‌آرام اضافه کنید و مدام هم بزنید تا شفاف و غلیظ شود.؛مایه داغ را در آبکش یا دستگاه رشته بریزید تا در ظرف آب و یخ بسیار سرد رشته شود و سفت بگیرد.؛۲ لیوان شکر و آب را بجوشانید تا شربت شود، ½ لیوان گلاب و ۱ تا ۲ قاشق آبلیمو بزنید و سرد کنید؛ رشته‌ها را با شربت و یخ سرو نمایید.",
-"آش سبزی شیرازی|Herb soup|برای ۶ نفر،برنج ۱ لیوان،نخود و لوبیا چشم‌بلبلی و عدس هرکدام ½ لیوان،سبزی آش شامل تره و جعفری و گشنیز و شوید ۱ کیلوگرم خردشده،پیاز ۲ عدد،زردچوبه ½ قاشق چای‌خوری،نمک ۲ قاشق چای‌خوری،فلفل سیاه ¼ قاشق چای‌خوری،روغن ۴ قاشق،آب ۸ لیوان|حبوبات و برنج را با آب بپزید تا کاملاً نرم و لعاب‌دار شوند؛ ½ قاشق چای‌خوری زردچوبه و ¼ قاشق چای‌خوری فلفل سیاه بزنید.؛سبزی خردشده را اضافه کنید و حدود ۴۰ دقیقه با حرارت ملایم بپزید و هم بزنید تا آش کاملاً جا بیفتد.؛۲ قاشق چای‌خوری نمک اضافه کنید و با پیاز داغ سرو کنید.",
-"دوپیازه آلو شیراز|Potato stew|برای ۵ نفر،سیب‌زمینی متوسط ۴ عدد،پیاز بزرگ ۲ عدد،رب گوجه‌فرنگی ۱٫۵ قاشق،زردچوبه ۱ قاشق چای‌خوری،نمک ۱٫۵ قاشق چای‌خوری،فلفل سیاه ½ قاشق چای‌خوری،روغن ۵ قاشق،آب ۲ لیوان|پیازها را نگینی یا خلالی ریز خرد کنید و در روغن با ۱ قاشق چای‌خوری زردچوبه و ½ قاشق چای‌خوری فلفل سیاه تفت دهید تا طلایی شوند.؛سیب‌زمینی‌های مکعبی یا حلقه‌ای را اضافه کنید و کمی تفت دهید.؛۱٫۵ قاشق رب را باز کنید و ۲ لیوان آب و ۱٫۵ قاشق چای‌خوری نمک را بریزید و حدود ۳۰ تا ۴۰ دقیقه با حرارت ملایم بپزید تا سس غلیظ شود.",
-"یخنی شیرازی|Chickpea stew|برای ۵ نفر،گوشت گوسفند ۵۰۰ گرم،نخود ۱ لیوان،پیاز ۱ عدد،سیب‌زمینی ۲ عدد،زردچوبه ½ قاشق چای‌خوری،نمک ۱٫۵ قاشق چای‌خوری،فلفل سیاه ¼ قاشق چای‌خوری،روغن ۲ قاشق،آب ۶ لیوان|نخود خیس‌خورده، گوشت، پیاز، ½ قاشق چای‌خوری زردچوبه و ۶ لیوان آب را در قابلمه بریزید و حدود ۲ ساعت با حرارت ملایم بپزید.؛سیب‌زمینی خردشده، ۱٫۵ قاشق چای‌خوری نمک و ¼ قاشق چای‌خوری فلفل سیاه را اضافه کنید.؛۳۰ دقیقه دیگر بپزید تا آبگوشت خوش‌عطر و غلیظی آماده شود.",
-"شکرپلو یا پلو شیرازی|Persian steamed rice|برای ۴ نفر،برنج ۳ لیوان،شکر ۱٫۵ لیوان،زعفران دم‌کرده ۳ قاشق،خلال بادام و پسته ½ لیوان،گلاب ½ لیوان،کره ۵۰ گرم،نمک ۱ قاشق چای‌خوری|برنج را با ۱ قاشق چای‌خوری نمک آبکش و دم کنید.؛شکر، آب و گلاب را بجوشانید تا شربت شود و زعفران و کره را اضافه کنید.؛برنج دم‌کشیده را در دیس بکشید، شربت زعفرانی را روی آن بدهید و با خلال بادام و پسته سرو کنید."
-];
-
-LOC["قزوین"] = [
-"قیمه نثار قزوین|Qeimeh nesar|برای ۴ نفر،برنج ایرانی ۳ لیوان،گوشت یا مرغ ۶۰۰ گرم،زرشک ½ لیوان،خلال پوست پرتقال ۲ قاشق،خلال بادام و خلال پسته هرکدام ۲ قاشق،زعفران دم‌کرده ۳ قاشق،پیاز ۲ عدد،شکر ۱ قاشق،زیره و هل ½ قاشق چای‌خوری،نمک ۱٫۵ قاشق چای‌خوری،روغن ۵ قاشق|گوشت یا مرغ را با پیاز، ½ قاشق چای‌خوری زیره و هل، ۱ قاشق چای‌خوری نمک و کمی آب بپزید و ریش‌ریش یا تکه‌تکه کنید.؛خلال پوست پرتقال را چند بار بجوشانید تا تلخی آن برود و با زرشک، ۱ قاشق شکر و کمی زعفران کمی تفت دهید؛ خلال بادام و پسته را در روغن سبک کنید.؛برنج را با بقیه نمک آبکش و دم کنید و در دیس با گوشت، زرشک، پوست پرتقال و مغزها سرو نمایید.",
-"آش دوغ قزوین|Yogurt herb soup|برای ۵ نفر،دوغ یا ماست چکیده ۱٫۵ لیوان،برنج ½ لیوان،نخود ½ لیوان،سبزی معطر ۳۰۰ گرم،پیاز ۱ عدد،سیر ۲ حبه،نعنا خشک ۱ قاشق،نمک ۱٫۵ قاشق چای‌خوری،فلفل سیاه ¼ قاشق چای‌خوری،روغن ۳ قاشق|نخود و برنج را با آب بپزید؛ دوغ یا ماست هم‌زده را کم‌کم اضافه کنید و مرتب هم بزنید تا بجوشد.؛سبزی خردشده، ۱٫۵ قاشق چای‌خوری نمک و ¼ قاشق چای‌خوری فلفل سیاه را بریزید و ۱۵ دقیقه بپزید.؛سیر داغ، پیاز داغ و نعنا داغ را روی آش بدهید.",
-"خورشت غوره بادمجان قزوین|Eggplant stew|برای ۵ نفر،بادمجان ۴ عدد،گوشت خورشتی ۴۰۰ گرم،غوره تازه یا آبغوره ½ لیوان،پیاز ۱ عدد،زردچوبه ۱ قاشق چای‌خوری،نمک ۱٫۵ قاشق چای‌خوری،فلفل سیاه ¼ قاشق چای‌خوری،روغن ۵ قاشق|بادمجان‌ها را سرخ کنید؛ پیاز و گوشت را تفت دهید و ۱ قاشق چای‌خوری زردچوبه و ¼ قاشق چای‌خوری فلفل سیاه بزنید و با آب بپزید تا گوشت نرم شود.؛بادمجان‌های سرخ‌شده، غوره یا آبغوره و ۱٫۵ قاشق چای‌خوری نمک را اضافه کنید.؛۳۰ دقیقه با حرارت ملایم بپزید تا خورشت ترش و خوش‌عطر جا بیفتد.",
-"کباب دیگی قزوین|Pan kebab|برای ۴ نفر،گوشت چرخ‌کرده ۴۰۰ گرم،پیاز ۱ عدد،گوجه‌فرنگی ۲ عدد،زعفران ۲ قاشق،نمک ۱ قاشق چای‌خوری،فلفل سیاه ½ قاشق چای‌خوری،زردچوبه ½ قاشق چای‌خوری،روغن ۳ قاشق|گوشت و پیاز رنده‌شده را با ½ قاشق چای‌خوری زردچوبه، ½ قاشق چای‌خوری فلفل سیاه و ۱ قاشق چای‌خوری نمک ورز دهید و کف تابه پهن کنید.؛گوجه‌های برش‌خورده و ۲ قاشق زعفران را روی آن بچینید.؛با حرارت ملایم بپزید تا بپزد و آبش کشیده شود.",
-"کوفته قزوینی|Tabriz kofte|برای ۵ نفر،گوشت چرخ‌کرده ۴۰۰ گرم،برنج ½ لیوان،لپه ½ لیوان،سبزی ۱ لیوان،پیاز ۱ عدد،رب ۲ قاشق،نمک ۱٫۵ قاشق چای‌خوری،فلفل سیاه ½ قاشق چای‌خوری،زردچوبه ½ قاشق چای‌خوری،روغن ۳ قاشق|مواد کوفته را با ۱ قاشق چای‌خوری نمک، ½ قاشق چای‌خوری فلفل سیاه و ½ قاشق چای‌خوری زردچوبه مخلوط و ورز دهید و گلوله بسازید.؛پیاز و ۲ قاشق رب را تفت دهید و بقیه نمک و آب جوش بریزید.؛کوفته‌ها را ۴۵ دقیقه ملایم بپزید تا جا بیفتند.",
-"خورشت قیمه قزوین|Gheimeh stew|برای ۵ نفر،گوشت ۴۰۰ گرم،لپه ۱ لیوان،پیاز ۲ عدد،رب ۲ قاشق،لیمو عمانی ۳ عدد،زردچوبه ۱ قاشق چای‌خوری،نمک ۲ قاشق چای‌خوری،فلفل سیاه ½ قاشق چای‌خوری،پودر دارچین ½ قاشق چای‌خوری،روغن ۴ قاشق|پیاز و گوشت را تفت دهید؛ ۱ قاشق چای‌خوری زردچوبه و ½ قاشق چای‌خوری فلفل سیاه بزنید و ۲ قاشق رب را ۲ دقیقه تفت دهید.؛با آب ۱ ساعت بپزید؛ لپه، لیمو عمانی، ۲ قاشق چای‌خوری نمک و ½ قاشق چای‌خوری دارچین را بزنید و ۱ ساعت ملایم بپزید."
-];
-
-LOC["قم"] = [
-"خورشت قیمه قم|Gheimeh stew|برای ۵ نفر،گوشت خورشتی ۴۰۰ گرم،لپه ۱ لیوان،پیاز ۲ عدد،رب گوجه‌فرنگی ۲ قاشق،لیمو عمانی ۳ عدد،زردچوبه ۱ قاشق چای‌خوری،نمک ۲ قاشق چای‌خوری،فلفل سیاه ½ قاشق چای‌خوری،پودر دارچین ½ قاشق چای‌خوری،روغن ۵ قاشق،سیب‌زمینی سرخ‌کرده|پیاز خردشده و گوشت را تفت دهید؛ ۱ قاشق چای‌خوری زردچوبه و ½ قاشق چای‌خوری فلفل سیاه بزنید و ۲ قاشق رب را ۲ دقیقه تفت دهید.؛۵ لیوان آب جوش بریزید و ۱ ساعت بپزید.؛لپه خیس‌خورده، لیمو عمانی سوراخ‌شده، ۲ قاشق چای‌خوری نمک و ½ قاشق چای‌خوری پودر دارچین را اضافه کنید و ۱ ساعت دیگر ملایم بپزید و با خلال سیب‌زمینی سرو کنید.",
-"آش رشته قم|Ash reshteh soup|برای ۶ نفر،رشته آش ۲۰۰ گرم،نخود ۱ لیوان،لوبیا چیتی ۱ لیوان،عدس ½ لیوان،سبزی آش ۱ کیلو،پیاز ۲ عدد،کشک،نعنا خشک ۱٫۵ قاشق،سیر ۳ حبه،نمک ۲ قاشق چای‌خوری،فلفل سیاه ½ قاشق چای‌خوری،زردچوبه ۱ قاشق چای‌خوری،روغن ۶ قاشق|حبوبات را بپزید؛ پیاز داغ زردچوبه‌دار را اضافه کنید؛ عدس و سبزی خردشده را بریزید و ۳۰ تا ۴۰ دقیقه بپزید.؛رشته را اضافه کنید و ۲۰ دقیقه با هم‌زدن بپزید؛ ۲ قاشق چای‌خوری نمک و ½ قاشق چای‌خوری فلفل سیاه بزنید.؛با پیاز داغ، سیر داغ، نعنا داغ و کشک سرو کنید.",
-"آبگوشت سنتی قم|Abgoosht stew|برای ۵ نفر،گوشت گردن یا سردست ۵۰۰ گرم،نخود ¾ لیوان،لوبیا سفید ½ لیوان،سیب‌زمینی ۲ عدد،گوجه‌فرنگی ۲ عدد،پیاز ۱ عدد،لیمو عمانی ۲ عدد،زردچوبه ۱ قاشق چای‌خوری،نمک ۲ قاشق چای‌خوری،فلفل سیاه ½ قاشق چای‌خوری،آب ۸ لیوان|حبوبات را از شب قبل خیس کنید؛ گوشت، پیاز، ۱ قاشق چای‌خوری زردچوبه، ½ قاشق چای‌خوری فلفل سیاه و ۸ لیوان آب را بپزید.؛نخود و لوبیا و لیمو عمانی را اضافه کنید و ۱ ساعت بپزید.؛سیب‌زمینی، گوجه و ۲ قاشق چای‌خوری نمک را بریزید و ۴۵ دقیقه بپزید و با نان و سبزی سرو کنید.",
-"ته‌چین مرغ قم|Tahchin|برای ۶ نفر،برنج ۳ لیوان،ماست ۲ لیوان،تخم‌مرغ ۲ عدد،مرغ ۵۰۰ گرم،زعفران دم‌کرده ۳ قاشق،زرشک ۱ لیوان،کره ۵۰ گرم،نمک ۲ قاشق چای‌خوری،فلفل سیاه ¼ قاشق چای‌خوری|مرغ را با پیاز، ¼ قاشق چای‌خوری فلفل سیاه و نمک بپزید و ریش‌ریش کنید؛ برنج را با نمک نیم‌پز و آبکش کنید.؛ماست، تخم‌مرغ‌ها، ۳ قاشق زعفران و بقیه نمک را با نیمی از برنج مخلوط کنید.؛لایه‌لایه با مرغ و زرشک در قابلمه بچینید و ۱ تا ۱٫۵ ساعت دم کنید.",
-"کوکو سبزی قم|Kuku sabzi|برای ۴ نفر،سبزی کوکو ۳۰۰ گرم،تخم‌مرغ ۶ عدد،زرشک ۲ قاشق،گردو ۲ قاشق،آرد ۲ قاشق،بکینگ پودر ½ قاشق چای‌خوری،نمک ۱ قاشق چای‌خوری،فلفل سیاه ¼ قاشق چای‌خوری،زردچوبه ½ قاشق چای‌خوری،روغن ۶ قاشق|سبزی ریز خردشده را با ۶ تخم‌مرغ، ۲ قاشق آرد، ½ قاشق چای‌خوری بکینگ پودر، ۱ قاشق چای‌خوری نمک، ¼ قاشق چای‌خوری فلفل سیاه، ½ قاشق چای‌خوری زردچوبه، گردو و زرشک مخلوط کنید.؛در تابه با روغن داغ و درِ بسته ۱۰ دقیقه بپزید.؛برگردانید و ۱۰ دقیقه دیگر سرخ کنید.",
-"زرشک‌پلو با مرغ قم|Zereshk polo|برای ۴ نفر،برنج ۳ لیوان،مرغ ۶۰۰ گرم،زرشک ۱ لیوان،شکر ۲ قاشق،کره ۵۰ گرم،زعفران ۳ قاشق،پیاز ۱ عدد،نمک ۲ قاشق چای‌خوری،فلفل سیاه ¼ قاشق چای‌خوری،زردچوبه ½ قاشق چای‌خوری،روغن ۳ قاشق|مرغ را با پیاز، ½ قاشق چای‌خوری زردچوبه، ¼ قاشق چای‌خوری فلفل سیاه و نمک بپزید؛ زرشک را با کره و ۲ قاشق شکر ۱ تا ۲ دقیقه تفت دهید.؛برنج را آبکش و دم کنید و با زعفران و زرشک سرو نمایید."
-];
-
-LOC["کردستان"] = [
-"کله‌جوش کردی|Kaleh joosh|برای ۴ نفر،کشک محلی یا مایع ۱ لیوان،پیاز ۳ عدد،مغز گردو خردشده ۳ قاشق،نعنا خشک ۱٫۵ قاشق،سیر ۳ حبه،زردچوبه ½ قاشق چای‌خوری،نمک ۱ قاشق چای‌خوری،فلفل سیاه ¼ قاشق چای‌خوری،روغن ۴ قاشق،آب ۴ لیوان|پیاز خلالی را با روغن و ½ قاشق چای‌خوری زردچوبه سرخ کنید.؛۴ لیوان آب و کشک رقیق‌شده را اضافه کنید و ۱۵ تا ۲۰ دقیقه با حرارت ملایم بجوشانید و هم بزنید.؛سیر، گردو، ¼ قاشق چای‌خوری فلفل سیاه، نمک (با احتیاط به دلیل شوری کشک) و نعنا داغ را اضافه کنید و ۵ دقیقه دیگر بجوشانید.",
-"آش دوغ کردی|Yogurt herb soup|برای ۵ نفر،دوغ غلیظ ۱ لیتر،برنج ½ لیوان،نخود ½ لیوان،سبزی کوهی یا تره و گشنیز ۳۰۰ گرم،سیر ۲ حبه،تخم‌مرغ ۱ عدد،نمک ۱٫۵ قاشق چای‌خوری،فلفل سیاه ¼ قاشق چای‌خوری،نعنا خشک ۱٫۵ قاشق غذاخوری،روغن ۳ قاشق|نخود و برنج را با آب بپزید تا نرم شوند؛ دوغ و تخم‌مرغ را هم بزنید و آرام به قابلمه اضافه کنید و هم بزنید تا بجوشد.؛سبزی خردشده، ۱٫۵ قاشق چای‌خوری نمک و ¼ قاشق چای‌خوری فلفل سیاه را بریزید و ۱۵ تا ۲۰ دقیقه بپزید.؛سیر داغ و نعنا داغ را روی آش بدهید.",
-"خورشت ترخینه کردی|Tarkhineh stew|برای ۵ نفر،ترخینه ۲ تا ۳ قرص،گوشت یا حبوبات مخلوط ۲۰۰ گرم،پیاز ۱ عدد،سیر ۲ حبه،زردچوبه ½ قاشق چای‌خوری،نمک ۱٫۵ قاشق چای‌خوری،فلفل سیاه ¼ قاشق چای‌خوری،روغن ۳ قاشق|ترخینه خیس‌خورده را با پیاز، سیر، ½ قاشق چای‌خوری زردچوبه، ¼ قاشق چای‌خوری فلفل سیاه و کمی گوشت یا حبوبات و آب بپزید.؛۱٫۵ قاشق چای‌خوری نمک بزنید.؛تا کاملاً نرم و غلیظ شود و جا بیفتد روی حرارت ملایم بپزید.",
-"دلمه برگ مو و فلفل کردی|Dolma|برای ۵ نفر،برگ مو ۳۰ عدد،فلفل یا بادمجان کوچک ۶ عدد،برنج ½ لیوان،لپه ¼ لیوان،گوشت چرخ‌کرده ۲۰۰ گرم،سبزی معطر ۱ لیوان،پیاز ۱ عدد،رب ۱ قاشق،آبغوره ۲ قاشق،نمک ۱٫۵ قاشق چای‌خوری،فلفل سیاه ¼ قاشق چای‌خوری،زردچوبه ½ قاشق چای‌خوری،روغن ۳ قاشق|پیاز و گوشت را تفت دهید و ½ قاشق چای‌خوری زردچوبه، ¼ قاشق چای‌خوری فلفل سیاه و ۱ قاشق رب بزنید.؛با برنج، لپه، سبزی و ۱٫۵ قاشق چای‌خوری نمک مخلوط کنید؛ داخل برگ مو و فلفل یا بادمجان پر کنید.؛منظم در قابلمه بچینید و با آب و ۲ قاشق آبغوره ۱ ساعت با حرارت ملایم بپزید.",
-"شله‌ماست کردی|Yogurt herb soup|برای ۵ نفر،ماست ۲ لیوان،برنج ½ لیوان،نخود ½ لیوان،پیاز ۱ عدد،نعنا خشک ۱ قاشق،نمک ۱٫۵ قاشق چای‌خوری،فلفل سیاه ¼ قاشق چای‌خوری،روغن ۳ قاشق،آب ۵ لیوان|نخود و برنج را با آب بپزید؛ ماست را هم بزنید و به آرامی به قابلمه اضافه کنید تا بجوشد.؛۱٫۵ قاشق چای‌خوری نمک، ¼ قاشق چای‌خوری فلفل سیاه، پیاز داغ و نعنا داغ را اضافه کنید.؛۱۵ دقیقه ملایم بپزید و سرو نمایید.",
-"کوفته کردی|Tabriz kofte|برای ۵ نفر،گوشت چرخ‌کرده ۴۰۰ گرم،برنج ½ لیوان،لپه ½ لیوان،سبزی ۱ لیوان،پیاز ۱ عدد،رب ۱٫۵ قاشق،زردچوبه ½ قاشق چای‌خوری،نمک ۱٫۵ قاشق چای‌خوری،فلفل سیاه ½ قاشق چای‌خوری،روغن ۳ قاشق|مواد کوفته را با ۱ قاشق چای‌خوری نمک، ½ قاشق چای‌خوری فلفل سیاه و ½ قاشق چای‌خوری زردچوبه ورز دهید و گلوله کنید.؛در سس پیاز و رب و آب جوش با بقیه نمک ۴۵ دقیقه ملایم بپزید."
-];
-
-LOC["کرمان"] = [
-"خورشت بزقرمه کرمانی|Bozghormeh|برای ۵ نفر،گوشت گوسفند یا بز ۴۰۰ گرم،نخود ۱ لیوان،کشک ساییده‌شده یا مایع ½ لیوان،پیاز ۲ عدد،سیر ۳ حبه،نعنا خشک ۱ قاشق،زردچوبه ۱ قاشق چای‌خوری،نمک ۱ قاشق چای‌خوری،فلفل سیاه ½ قاشق چای‌خوری،روغن ۴ قاشق|نخود خیس‌خورده، گوشت، پیاز خردشده، سیر و ۱ قاشق چای‌خوری زردچوبه و ½ قاشق چای‌خوری فلفل سیاه را با آب بپزید تا گوشت و نخود کاملاً نرم شوند.؛کشک رقیق‌شده و نمک (با احتیاط به دلیل شوری کشک) را اضافه کنید.؛۳۰ دقیقه با حرارت ملایم بپزید تا خورشت غلیظ و جا بیفتد و در آخر نعنا داغ بدهید.",
-"آش گندم کرمانی|Wheat soup|برای ۵ نفر،گندم پوست‌کنده ۱ لیوان،نخود و لوبیا ½ لیوان،سبزی آش ۳۰۰ گرم،پیاز ۱ عدد،کشک،نعنا خشک ۱ قاشق،نمک ۱٫۵ قاشق چای‌خوری،فلفل سیاه ¼ قاشق چای‌خوری،زردچوبه ½ قاشق چای‌خوری،روغن ۳ قاشق|گندم و حبوبات را از شب قبل خیس کنید و با آب بپزید تا کاملاً نرم شوند.؛سبزی خردشده، ½ قاشق چای‌خوری زردچوبه، ¼ قاشق چای‌خوری فلفل سیاه و ۱٫۵ قاشق چای‌خوری نمک را اضافه کنید و ۳۰ دقیقه بپزید.؛با کشک، پیاز داغ و نعنا داغ سرو کنید.",
-"خورشت زیره کرمانی|Cumin stew|برای ۵ نفر،گوشت خورشتی ۴۰۰ گرم،پودر زیره سیاه یا سبز ۱٫۵ قاشق غذاخوری،پیاز ۱ عدد،رب گوجه‌فرنگی ۱ قاشق،لیمو عمانی ۲ عدد،نمک ۱٫۵ قاشق چای‌خوری،فلفل سیاه ½ قاشق چای‌خوری،زردچوبه ½ قاشق چای‌خوری،روغن ۴ قاشق|پیاز و گوشت را تفت دهید؛ ½ قاشق چای‌خوری زردچوبه و ½ قاشق چای‌خوری فلفل سیاه بزنید و ۱ قاشق رب را ۲ دقیقه تفت دهید.؛با آب بپزید تا گوشت نرم شود؛ ۱٫۵ قاشق غذاخوری زیره، لیمو عمانی و ۱٫۵ قاشق چای‌خوری نمک را بریزید.؛۳۰ دقیقه ملایم بپزید تا عطر زیره در خورشت بپیچد.",
-"کباب زیره کرمانی|Pan kebab|برای ۴ نفر،گوشت چرخ‌کرده ۴۰۰ گرم،پیاز ۱ عدد،پودر زیره ۱ قاشق چای‌خوری،زعفران ۲ قاشق،نمک ۱ قاشق چای‌خوری،فلفل سیاه ½ قاشق چای‌خوری،روغن ۳ قاشق|گوشت، پیاز رنده‌شده (آب‌گرفته)، ۱ قاشق چای‌خوری زیره، ۲ قاشق زعفران، ۱ قاشق چای‌خوری نمک و ½ قاشق چای‌خوری فلفل سیاه را خوب ورز دهید.؛به شکل کباب یا کوفته فرم دهید.؛در تابه یا روی زغال بپزید تا مغزپخت و خوش‌عطر شود.",
-"شولی کرمانی|Beetroot soup|برای ۵ نفر،برنج ½ لیوان،عدس ½ لیوان،چغندر یا هویج ۱ عدد،سبزی شولی شامل گشنیز و شوید و تره ۳۰۰ گرم،سرکه یا آبغوره ۲ قاشق،نعنا خشک ۱ قاشق،نمک ۱٫۵ قاشق چای‌خوری،روغن ۳ قاشق|عدس، برنج و چغندر خردشده را با آب بپزید؛ سبزی خردشده و ۱٫۵ قاشق چای‌خوری نمک را اضافه کنید و ۲۰ دقیقه بپزید.؛۲ قاشق سرکه یا آبغوره را بریزید و هم بزنید.؛با پیاز داغ و نعنا داغ سرو نمایید.",
-"خورشت به کرمانی|Quince stew|برای ۵ نفر،به ۲ عدد،گوشت خورشتی ۴۰۰ گرم،پیاز ۱ عدد،شکر ۱٫۵ قاشق،آبلیمو ۲ قاشق،زعفران ۲ قاشق،نمک ۱٫۵ قاشق چای‌خوری،زردچوبه ½ قاشق چای‌خوری،روغن ۴ قاشق|پیاز و گوشت را با ½ قاشق چای‌خوری زردچوبه تفت دهید و با آب بپزید.؛قاچ‌های به سرخ‌شده، ۱٫۵ قاشق چای‌خوری نمک، شکر و آبلیمو را اضافه کنید و ۳۰ دقیقه ملایم بپزید و در آخر زعفران بریزید."
-];
-
-LOC["کرمانشاه"] = [
-"دنده کباب کرمانشاهی|Dandeh kabab|برای ۴ نفر،دنده گوسفندی ۶۰۰ تا ۷۰۰ گرم،روغن کرمانشاهی ۲ قاشق غذاخوری،زعفران دم‌کرده ۲ قاشق،آبلیمو یا ماست ۲ قاشق،نمک ۱٫۵ قاشق چای‌خوری،فلفل سیاه ½ قاشق چای‌خوری،زردچوبه ½ قاشق چای‌خوری|دنده‌ها را با ۲ قاشق زعفران، ۲ قاشق آبلیمو یا ماست، ½ قاشق چای‌خوری فلفل سیاه، ½ قاشق چای‌خوری زردچوبه و کمی روغن مزه‌دار کنید و چند ساعت در یخچال بگذارید.؛۱٫۵ قاشق چای‌خوری نمک بزنید.؛روی زغال یا در فر با حرارت ملایم بپزید تا کاملاً نرم و برشته شود و در آخر با روغن کرمانشاهی سرو کنید.",
-"خورشت خلال کرمانشاه|Khalal stew|برای ۵ نفر،خلال بادام مرغوب ۱ لیوان (۱۵۰ گرم)،گوشت گوسفند یا گوساله خورشتی ۴۰۰ گرم،لیمو عمانی ۳ تا ۴ عدد،پیاز ۱ عدد،زعفران دم‌کرده ۳ قاشق غذاخوری،چوب دارچین ۱ تکه،نمک ۱٫۵ قاشق چای‌خوری،فلفل سیاه ¼ قاشق چای‌خوری،زردچوبه ½ قاشق چای‌خوری،روغن ۴ قاشق|خلال بادام را بشویید و ۳۰ دقیقه در آب ولرم بخیسانید؛ پیاز و گوشت را با ½ قاشق چای‌خوری زردچوبه و ¼ قاشق چای‌خوری فلفل سیاه تفت دهید و با آب بپزید تا گوشت نرم شود.؛خلال بادام، لیمو عمانی، چوب دارچین و ۱٫۵ قاشق چای‌خوری نمک را اضافه کنید.؛۴۵ تا ۶۰ دقیقه با حرارت ملایم بپزید؛ در ۱۵ دقیقه آخر ۳ قاشق زعفران دم‌کرده و کمی روغن حیوانی اضافه کنید.",
-"آش عباسعلی کرمانشاه|Haleem dish|برای ۶ نفر،گندم پوست‌کنده ۱٫۵ لیوان،نخود ½ لیوان،لوبیا سفید ½ لیوان،گوشت گردن ۳۰۰ گرم،پیاز ۱ عدد،پودر دارچین ½ قاشق چای‌خوری،زردچوبه ½ قاشق چای‌خوری،نمک ۲ قاشق چای‌خوری،روغن ۴ قاشق،آب ۸ لیوان|گندم و حبوبات خیس‌خورده را با گوشت، پیاز، ½ قاشق چای‌خوری زردچوبه و ۸ لیوان آب حدود ۳ ساعت بپزید.؛۲ قاشق چای‌خوری نمک بزنید و مواد را خوب بکوبید تا کش‌دار و یکدست شود.؛با پودر دارچین و روغن داغ یا کره سرو کنید.",
-"خورشت دنده و نخود|Chickpea stew|برای ۵ نفر،دنده یا گوشت ۵۰۰ گرم،نخود ۱ لیوان،پیاز ۱ عدد،رب گوجه‌فرنگی ۱ قاشق،زردچوبه ½ قاشق چای‌خوری،نمک ۱٫۵ قاشق چای‌خوری،فلفل سیاه ¼ قاشق چای‌خوری،روغن ۴ قاشق|نخود خیس‌خورده، گوشت، پیاز، ½ قاشق چای‌خوری زردچوبه و ¼ قاشق چای‌خوری فلفل سیاه را با آب بپزید تا نرم شوند.؛۱ قاشق رب و ۱٫۵ قاشق چای‌خوری نمک را اضافه کنید.؛۳۰ دقیقه با حرارت ملایم بپزید تا خورشت جا بیفتد.",
-"آش دوغ کرمانشاهی|Yogurt herb soup|برای ۵ نفر،دوغ ۱ لیتر،برنج ½ لیوان،نخود ½ لیوان،سبزی کوهی یا تره و گشنیز ۳۰۰ گرم،پیاز ۱ عدد،نعنا خشک ۱ قاشق،نمک ۱٫۵ قاشق چای‌خوری،فلفل سیاه ¼ قاشق چای‌خوری،روغن ۳ قاشق|نخود و برنج را با آب بپزید؛ دوغ هم‌زده را کم‌کم با هم‌زدن اضافه کنید تا بجوشد.؛سبزی خردشده، ۱٫۵ قاشق چای‌خوری نمک و ¼ قاشق چای‌خوری فلفل سیاه را بریزید و ۱۵ دقیقه بپزید.؛در آخر نعنا داغ بزنید و سرو کنید.",
-"کوفته کرمانشاهی|Tabriz kofte|برای ۵ نفر،گوشت چرخ‌کرده ۴۰۰ گرم،برنج ½ لیوان،لپه ½ لیوان،سبزی ۱ لیوان،پیاز ۱ عدد،رب ۱٫۵ قاشق،زردچوبه ½ قاشق چای‌خوری،نمک ۱٫۵ قاشق چای‌خوری،فلفل سیاه ½ قاشق چای‌خوری،روغن ۳ قاشق|مواد کوفته را با ۱ قاشق چای‌خوری نمک، ½ قاشق چای‌خوری فلفل سیاه و ½ قاشق چای‌خوری زردچوبه ورز دهید و گلوله کنید.؛در سس پیاز و رب و آب جوش با بقیه نمک ۴۵ دقیقه ملایم بپزید."
-];
-
-LOC["کهگیلویه و بویراحمد"] = [
-"آش جو کهگیلویه و بویراحمد|Barley soup|برای ۶ نفر،جو پوست‌کنده ۱ لیوان،نخود ½ لیوان،لوبیا سفید ½ لیوان،گوشت ۲۰۰ گرم،پیاز ۱ عدد،هویج ۱ عدد،سبزی معطر ۱ لیوان،زردچوبه ½ قاشق چای‌خوری،نمک ۱٫۵ قاشق چای‌خوری،فلفل سیاه ¼ قاشق چای‌خوری،روغن ۳ قاشق،آب ۸ لیوان|جو و حبوبات خیس‌خورده را با گوشت، پیاز، ½ قاشق چای‌خوری زردچوبه و ۸ لیوان آب حدود ۲ ساعت بپزید تا کاملاً نرم شوند.؛هویج و سبزی خردشده را اضافه کنید و ۳۰ دقیقه بپزید.؛۱٫۵ قاشق چای‌خوری نمک و ¼ قاشق چای‌خوری فلفل سیاه بزنید و با پیاز داغ یا نعنا داغ سرو کنید.",
-"کباب بلوط و گوشت محلی|Grilled fish|برای ۴ نفر،گوشت گوسفندی ۵۰۰ گرم،پیاز ۱ عدد،نمک ۱ قاشق چای‌خوری،فلفل سیاه ½ قاشق چای‌خوری،زردچوبه ½ قاشق چای‌خوری،زعفران ۲ قاشق،روغن ۲ قاشق|گوشت را به قطعات مناسب برش بزنید و با پیاز، ½ قاشق چای‌خوری زردچوبه، ½ قاشق چای‌خوری فلفل سیاه، ۲ قاشق زعفران و کمی روغن چند ساعت مزه‌دار کنید.؛۱ قاشق چای‌خوری نمک بزنید و به سیخ بکشید.؛روی زغال یا آتش ملایم کباب کنید تا کاملاً مغزپخت و خوش‌عطر شود.",
-"خورشت کنگر و گوشت|Eggplant stew|برای ۵ نفر،کنگر پاک‌شده و خردشده ۴۰۰ گرم،گوشت خورشتی ۴۰۰ گرم،پیاز ۱ عدد،سبزی جعفری و نعنا ۱ لیوان،لیمو عمانی ۲ عدد،زردچوبه ۱ قاشق چای‌خوری،نمک ۱٫۵ قاشق چای‌خوری،فلفل سیاه ¼ قاشق چای‌خوری،روغن ۵ قاشق|پیاز و گوشت را تفت دهید؛ ۱ قاشق چای‌خوری زردچوبه و ¼ قاشق چای‌خوری فلفل سیاه بزنید و با آب بپزید تا گوشت نرم شود.؛کنگر و سبزی را در روغن جداگانه تفت دهید؛ کنگر، سبزی، لیمو عمانی و ۱٫۵ قاشق چای‌خوری نمک را به گوشت اضافه کنید.؛۳۰ تا ۴۰ دقیقه ملایم بپزید تا جا بیفتد.",
-"آش دوغ محلی|Yogurt herb soup|برای ۵ نفر،دوغ ۱ لیتر،برنج ½ لیوان،نخود ½ لیوان،سبزی کوهی یا شوید و تره ۳۰۰ گرم،پیاز ۱ عدد،نعنا خشک ۱ قاشق،نمک ۱٫۵ قاشق چای‌خوری،فلفل سیاه ¼ قاشق چای‌خوری،روغن ۳ قاشق|نخود و برنج را با آب بپزید؛ دوغ هم‌زده را آرام اضافه کنید و هم بزنید تا به جوش آید.؛سبزی خردشده، ۱٫۵ قاشق چای‌خوری نمک و ¼ قاشق چای‌خوری فلفل سیاه را بریزید و ۱۵ دقیقه بپزید.؛در آخر نعنا داغ بدهید و سرو کنید.",
-"دمپخت حبوبات|Dampokht|برای ۵ نفر،برنج ۲٫۵ لیوان،لوبیا چشم‌بلبلی یا ماش ۱ لیوان،پیاز ۱ عدد،زردچوبه ۱ قاشق چای‌خوری،نمک ۲ قاشق چای‌خوری،فلفل سیاه ¼ قاشق چای‌خوری،روغن ۴ قاشق|پیاز را سرخ کنید و ۱ قاشق چای‌خوری زردچوبه و ¼ قاشق چای‌خوری فلفل سیاه بزنید.؛حبوبات پخته‌شده، برنج خیس‌خورده و ۲ قاشق چای‌خوری نمک را با آب بپزید تا آبش کشیده شود.؛۴۰ دقیقه دم کنید و سرو نمایید.",
-"شله‌ماست محلی|Yogurt herb soup|برای ۵ نفر،ماست ۲ لیوان،برنج ½ لیوان،نخود ½ لیوان،پیاز ۱ عدد،نعنا خشک ۱ قاشق،نمک ۱٫۵ قاشق چای‌خوری،فلفل سیاه ¼ قاشق چای‌خوری،روغن ۳ قاشق|نخود و برنج را بپزید؛ ماست را هم بزنید و آرام به قابلمه اضافه کنید تا بجوشد.؛۱٫۵ قاشق چای‌خوری نمک، پیاز داغ و نعنا داغ را اضافه کنید و ۱۵ دقیقه ملایم بپزید."
-];
-
-LOC["گلستان"] = [
-"ماهی شکم‌پر گلستان|Stuffed fish|برای ۴ نفر،ماهی درسته سفید یا کپور ۱ عدد (حدود ۱ کیلوگرم)،سبزی شکم‌پر شامل گشنیز و جعفری و نعنا و چوچاق ۲ لیوان خردشده،مغز گردوی خردشده ½ لیوان،رب انار یا زرشک ۲ قاشق غذاخوری،پیاز ۱ عدد،سیر ۳ حبه،نمک ۱٫۵ قاشق چای‌خوری،فلفل سیاه ½ قاشق چای‌خوری،زردچوبه ½ قاشق چای‌خوری،روغن ۴ قاشق|پیاز و سیر و سبزی خردشده را با کمی روغن تفت دهید؛ گردو، ۲ قاشق رب انار یا زرشک، ۱ قاشق چای‌خوری نمک، ½ قاشق چای‌خوری فلفل سیاه و ½ قاشق چای‌خوری زردچوبه را اضافه کنید و مواد میانی را آماده کنید.؛داخل شکم ماهی تمیز‌شده را با مواد پر کنید و با نخ یا خلال دندان ببندید؛ سطح ماهی را با بقیه نمک، ادویه و روغن بمالید.؛در فر ۱۸۰ درجه حدود ۴۵ دقیقه یا در تابه دردار بپزید تا مغزپخت و برشته شود.",
-"چکدرمه ترکمنی|Persian steamed rice|برای ۵ نفر،برنج ایرانی ۳ لیوان،گوشت گوسفند یا مرغ ۴۰۰ گرم،پیاز ۲ عدد،رب گوجه‌فرنگی ۲ قاشق،شوید خردشده ½ لیوان،زردچوبه ۱ قاشق چای‌خوری،نمک ۲ قاشق چای‌خوری،فلفل سیاه ½ قاشق چای‌خوری،روغن ۵ قاشق|پیاز نگینی را در روغن سرخ کنید تا طلایی شود؛ گوشت را اضافه کنید و ۱۰ دقیقه تفت دهید؛ ۱ قاشق چای‌خوری زردچوبه و ½ قاشق چای‌خوری فلفل سیاه بزنید و ۱ دقیقه هم بزنید.؛۲ قاشق رب و شوید را اضافه کنید و ۲ دقیقه تفت دهید.؛برنج شسته‌شده، ۲ قاشق چای‌خوری نمک و آب جوش را بریزید تا حدود ۱ بند انگشت بالاتر از برنج بایستد؛ پس از کشیده شدن آب ۴۰ دقیقه دم کنید.",
-"بورک ترکمنی|Samosa|برای ۵ نفر،خمیر یوفکا یا خمیر آماده،گوشت چرخ‌کرده ۲۵۰ گرم،پیاز ۱ عدد،سیب‌زمینی پخته یا سبزی ۱ لیوان،نمک ۱ قاشق چای‌خوری،فلفل سیاه ½ قاشق چای‌خوری،زردچوبه ½ قاشق چای‌خوری،روغن برای سرخ کردن|پیاز و گوشت را تفت دهید؛ ½ قاشق چای‌خوری زردچوبه، ½ قاشق چای‌خوری فلفل سیاه و ۱ قاشق چای‌خوری نمک بزنید و با سیب‌زمینی یا سبزی مخلوط کنید.؛داخل خمیر بپیچید و لبه‌ها را ببندید.؛در روغن داغ سرخ کنید تا طلایی و ترد شود.",
-"باقالاقاتوق شمالی|Baghala ghatogh|برای ۴ نفر،باقلای کشاورزی یا باقلا سبز ۵۰۰ گرم،سیر ۶ تا ۸ حبه،شوید خشک یا تازه ۱ لیوان،تخم‌مرغ ۴ عدد،زردچوبه ۱ قاشق چای‌خوری،نمک ۱٫۵ قاشق چای‌خوری،فلفل سیاه ¼ قاشق چای‌خوری،روغن ۴ قاشق|باقلا، سیر رنده‌شده و شوید را با روغن، ۱ قاشق چای‌خوری زردچوبه، ¼ قاشق چای‌خوری فلفل سیاه و ۱٫۵ قاشق چای‌خوری نمک کمی تفت دهید.؛۲ لیوان آب اضافه کنید و ۳۰ تا ۴۰ دقیقه با حرارت ملایم بپزید تا غلیظ شود.؛تخم‌مرغ‌ها را در خورشت بشکنید، درِ قابلمه را بگذارید و ۵ تا ۸ دقیقه صبر کنید تا ببندند.",
-"آش ترش شمالی|Beetroot soup|برای ۵ نفر،سبزی آش شامل جعفری و گشنیز و اسفناج و تره و چوچاق ۵۰۰ گرم،برنج ½ لیوان،نخود و لوبیا ½ لیوان،آلو یا آبغوره یا رب انار ۲ قاشق،سیر ۳ حبه،پیاز ۱ عدد،نمک ۱٫۵ قاشق چای‌خوری،روغن ۳ قاشق|حبوبات و برنج را بپزید؛ سبزی خردشده، ۱٫۵ قاشق چای‌خوری نمک و ¼ قاشق چای‌خوری فلفل سیاه را اضافه کنید و ۳۰ دقیقه بپزید.؛۲ قاشق آلو یا آبغوره یا رب انار و سیر داغ را اضافه کنید.؛۱۵ دقیقه ملایم بپزید و سرو نمایید.",
-"میرزاقاسمی گلستان|Mirza ghasemi|برای ۴ نفر،بادمجان ۴ عدد،سیر ۶ حبه،گوجه ۳ عدد،تخم‌مرغ ۲ عدد،رب ۱ قاشق،زردچوبه ½ قاشق چای‌خوری،نمک ۱ قاشق چای‌خوری،فلفل سیاه ¼ قاشق چای‌خوری،روغن ۴ قاشق|بادمجان‌ها را کبابی و له کنید؛ سیر، گوجه رنده‌شده، ۱ قاشق رب، ½ قاشق چای‌خوری زردچوبه و ۱ قاشق چای‌خوری نمک را تفت دهید.؛بادمجان را اضافه کنید و ۱۰ دقیقه بپزید و تخم‌مرغ‌ها را هم بزنید تا ببندند."
-];
-
-LOC["گیلان"] = [
-"میرزاقاسمی گیلانی|Mirza ghasemi|برای ۴ نفر،بادمجان قلمی ۴ عدد بزرگ،سیر تازه ۶ تا ۸ حبه،گوجه‌فرنگی رسیده ۳ عدد متوسط،تخم‌مرغ ۲ تا ۳ عدد،رب گوجه‌فرنگی ۱ قاشق غذاخوری،زردچوبه ½ قاشق چای‌خوری،نمک ۱ قاشق چای‌خوری،فلفل سیاه ¼ قاشق چای‌خوری،روغن مایع ۵ قاشق غذاخوری|بادمجان‌ها را روی آتش یا گاز یا فر کاملاً کبابی کنید تا دودی و نرم شوند، پوست بگیرید و ساطوری یا له کنید.؛سیرها را رنده یا له کنید و با روغن و ½ قاشق چای‌خوری زردچوبه تفت دهید.؛گوجه‌فرنگی رنده‌شده، ۱ قاشق رب، ۱ قاشق چای‌خوری نمک و ¼ قاشق چای‌خوری فلفل سیاه را اضافه کنید و ۱۰ تا ۱۵ دقیقه بپزید تا آب آن کشیده شود.؛بادمجان را اضافه کنید و ۱۰ دقیقه دیگر تفت دهید؛ سپس تخم‌مرغ‌ها را در تابه بشکنید و هم بزنید تا ببندند.",
-"باقلاقاتوق گیلان|Baghala ghatogh|برای ۴ نفر،باقلای کشاورزی یا باقلا سبز ۵۰۰ گرم،سیر تازه ۶ تا ۸ حبه،شوید تازه یا خشک ۱ لیوان،تخم‌مرغ ۴ عدد،زردچوبه ۱ قاشق چای‌خوری،نمک ۱٫۵ قاشق چای‌خوری،فلفل سیاه ¼ قاشق چای‌خوری،روغن ۴ تا ۵ قاشق غذاخوری|باقلا، سیر خردشده یا رنده‌شده و شوید را با روغن، ۱ قاشق چای‌خوری زردچوبه، ¼ قاشق چای‌خوری فلفل سیاه و ۱٫۵ قاشق چای‌خوری نمک کمی تفت دهید.؛۲ تا ۳ لیوان آب اضافه کنید و حدود ۳۰ تا ۴۰ دقیقه با حرارت ملایم بپزید تا باقلا نرم و خورشت کمی غلیظ شود.؛تخم‌مرغ‌ها را در تابه بشکنید، درِ ظرف را بگذارید و ۵ تا ۸ دقیقه صبر کنید تا تخم‌مرغ‌ها ببندند.",
-"ترش‌تره گیلانی|Herb soup|برای ۵ نفر،سبزی ترش‌تره شامل جعفری و گشنیز و اسفناج و تره و نعنا و چوچاق ۵۰۰ گرم خردشده،برنج نیم‌دانه ½ لیوان،سیر ۴ حبه،تخم‌مرغ ۲ عدد،آب نارنج یا آبغوره ½ لیوان،زردچوبه ½ قاشق چای‌خوری،نمک ۱٫۵ قاشق چای‌خوری،فلفل سیاه ¼ قاشق چای‌خوری،روغن ۳ قاشق|سبزی خردشده را با کمی روغن و ½ قاشق چای‌خوری زردچوبه تفت دهید؛ برنج، سیر رنده‌شده و ۲ لیوان آب اضافه کنید و ۴۵ دقیقه با حرارت ملایم بپزید تا برنج نرم و لعاب‌دار شود.؛½ لیوان آب نارنج یا آبغوره، ۱٫۵ قاشق چای‌خوری نمک و ¼ قاشق چای‌خوری فلفل سیاه را بریزید و ۱۰ دقیقه بپزید.؛در آخر ۲ عدد تخم‌مرغ را در آن بشکنید و هم بزنید تا ببندند.",
-"واویشکا|Offal stir fry|برای ۴ نفر،گوشت گوسفند یا گوساله یا دل و جگر ۴۰۰ گرم،پیاز ۲ عدد،سیر ۳ حبه،گوجه‌فرنگی ۲ عدد،رب گوجه‌فرنگی ۱ قاشق،زردچوبه ۱ قاشق چای‌خوری،فلفل سیاه ½ قاشق چای‌خوری،نمک ۱ قاشق چای‌خوری،روغن ۴ قاشق|پیاز خلالی یا نگینی را سرخ کنید؛ گوشت خردشده و سیر را اضافه کنید و تفت دهید.؛۱ قاشق چای‌خوری زردچوبه و ½ قاشق چای‌خوری فلفل سیاه بزنید و ۱ دقیقه هم بزنید.؛گوجه، ۱ قاشق رب و ۱ قاشق چای‌خوری نمک را اضافه کنید و با کمی آب بپزید تا گوشت کاملاً نرم و آب آن کشیده شود.",
-"کباب ترش گیلانی|Chenjeh kabab|برای ۴ نفر،گوشت راسته یا فیله گوسفندی ۵۰۰ گرم،مغز گردوی آسیاب‌شده ۱۰۰ گرم،رب انار ترش ۳ تا ۴ قاشق غذاخوری،سبزی معطر شامل چوچاق و گشنیز و جعفری ریز خردشده ۳ قاشق،سیر ۲ حبه،نمک ۱ قاشق چای‌خوری،فلفل سیاه ½ قاشق چای‌خوری،روغن زیتون ۲ قاشق|گردو، ۳ تا ۴ قاشق رب انار، سبزی خردشده، سیر، ½ قاشق چای‌خوری فلفل سیاه و ۲ قاشق روغن زیتون را مخلوط کنید تا خمیر غلیظی شود.؛تکه‌های گوشت را کاملاً به این مایه آغشته کنید و حداقل ۴ تا ۱۲ ساعت در یخچال نگه دارید.؛۱ قاشق چای‌خوری نمک بزنید، به سیخ بکشید و روی زغال با حرارت ملایم کباب کنید تا مغزپخت و آبدار شود.",
-"ماهی شکم‌پر گیلان|Stuffed fish|برای ۴ نفر،ماهی سفید یا کپور ۱ عدد،سبزی شکم‌پر ۲ لیوان،گردو ½ لیوان،رب انار یا زرشک ۲ قاشق،پیاز و سیر،زردچوبه ½ قاشق چای‌خوری،نمک ۱٫۵ قاشق چای‌خوری،روغن ۴ قاشق|پیاز، سیر و سبزی خردشده را با گردو، رب انار یا زرشک، ½ قاشق چای‌خوری زردچوبه و ۱ قاشق چای‌خوری نمک تفت دهید.؛داخل شکم ماهی پر کنید، سطح آن را با بقیه نمک و روغن بمالید و در فر ۱۸۰ درجه ۴۵ دقیقه بپزید."
-];
-
-LOC["لرستان"] = [
-"آش کشک لرستان|Kashk soup|برای ۵ نفر،کشک محلی یا مایع ۱ لیوان،نخود ½ لیوان،لوبیا سفید ½ لیوان،عدس ½ لیوان،سبزی آش ۳۰۰ گرم،پیاز ۲ عدد،سیر ۳ حبه،نعنا خشک ۱٫۵ قاشق،زردچوبه ½ قاشق چای‌خوری،نمک ۱٫۵ قاشق چای‌خوری،فلفل سیاه ¼ قاشق چای‌خوری،روغن ۴ قاشق،آب ۶ لیوان|حبوبات را از شب قبل خیس کنید و با آب بپزید تا نرم شوند؛ سبزی خردشده، ½ قاشق چای‌خوری زردچوبه و ¼ قاشق چای‌خوری فلفل سیاه را اضافه کنید و ۳۰ دقیقه بپزید.؛کشک رقیق‌شده و نمک (با احتیاط به دلیل شوری کشک) را آرام اضافه کنید و هم بزنید تا بجوشد.؛۱۵ دقیقه دیگر ملایم بپزید و در آخر پیاز داغ، سیر داغ و نعنا داغ را روی آش بریزید.",
-"خورشت کرفس لری|Khoresh karafs|برای ۵ نفر،ساقه و برگ کرفس ۵ ساقه،سبزی جعفری و نعنا ۳۰۰ گرم،گوشت ۴۰۰ گرم،پیاز ۱ عدد،لیمو عمانی ۲ عدد،زردچوبه ۱ قاشق چای‌خوری،نمک ۱٫۵ قاشق چای‌خوری،فلفل سیاه ¼ قاشق چای‌خوری،روغن ۵ قاشق،آب ۵ لیوان|پیاز و گوشت را تفت دهید؛ ۱ قاشق چای‌خوری زردچوبه و ½ قاشق چای‌خوری فلفل سیاه بزنید و با آب ۱ ساعت بپزید.؛کرفس و سبزی را جداگانه در روغن تفت دهید؛ کرفس، سبزی، لیمو عمانی و ۱٫۵ قاشق چای‌خوری نمک را به گوشت اضافه کنید.؛۱ ساعت دیگر ملایم بپزید تا جا بیفتد.",
-"دلمه برگ مو و کلم لرستان|Dolma|برای ۵ نفر،برگ مو و برگ کلم ۳۰ عدد،برنج ½ لیوان،لپه ¼ لیوان،گوشت چرخ‌کرده ۲۰۰ گرم،سبزی معطر ۱ لیوان،پیاز ۱ عدد،آبغوره ۳ قاشق،نمک ۱٫۵ قاشق چای‌خوری،فلفل سیاه ¼ قاشق چای‌خوری،زردچوبه ½ قاشق چای‌خوری،روغن ۳ قاشق|پیاز و گوشت را تفت دهید و ½ قاشق چای‌خوری زردچوبه و ¼ قاشق چای‌خوری فلفل سیاه اضافه کنید.؛با برنج، لپه، سبزی و ۱٫۵ قاشق چای‌خوری نمک مخلوط کنید؛ داخل برگ‌ها بپیچید و منظم در قابلمه بچینید.؛آب و ۳ قاشق آبغوره اضافه کنید و ۱ ساعت با حرارت ملایم بپزید.",
-"شله‌ماست لرستان|Yogurt herb soup|برای ۵ نفر،ماست ۲ لیوان،برنج ½ لیوان،نخود ½ لیوان،پیاز ۱ عدد،نعنا خشک ۱ قاشق،نمک ۱٫۵ قاشق چای‌خوری،فلفل سیاه ¼ قاشق چای‌خوری،روغن ۳ قاشق،آب ۵ لیوان|نخود و برنج را با آب بپزید؛ ماست هم‌زده را کم‌کم اضافه کنید و هم بزنید تا به جوش آید.؛۱٫۵ قاشق چای‌خوری نمک، ¼ قاشق چای‌خوری فلفل سیاه، پیاز داغ و نعنا داغ را اضافه کنید.؛۱۵ دقیقه ملایم بپزید و سرو نمایید.",
-"کباب لری|Chenjeh kabab|برای ۴ نفر،گوشت گوسفندی ۵۰۰ گرم،پیاز ۱ عدد،نمک ۱ قاشق چای‌خوری،فلفل سیاه ½ قاشق چای‌خوری،زردچوبه ½ قاشق چای‌خوری،زعفران ۲ قاشق،روغن ۲ قاشق|گوشت را با پیاز، ½ قاشق چای‌خوری زردچوبه، ½ قاشق چای‌خوری فلفل سیاه، ۲ قاشق زعفران و کمی روغن مزه‌دار کنید و چند ساعت استراحت دهید.؛۱ قاشق چای‌خوری نمک بزنید و به سیخ بکشید.؛روی زغال بپزید تا کاملاً مغزپخت و خوش‌طعم شود.",
-"خورشت ترخینه لرستان|Tarkhineh stew|برای ۵ نفر،ترخینه ۲ تا ۳ قرص،گوشت ۲۰۰ گرم،نخود و لوبیا ½ لیوان،پیاز ۱ عدد،زردچوبه ½ قاشق چای‌خوری،نمک ۱٫۵ قاشق چای‌خوری،روغن ۳ قاشق|ترخینه را خیس کنید؛ گوشت، حبوبات و پیاز را با ½ قاشق چای‌خوری زردچوبه بپزید.؛ترخینه و ۱٫۵ قاشق چای‌خوری نمک را اضافه کنید و ۳۰ تا ۴۰ دقیقه ملایم بپزید."
-];
-
-LOC["مازندران"] = [
-"ترش‌تره مازندرانی|Herb soup|برای ۵ نفر،سبزی ترش‌تره شامل جعفری و گشنیز و اسفناج و تره و نعنا و چوچاق ۵۰۰ گرم خردشده،برنج نیم‌دانه ½ لیوان،سیر ۴ حبه،تخم‌مرغ ۲ عدد،آب نارنج یا آبغوره ½ لیوان،زردچوبه ½ قاشق چای‌خوری،نمک ۱٫۵ قاشق چای‌خوری،فلفل سیاه ¼ قاشق چای‌خوری،روغن ۳ قاشق|سبزی خردشده را در روغن با ½ قاشق چای‌خوری زردچوبه کمی تفت دهید؛ برنج، سیر رنده‌شده و ۲ لیوان آب اضافه کنید و ۴۵ دقیقه با حرارت ملایم بپزید تا برنج نرم و لعاب‌دار شود.؛½ لیوان آب نارنج یا آبغوره، ۱٫۵ قاشق چای‌خوری نمک و ¼ قاشق چای‌خوری فلفل سیاه را بریزید و ۱۰ دقیقه بپزید.؛۲ عدد تخم‌مرغ را در آن بشکنید و هم بزنید تا ببندند.",
-"خورشت آلو و مرغ یا اردک مازندران|Aloo mosamma|برای ۵ نفر،گوشت اردک یا مرغ ۶۰۰ گرم،آلو جنگلی یا آلو بخارا ۱۵ عدد،پیاز ۲ عدد،رب انار یا شکر ۱ قاشق،زعفران ۲ قاشق،نمک ۱٫۵ قاشق چای‌خوری،فلفل سیاه ¼ قاشق چای‌خوری،زردچوبه ½ قاشق چای‌خوری،روغن ۴ قاشق|پیاز و گوشت اردک یا مرغ را تفت دهید؛ ½ قاشق چای‌خوری زردچوبه و ¼ قاشق چای‌خوری فلفل سیاه بزنید و با آب جوش بپزید تا گوشت کاملاً نرم شود.؛آلوها، ۱ قاشق رب انار یا شکر و ۱٫۵ قاشق چای‌خوری نمک را اضافه کنید.؛۳۰ تا ۴۰ دقیقه ملایم بپزید تا جا بیفتد و در آخر ۲ قاشق زعفران دم‌کرده بزنید.",
-"اسفناج‌مرغ شمالی|Khoresh aloo esfenaj|برای ۵ نفر،برگ اسفناج تازه ۵۰۰ گرم،مرغ ۵۰۰ گرم،پیاز ۱ عدد،سیر ۳ حبه،آلو یا غوره ۲ قاشق،زردچوبه ½ قاشق چای‌خوری،نمک ۱٫۵ قاشق چای‌خوری،فلفل سیاه ¼ قاشق چای‌خوری،روغن ۴ قاشق|پیاز، سیر و مرغ را تفت دهید؛ ½ قاشق چای‌خوری زردچوبه و ¼ قاشق چای‌خوری فلفل سیاه بزنید و ۱ دقیقه هم بزنید.؛اسفناج خردشده را اضافه کنید و کمی تفت دهید؛ ۱٫۵ تا ۲ لیوان آب، ۱٫۵ قاشق چای‌خوری نمک و ۲ قاشق آلو یا غوره بریزید.؛۴۵ دقیقه با حرارت ملایم بپزید تا جا بیفتد.",
-"کدوبرانی مازندران|Pumpkin stew|برای ۵ نفر،کدو سبز یا کدو حلوایی ۴۰۰ گرم،گوشت یا مرغ ۳۰۰ گرم،گوجه‌فرنگی ۲ عدد،سیر ۳ حبه،پیاز ۱ عدد،زردچوبه ½ قاشق چای‌خوری،نمک ۱٫۵ قاشق چای‌خوری،فلفل سیاه ¼ قاشق چای‌خوری،روغن ۴ قاشق|پیاز، سیر و گوشت را تفت دهید؛ ½ قاشق چای‌خوری زردچوبه و ¼ قاشق چای‌خوری فلفل سیاه بزنید و با کمی آب بپزید.؛کدوهای برش‌خورده، گوجه و ۱٫۵ قاشق چای‌خوری نمک را اضافه کنید.؛۳۰ دقیقه با حرارت ملایم بپزید تا آبش کشیده و غلیظ شود.",
-"کباب ترش شمالی|Chenjeh kabab|برای ۴ نفر،گوشت راسته یا فیله گوسفندی ۵۰۰ گرم،گردوی آسیاب‌شده ۱۰۰ گرم،رب انار ترش ۳ قاشق،سبزی چوچاق و گشنیز خردشده ۳ قاشق،سیر ۲ حبه،نمک ۱ قاشق چای‌خوری،فلفل سیاه ½ قاشق چای‌خوری،روغن زیتون ۲ قاشق|گوشت را با مخلوط ۱۰۰ گرم گردو، ۳ قاشق رب انار، سبزی خردشده، سیر، ½ قاشق چای‌خوری فلفل سیاه و ۲ قاشق روغن زیتون چند ساعت مزه‌دار کنید.؛۱ قاشق چای‌خوری نمک بزنید و به سیخ بکشید.؛روی زغال با حرارت ملایم کباب کنید تا آبدار و نرم بماند.",
-"ماهی شکم‌پر مازندران|Stuffed fish|برای ۴ نفر،ماهی سفید یا کپور ۱ عدد،سبزی شکم‌پر ۲ لیوان،گردو ½ لیوان،رب انار یا زرشک ۲ قاشق،پیاز و سیر،زردچوبه ½ قاشق چای‌خوری،نمک ۱٫۵ قاشق چای‌خوری،روغن ۴ قاشق|پیاز، سیر و سبزی خردشده را با گردو، رب انار یا زرشک، ½ قاشق چای‌خوری زردچوبه و ۱ قاشق چای‌خوری نمک تفت دهید.؛داخل شکم ماهی پر کنید، سطح آن را با بقیه نمک و روغن بمالید و در فر ۱۸۰ درجه ۴۵ دقیقه بپزید."
-];
-
-LOC["مرکزی"] = [
-"خورشت بامیه مرکزی|Khoresh bamieh|برای ۴ نفر،بامیه تازه ۳۰۰ گرم،گوشت خورشتی ۳۵۰ گرم،پیاز ۱ عدد،رب گوجه‌فرنگی ۱٫۵ قاشق،سیر ۳ حبه،آبغوره ۳ قاشق،زردچوبه ½ قاشق چای‌خوری،نمک ۱٫۵ قاشق چای‌خوری،فلفل سیاه ¼ قاشق چای‌خوری،روغن ۶ قاشق،آب ۳٫۵ لیوان|بامیه‌ها را تمیز کنید و در کمی روغن ۵ دقیقه تفت دهید؛ پیاز و گوشت را تفت دهید و ½ قاشق چای‌خوری زردچوبه و ¼ قاشق چای‌خوری فلفل سیاه بزنید.؛با ۳٫۵ لیوان آب جوش ۱ ساعت بپزید؛ سیر و ۱٫۵ قاشق رب را تفت دهید و اضافه کنید.؛بامیه‌ها، ۳ قاشق آبغوره و ۱٫۵ قاشق چای‌خوری نمک را بریزید و ۳۰ تا ۴۰ دقیقه با حرارت ملایم و هم‌زدن کم بپزید.",
-"آش ترخینه مرکزی|Tarkhineh soup|برای ۵ نفر،ترخینه ۲ تا ۳ قرص،نخود و لوبیا ½ لیوان،پیاز ۲ عدد،سیر ۲ حبه،نعنا خشک ۱ قاشق،نمک ۱٫۵ قاشق چای‌خوری،فلفل سیاه ¼ قاشق چای‌خوری،زردچوبه ½ قاشق چای‌خوری،روغن ۳ قاشق،آب ۶ لیوان|ترخینه را از شب قبل یا چند ساعت قبل خیس کنید؛ حبوبات را با آب بپزید.؛ترخینه را با آبش اضافه کنید، ½ قاشق چای‌خوری زردچوبه، ¼ قاشق چای‌خوری فلفل سیاه و ۱٫۵ قاشق چای‌خوری نمک بزنید.؛۴۵ تا ۶۰ دقیقه ملایم بپزید تا آش غلیظ شود و در آخر پیاز داغ، سیر داغ و نعنا داغ بدهید.",
-"خورشت قیمه مرکزی|Gheimeh stew|برای ۵ نفر،گوشت ۴۰۰ گرم،لپه ۱ لیوان،پیاز ۲ عدد،رب ۲ قاشق،لیمو عمانی ۳ عدد،زردچوبه ۱ قاشق چای‌خوری،نمک ۲ قاشق چای‌خوری،فلفل سیاه ½ قاشق چای‌خوری،پودر دارچین ½ قاشق چای‌خوری،روغن ۴ قاشق|پیاز و گوشت را تفت دهید؛ ۱ قاشق چای‌خوری زردچوبه و ½ قاشق چای‌خوری فلفل سیاه بزنید و ۲ قاشق رب را ۲ دقیقه تفت دهید.؛با آب ۱ ساعت بپزید؛ لپه، لیمو عمانی، ۲ قاشق چای‌خوری نمک و ½ قاشق چای‌خوری دارچین را اضافه کنید.؛۱ ساعت دیگر ملایم بپزید تا جا بیفتد.",
-"آش رشته مرکزی|Ash reshteh soup|برای ۶ نفر،رشته آش ۲۰۰ گرم،نخود ۱ لیوان،لوبیا چیتی ۱ لیوان،عدس ½ لیوان،سبزی آش ۱ کیلو،پیاز ۲ عدد،کشک،نعنا خشک ۱٫۵ قاشق،سیر ۳ حبه،نمک ۲ قاشق چای‌خوری،فلفل سیاه ½ قاشق چای‌خوری،زردچوبه ۱ قاشق چای‌خوری،روغن ۶ قاشق|حبوبات را بپزید؛ پیاز داغ زردچوبه‌دار را اضافه کنید؛ عدس و سبزی را بریزید و ۳۰ تا ۴۰ دقیقه بپزید.؛رشته را اضافه کنید و ۲۰ دقیقه با هم‌زدن بپزید؛ ۲ قاشق چای‌خوری نمک و ½ قاشق چای‌خوری فلفل سیاه بزنید.؛با پیاز داغ، سیر داغ، نعنا داغ و کشک سرو کنید.",
-"کوفته قلقلی و خورشت|Tabriz kofte|برای ۴ نفر،گوشت چرخ‌کرده ۳۰۰ گرم،پیاز ۱ عدد،رب ۱٫۵ قاشق،سیب‌زمینی ۱ عدد،زردچوبه ½ قاشق چای‌خوری،نمک ۱٫۵ قاشق چای‌خوری،فلفل سیاه ¼ قاشق چای‌خوری،روغن ۴ قاشق|گوشت و پیاز رنده‌شده را با ½ قاشق چای‌خوری زردچوبه، ¼ قاشق چای‌خوری فلفل سیاه و ۱ قاشق چای‌خوری نمک ورز دهید و قلقلی کنید و در روغن سرخ کنید.؛پیاز و ۱٫۵ قاشق رب را تفت دهید و بقیه نمک و آب و سیب‌زمینی را بریزید.؛قلقلی‌ها را اضافه کنید و ۳۰ تا ۴۰ دقیقه با حرارت ملایم بپزید.",
-"آبگوشت سنتی مرکزی|Abgoosht stew|برای ۵ نفر،گوشت گوسفند ۵۰۰ گرم،نخود و لوبیا ½ لیوان،سیب‌زمینی ۲ عدد،گوجه ۲ عدد،پیاز ۱ عدد،زردچوبه ۱ قاشق چای‌خوری،نمک ۲ قاشق چای‌خوری،آب ۷ لیوان|گوشت، پیاز، ۱ قاشق چای‌خوری زردچوبه و آب را بپزید؛ حبوبات را اضافه کنید و ۱ ساعت بپزید.؛سیب‌زمینی، گوجه و ۲ قاشق چای‌خوری نمک را بزنید و ۴۵ دقیقه بپزید."
-];
-
-LOC["هرمزگان"] = [
-"قلیه میگو هرمزگان|Qalieh meygoo|برای ۴ نفر،میگو تازه ۵۰۰ گرم،سبزی قلیه شامل گشنیز و شنبلیله ۴۰۰ تا ۵۰۰ گرم،سیر ۸ حبه،تمر هندی ۶۰ گرم،پیاز ۱ عدد،رب گوجه‌فرنگی ۱ قاشق،زردچوبه ۱ قاشق چای‌خوری،نمک ۱٫۵ قاشق چای‌خوری،فلفل قرمز تند ۱ قاشق چای‌خوری،روغن ۶ قاشق|پیاز خردشده را سرخ کنید؛ سبزی ریز خردشده و سیر له‌شده را در روغن ۱۵ تا ۲۰ دقیقه تفت دهید.؛تمر هندی را در آب گرم حل و صاف کنید؛ عصاره تمر هندی، ۱ قاشق رب، ۱ قاشق چای‌خوری زردچوبه و ۱ قاشق چای‌خوری فلفل قرمز را با ۲ لیوان آب ۱۵ دقیقه بجوشانید.؛۱٫۵ قاشق چای‌خوری نمک بزنید، میگوها را اضافه کنید و ۱۰ تا ۱۵ دقیقه با حرارت ملایم بپزید.",
-"هواری ماهی یا میگو|Dampokht|برای ۵ نفر،برنج ایرانی ۳ لیوان،ماهی یا میگو ۵۰۰ گرم،گوجه‌فرنگی ۲ عدد،گشنیز و شوید خردشده ۱ لیوان،تمر هندی ۲ قاشق،زردچوبه ۱ قاشق چای‌خوری،پودر دارچین ½ قاشق چای‌خوری،فلفل قرمز ½ قاشق چای‌خوری،نمک ۲ قاشق چای‌خوری،روغن ۵ قاشق|پیاز، سیر، ۱ قاشق چای‌خوری زردچوبه، ½ قاشق چای‌خوری دارچین، ½ قاشق چای‌خوری فلفل قرمز و گوجه را در روغن تفت دهید.؛ماهی یا میگو و سبزی را اضافه کنید و کمی تفت دهید؛ ۲ قاشق تمر هندی و ۲ قاشق چای‌خوری نمک بزنید.؛برنج خیس‌خورده و آب را اضافه کنید و پس از کشیده شدن آب ۴۰ دقیقه دم کنید.",
-"پودینی ماهی یا میگو|Qalieh mahi|برای ۴ نفر،ماهی یا میگو ۵۰۰ گرم،پیاز ۲ عدد،سیر ۵ حبه،گشنیز تازه ۱ لیوان،تمر هندی ۳ قاشق،زردچوبه ۱ قاشق چای‌خوری،فلفل قرمز ۱ قاشق چای‌خوری،نمک ۱٫۵ قاشق چای‌خوری،روغن ۴ قاشق|پیاز و سیر را سرخ کنید؛ گشنیز خردشده، ۱ قاشق چای‌خوری زردچوبه، ۱ قاشق چای‌خوری فلفل قرمز و ۳ قاشق تمر هندی را اضافه کنید و کمی تفت دهید.؛۱٫۵ قاشق چای‌خوری نمک بزنید.؛ماهی یا میگو را با کمی آب بپزید تا سس غلیظ و خوش‌عطر شود و با برنج یا نان سرو کنید.",
-"قلیه ماهی هرمزگان|Qalieh mahi|برای ۴ نفر،ماهی ۵۰۰ گرم،سبزی قلیه ۴۰۰ گرم،سیر ۸ حبه،تمر هندی ۵۰ گرم،رب ۱ قاشق،پیاز ۱ عدد،زردچوبه ۱ قاشق چای‌خوری،نمک ۱٫۵ قاشق چای‌خوری،فلفل قرمز ۱ قاشق چای‌خوری،روغن ۶ قاشق|پیاز را سرخ کنید؛ سبزی و سیر را ۲۰ دقیقه تفت دهید؛ تمر هندی صاف‌شده، ۱ قاشق رب، ۱ قاشق چای‌خوری زردچوبه و ۱ قاشق چای‌خوری فلفل قرمز را با ۲ لیوان آب ۱۵ دقیقه بپزید.؛۱٫۵ قاشق چای‌خوری نمک بزنید، ماهی را بریزید و ۲۰ دقیقه ملایم بپزید.",
-"خوراک دریایی جنوبی|Meygoo polo|برای ۴ نفر،میگو یا ماهی ۴۰۰ گرم،پیاز ۱ عدد،سیر ۳ حبه،گشنیز ½ لیوان،تمر هندی ۲ قاشق،زردچوبه ۱ قاشق چای‌خوری،فلفل قرمز ½ قاشق چای‌خوری،نمک ۱٫۵ قاشق چای‌خوری،روغن ۴ قاشق|پیاز و سیر را تفت دهید؛ ۱ قاشق چای‌خوری زردچوبه و ½ قاشق چای‌خوری فلفل قرمز بزنید و ۱ دقیقه هم بزنید.؛گشنیز، ۲ قاشق تمر هندی و ۱٫۵ قاشق چای‌خوری نمک را اضافه کنید.؛میگو یا ماهی را بپزید تا سس غلیظ شود و سرو نمایید.",
-"ماهی کبابی هرمزگان|Grilled fish|برای ۴ نفر،ماهی درسته ۸۰۰ گرم،سیر ۴ حبه،تمر هندی یا آبلیمو ۳ قاشق،زردچوبه ۱ قاشق چای‌خوری،فلفل قرمز ۱ قاشق چای‌خوری،نمک ۱٫۵ قاشق چای‌خوری،روغن ۳ قاشق|ماهی را با سیر، ۱ قاشق چای‌خوری زردچوبه، ۱ قاشق چای‌خوری فلفل قرمز، ۱٫۵ قاشق چای‌خوری نمک، تمر هندی و روغن ۲ ساعت مزه‌دار کنید.؛روی زغال یا گریل بپزید تا هر دو طرف برشته و مغزپخت شود."
-];
-
-LOC["همدان"] = [
-"حلیم همدانی|Haleem dish|برای ۶ نفر،گندم پوست‌کنده ۲ لیوان،گوشت گردن یا سردست گوسفند ۵۰۰ گرم،پیاز ۱ عدد،زردچوبه ½ قاشق چای‌خوری،نمک ۲ قاشق چای‌خوری،آب ۱۰ لیوان،پودر دارچین و شکر و روغن یا کره برای سرو|گندم خیس‌خورده را با گوشت، پیاز، ½ قاشق چای‌خوری زردچوبه و ۱۰ لیوان آب حدود ۳٫۵ تا ۴ ساعت با حرارت ملایم بپزید تا کاملاً نرم شود؛ گوشت را جدا و ریش‌ریش کنید.؛گندم را خوب بکوبید تا کش‌دار شود؛ گوشت و ۲ قاشق چای‌خوری نمک را اضافه کنید.؛۳۰ دقیقه دیگر هم بزنید تا ته نگیرد و با پودر دارچین، شکر و کره یا روغن داغ سرو کنید.",
-"آش رشته همدان|Ash reshteh soup|برای ۶ نفر،رشته آش ۲۰۰ گرم،نخود ۱ لیوان،لوبیا چیتی ۱ لیوان،عدس ½ لیوان،سبزی آش ۱ کیلو،پیاز ۲ عدد،کشک،نعنا خشک ۱٫۵ قاشق،سیر ۳ حبه،نمک ۲ قاشق چای‌خوری،فلفل سیاه ½ قاشق چای‌خوری،زردچوبه ۱ قاشق چای‌خوری،روغن ۶ قاشق|حبوبات را بپزید؛ پیاز داغ زردچوبه‌دار را اضافه کنید؛ عدس و سبزی را بریزید و ۳۰ تا ۴۰ دقیقه بپزید.؛رشته را اضافه کنید و ۲۰ دقیقه با هم‌زدن بپزید؛ ۲ قاشق چای‌خوری نمک و ½ قاشق چای‌خوری فلفل سیاه بزنید.؛با پیاز داغ، سیر داغ، نعنا داغ و کشک سرو کنید.",
-"کوفته همدانی|Tabriz kofte|برای ۵ نفر،گوشت چرخ‌کرده ۴۰۰ گرم،برنج ½ لیوان،لپه ½ لیوان،سبزی معطر ۱ لیوان،پیاز ۱ عدد،رب ۲ قاشق،آلو ۶ عدد،نمک ۱٫۵ قاشق چای‌خوری،فلفل سیاه ½ قاشق چای‌خوری،زردچوبه ½ قاشق چای‌خوری،روغن ۳ قاشق|برنج و لپه را بپزید؛ با گوشت، سبزی، پیاز، ۱ قاشق چای‌خوری نمک، ½ قاشق چای‌خوری فلفل سیاه و ½ قاشق چای‌خوری زردچوبه ورز دهید و وسط گلوله‌ها آلو بگذارید.؛پیاز و ۲ قاشق رب را تفت دهید و بقیه نمک و آب جوش بریزید.؛کوفته‌ها را ۴۵ تا ۶۰ دقیقه ملایم بپزید تا جا بیفتد.",
-"خورشت غوره و بادمجان|Eggplant stew|برای ۵ نفر،بادمجان ۴ عدد،گوشت ۴۰۰ گرم،غوره یا آبغوره ½ لیوان،پیاز ۱ عدد،زردچوبه ۱ قاشق چای‌خوری،نمک ۱٫۵ قاشق چای‌خوری،فلفل سیاه ¼ قاشق چای‌خوری،روغن ۵ قاشق|بادمجان‌ها را سرخ کنید؛ پیاز و گوشت را تفت دهید و ۱ قاشق چای‌خوری زردچوبه و ¼ قاشق چای‌خوری فلفل سیاه بزنید و با آب بپزید.؛بادمجان‌های سرخ‌شده، غوره یا آبغوره و ۱٫۵ قاشق چای‌خوری نمک را اضافه کنید.؛۳۰ دقیقه با حرارت ملایم بپزید تا جا بیفتد.",
-"آش جو همدان|Barley soup|برای ۶ نفر،جو پوست‌کنده ۱ لیوان،نخود و لوبیا ½ لیوان،گوشت ۲۰۰ گرم،پیاز ۱ عدد،هویج ۱ عدد،سبزی ۱ لیوان،نمک ۱٫۵ قاشق چای‌خوری،فلفل سیاه ¼ قاشق چای‌خوری،زردچوبه ½ قاشق چای‌خوری،روغن ۳ قاشق|جو و حبوبات را با گوشت، پیاز و ½ قاشق چای‌خوری زردچوبه بپزید.؛هویج و سبزی را اضافه کنید و ۳۰ دقیقه بپزید.؛۱٫۵ قاشق چای‌خوری نمک و ¼ قاشق چای‌خوری فلفل سیاه بزنید و سرو نمایید.",
-"خورشت کرفس همدان|Khoresh karafs|برای ۵ نفر،کرفس ۵ ساقه،سبزی جعفری و نعنا ۳۰۰ گرم،گوشت ۴۰۰ گرم،پیاز ۱ عدد،لیمو عمانی ۲ عدد،زردچوبه ۱ قاشق چای‌خوری،نمک ۱٫۵ قاشق چای‌خوری،روغن ۵ قاشق|پیاز و گوشت را با ۱ قاشق چای‌خوری زردچوبه تفت دهید و با آب ۱ ساعت بپزید.؛کرفس و سبزی سرخ‌شده، لیمو عمانی و ۱٫۵ قاشق چای‌خوری نمک را اضافه کنید و ۱ ساعت ملایم بپزید."
-];
-
-LOC["یزد"] = [
-"قیمه یزدی|Gheimeh stew|برای ۵ نفر،گوشت خورشتی ۴۰۰ گرم،لپه ۱ لیوان،پیاز ۲ عدد،رب گوجه‌فرنگی ۲ قاشق،لیمو عمانی ۳ عدد،زردچوبه ۱ قاشق چای‌خوری،نمک ۲ قاشق چای‌خوری،فلفل سیاه ½ قاشق چای‌خوری،پودر دارچین ½ قاشق چای‌خوری،پودر هل ¼ قاشق چای‌خوری،زعفران ۲ قاشق،روغن ۵ قاشق|پیاز و گوشت را تفت دهید؛ ۱ قاشق چای‌خوری زردچوبه و ½ قاشق چای‌خوری فلفل سیاه بزنید و ۲ قاشق رب را ۲ دقیقه تفت دهید.؛با آب جوش ۱ ساعت بپزید؛ لپه، لیمو عمانی، ۲ قاشق چای‌خوری نمک، ½ قاشق چای‌خوری دارچین و ¼ قاشق چای‌خوری هل را اضافه کنید.؛۱ ساعت دیگر ملایم بپزید تا جا بیفتد و در آخر ۲ قاشق زعفران بریزید.",
-"آش شولی یزد|Beetroot soup|برای ۵ نفر،برنج ½ لیوان،عدس ½ لیوان،چغندر یا هویج ۱ عدد،سبزی شولی شامل گشنیز و شوید و تره و اسفناج ۳۰۰ گرم،آرد ۲ قاشق،سرکه یا آبغوره ۲ قاشق،پیاز ۱ عدد،نعنا خشک ۱ قاشق،نمک ۱٫۵ قاشق چای‌خوری،روغن ۳ قاشق|عدس، برنج و چغندر خردشده را با آب بپزید؛ سبزی خردشده و ۱٫۵ قاشق چای‌خوری نمک را اضافه کنید و ۲۰ دقیقه بپزید.؛۲ قاشق آرد حل‌شده در آب سرد و ۲ قاشق سرکه یا آبغوره را بریزید و هم بزنید تا غلیظ شود.؛با پیاز داغ و نعنا داغ سرو کنید.",
-"آش گندم یزد|Wheat soup|برای ۵ نفر،گندم پوست‌کنده ۱ لیوان،نخود و لوبیا ½ لیوان،سبزی آش ۳۰۰ گرم،پیاز ۱ عدد،کشک یا دوغ ۱ لیوان،نعنا خشک ۱ قاشق،نمک ۱٫۵ قاشق چای‌خوری،زردچوبه ½ قاشق چای‌خوری،روغن ۳ قاشق|گندم و حبوبات خیس‌خورده را با آب بپزید تا کاملاً نرم شوند.؛سبزی، ½ قاشق چای‌خوری زردچوبه و ۱٫۵ قاشق چای‌خوری نمک را اضافه کنید و ۳۰ دقیقه بپزید.؛با کشک یا دوغ و پیاز داغ و نعنا داغ سرو نمایید.",
-"خورشت کدو حلوایی یزد|Pumpkin stew|برای ۵ نفر،کدو حلوایی ۵۰۰ گرم،گوشت ۴۰۰ گرم،پیاز ۱ عدد،شکر ۱ قاشق،زعفران ۲ قاشق،نمک ۱٫۵ قاشق چای‌خوری،فلفل سیاه ¼ قاشق چای‌خوری،زردچوبه ½ قاشق چای‌خوری،روغن ۴ قاشق|پیاز و گوشت را تفت دهید؛ ½ قاشق چای‌خوری زردچوبه و ¼ قاشق چای‌خوری فلفل سیاه بزنید و با آب بپزید.؛کدوهای برش‌خورده، ۱٫۵ قاشق چای‌خوری نمک، ۱ قاشق شکر و ۲ قاشق زعفران را به خورشت اضافه کنید.؛۳۰ تا ۴۰ دقیقه ملایم بپزید تا جا بیفتد.",
-"کوفته نخودچی|Tabriz kofte|برای ۵ نفر،آرد نخودچی ۱ لیوان،گوشت چرخ‌کرده ۲۵۰ گرم،پیاز ۱ عدد،سبزی معطر ½ لیوان،رب ۱ قاشق،زردچوبه ½ قاشق چای‌خوری،نمک ۱٫۵ قاشق چای‌خوری،فلفل سیاه ¼ قاشق چای‌خوری،روغن ۳ قاشق|آرد نخودچی، گوشت، پیاز رنده‌شده، سبزی، ½ قاشق چای‌خوری زردچوبه، ¼ قاشق چای‌خوری فلفل سیاه و ۱ قاشق چای‌خوری نمک را ورز دهید و گلوله کنید.؛در سس ۱ قاشق رب، پیاز، بقیه نمک و آب جوش ۴۵ دقیقه با حرارت ملایم بپزید.",
-"خورشت به یزد|Quince stew|برای ۵ نفر،به ۲ عدد،گوشت ۴۰۰ گرم،پیاز ۱ عدد،شکر ۱٫۵ قاشق،آبلیمو ۲ قاشق،زعفران ۲ قاشق،نمک ۱٫۵ قاشق چای‌خوری،زردچوبه ½ قاشق چای‌خوری،روغن ۴ قاشق|پیاز و گوشت را با ½ قاشق چای‌خوری زردچوبه تفت دهید و با آب بپزید.؛قاچ‌های به سرخ‌شده، ۱٫۵ قاشق چای‌خوری نمک، شکر و آبلیمو را بزنید و ۳۰ دقیقه ملایم بپزید و در آخر زعفران بریزید."
-];
-
-LOC["تهران"] = [
-"کباب برگ تهرانی|Kabab barg|برای ۴ نفر،فیله یا راسته گوسفندی ۵۰۰ گرم،پیاز ۲ عدد،آبلیمو ۳ قاشق،زعفران دم‌کرده ۳ قاشق،نمک ۱ قاشق چای‌خوری،فلفل سیاه ½ قاشق چای‌خوری،روغن مایع یا کره ۳۰ گرم|گوشت را ورقه‌ای برش بزنید و با بیفتک‌کوب نازک کنید؛ با پیاز رنده‌شده، ۳ قاشق آبلیمو، ۳ قاشق زعفران، ½ قاشق چای‌خوری فلفل سیاه و کمی روغن ۲ تا ۴ ساعت مزه‌دار کنید.؛۱ قاشق چای‌خوری نمک را نزدیک پخت بزنید و روی سیخ بکشید.؛روی زغال حدود ۶ تا ۸ دقیقه کباب کنید تا آبدار بماند و با کره و برنج سرو کنید.",
-"ته‌چین مرغ تهرانی|Tahchin|برای ۶ نفر،برنج ۳ لیوان،ماست چکیده ۲ لیوان،تخم‌مرغ ۲ عدد،مرغ ۵۰۰ گرم،زعفران دم‌کرده ۳ قاشق،زرشک ۱ لیوان،کره ۵۰ گرم،نمک ۲ قاشق چای‌خوری،فلفل سیاه ¼ قاشق چای‌خوری|مرغ را با پیاز، ¼ قاشق چای‌خوری فلفل سیاه و نمک بپزید و ریش‌ریش کنید؛ برنج را با نمک نیم‌پز و آبکش کنید.؛ماست، تخم‌مرغ‌ها، ۳ قاشق زعفران و بقیه نمک را با نیمی از برنج مخلوط کنید.؛لایه‌لایه با مرغ و زرشک در قابلمه بریزید و ۱ تا ۱٫۵ ساعت دم کنید.",
-"قورمه‌سبزی تهران|Ghormeh sabzi stew|برای ۵ نفر،سبزی قورمه ۶۰۰ گرم،گوشت ۵۰۰ گرم،لوبیا قرمز ۱ لیوان،پیاز ۲ عدد،لیمو عمانی ۴ عدد،زردچوبه ۱ قاشق چای‌خوری،نمک ۲ قاشق چای‌خوری،فلفل سیاه ½ قاشق چای‌خوری،روغن ۶ قاشق،آب ۶ لیوان|لوبیا را از شب قبل خیس کنید؛ پیاز و گوشت را تفت دهید و ۱ قاشق چای‌خوری زردچوبه و ½ قاشق چای‌خوری فلفل سیاه بزنید.؛با ۶ لیوان آب و لوبیا ۱ ساعت بپزید؛ سبزی سرخ‌شده، لیمو عمانی و ۲ قاشق چای‌خوری نمک را اضافه کنید.؛۱ تا ۱٫۵ ساعت ملایم بپزید تا روغن بیندازد.",
-"زرشک‌پلو با مرغ تهران|Zereshk polo|برای ۴ نفر،برنج ۳ لیوان،مرغ ۶۰۰ گرم،زرشک ۱ لیوان،شکر ۲ قاشق،کره ۵۰ گرم،زعفران ۳ قاشق،پیاز ۱ عدد،نمک ۲ قاشق چای‌خوری،فلفل سیاه ¼ قاشق چای‌خوری،زردچوبه ½ قاشق چای‌خوری،روغن ۳ قاشق|مرغ را با پیاز، ½ قاشق چای‌خوری زردچوبه، ¼ قاشق چای‌خوری فلفل سیاه و نمک بپزید و طلایی کنید؛ زرشک را با کره و ۲ قاشق شکر ۱ تا ۲ دقیقه تفت دهید.؛برنج را با نمک آبکش کنید و با ته‌دیگ دم کنید.؛با ۳ قاشق زعفران دم‌کرده، زرشک و مرغ سرو نمایید.",
-"آش رشته تهران|Ash reshteh soup|برای ۶ نفر،رشته آش ۲۰۰ گرم،نخود ۱ لیوان،لوبیا چیتی ۱ لیوان،عدس ½ لیوان،سبزی آش ۱ کیلو،پیاز ۲ عدد،کشک،نعنا خشک ۱٫۵ قاشق،سیر ۳ حبه،نمک ۲ قاشق چای‌خوری،فلفل سیاه ½ قاشق چای‌خوری،زردچوبه ۱ قاشق چای‌خوری،روغن ۶ قاشق|حبوبات را بپزید؛ پیاز داغ زردچوبه‌دار را اضافه کنید؛ عدس و سبزی را بریزید و ۳۰ تا ۴۰ دقیقه بپزید.؛رشته را اضافه کنید و ۲۰ دقیقه با هم‌زدن بپزید؛ ۲ قاشق چای‌خوری نمک و ½ قاشق چای‌خوری فلفل سیاه بزنید.؛با پیاز داغ، سیر داغ، نعنا داغ و کشک سرو کنید.",
-"باقالی‌پلو با ماهیچه تهران|Baghali polo|برای ۴ نفر،برنج ۳ لیوان،باقالی سبز ۲ لیوان،شوید ۱ لیوان،ماهیچه ۳ عدد،پیاز ۱ عدد،زعفران ۳ قاشق،دارچین ½ قاشق چای‌خوری،نمک ۲ قاشق چای‌خوری،روغن ۴ قاشق|ماهیچه را با پیاز، ½ قاشق چای‌خوری دارچین، ۱ قاشق چای‌خوری نمک و آب بپزید؛ باقالی را چند دقیقه بجوشانید.؛برنج را با بقیه نمک آبکش کنید و لایه‌لایه با باقالی و شوید و زعفران ۴۰ دقیقه دم کنید و با ماهیچه سرو نمایید."
-];
-
-const parse = (s, p) => {
-  const a = s.split("|");
-  return {
-    n: a[0],
-    q: a[1],
-    i: a[2].split("،").map(x => x.trim()).filter(Boolean),
-    s: a[3].split("؛").map(x => x.trim()).filter(Boolean),
-    p
-  };
-};
-
-const $ = id => document.getElementById(id);
-let tab = 0;
-let cat = Object.keys(MAIN)[0];
-let prov = Object.keys(LOC)[0];
-let term = "";
-let sheetOpen = false;
-let hasPushedSheetState = false;
-
-const STORAGE_KEY = "iran_food_img_cache_v3";
-const memCache = {};
-
-function loadPersistentCache() {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return {};
-    const parsed = JSON.parse(raw);
-    return parsed && typeof parsed === "object" ? parsed : {};
-  } catch (_) {
-    return {};
-  }
+/* نمایش پنجره تأیید خروج */
+function showExitConfirm() {
+  document.getElementById("exitConfirm").classList.add("show");
 }
 
-const persistentCache = loadPersistentCache();
-
-function savePersistentCache() {
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(persistentCache));
-  } catch (_) {}
+/* بستن پنجره تأیید خروج */
+function hideExitConfirm() {
+  document.getElementById("exitConfirm").classList.remove("show");
 }
 
-const BLOCKED_WORDS = [
-  "flag", "coat_of_arms", "emblem", "seal", "map_of", "location_map",
-  "locator", "banner", "logo", "icon", "stamp", "coin", "banknote",
-  "parliament", "building", "mosque", "palace", "portrait", "person"
-];
+/* تأیید خروج */
+function confirmExit() {
+  hideExitConfirm();
 
-function isValidFoodImage(url) {
-  if (!url || typeof url !== "string") return false;
-  const low = url.toLowerCase();
-  if (!/^https?:\/\//.test(low)) return false;
-  if (BLOCKED_WORDS.some(w => low.includes(w))) return false;
-  if (!/\.(jpe?g|png|webp)(\?|$)/i.test(low)) return false;
-  return true;
-}
-
-async function getCachedFoodImage(q, width = 360) {
-  const cacheKey = `${q.toLowerCase()}__${width}`;
-  if (cacheKey in memCache) return memCache[cacheKey];
-  if (cacheKey in persistentCache) {
-    memCache[cacheKey] = persistentCache[cacheKey];
-    return memCache[cacheKey];
-  }
-
-  const slug = q.trim().replace(/\s+/g, "_");
-  const candidates = [];
-
-  try {
-    const res1 = await fetch(`https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(slug)}`);
-    if (res1.ok) {
-      const data1 = await res1.json();
-      if (data1.thumbnail && data1.thumbnail.source) {
-        candidates.push(data1.thumbnail.source);
-      }
-    }
-  } catch (_) {}
-
-  try {
-    const res2 = await fetch(
-      `https://en.wikipedia.org/w/api.php?action=query&generator=search&gsrlimit=4&prop=pageimages&piprop=thumbnail&pithumbsize=${width}&format=json&origin=*&gsrsearch=${encodeURIComponent(q + " dish OR stew OR soup OR kebab OR rice")}`
-    );
-    if (res2.ok) {
-      const data2 = await res2.json();
-      if (data2.query && data2.query.pages) {
-        Object.values(data2.query.pages)
-          .sort((a, b) => a.index - b.index)
-          .forEach(p => {
-            if (p.thumbnail && p.thumbnail.source) candidates.push(p.thumbnail.source);
-          });
-      }
-    }
-  } catch (_) {}
-
-  try {
-    const res3 = await fetch(
-      `https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrnamespace=6&gsrlimit=5&prop=imageinfo&iiprop=url&iiurlwidth=${width}&format=json&origin=*&gsrsearch=${encodeURIComponent(q)}`
-    );
-    if (res3.ok) {
-      const data3 = await res3.json();
-      if (data3.query && data3.query.pages) {
-        Object.values(data3.query.pages)
-          .sort((a, b) => a.index - b.index)
-          .forEach(p => {
-            if (p.imageinfo && p.imageinfo[0]) {
-              candidates.push(p.imageinfo[0].thumburl || p.imageinfo[0].url);
-            }
-          });
-      }
-    }
-  } catch (_) {}
-
-  const chosen = candidates.find(isValidFoodImage) || null;
-  memCache[cacheKey] = chosen;
-  persistentCache[cacheKey] = chosen;
-  savePersistentCache();
-  return chosen;
-}
-
-function notifyHostSheetState(isOpen) {
-  try {
-    if (window.Android && typeof window.Android.onSheetStateChanged === "function") {
-      window.Android.onSheetStateChanged(!!isOpen);
-    }
-  } catch (_) {}
-}
-
-function ui() {
-  $("t0").classList.toggle("on", !tab);
-  $("t1").classList.toggle("on", !!tab);
-  const totalProvinces = Object.keys(LOC).length;
-  $("sub").textContent = tab
-    ? `انتخاب از میان ${totalProvinces} استان ایران با ۶ غذای محلی و دستور پخت کامل`
-    : "دستور پخت مرحله‌به‌مرحله با ذکر دقیق زمان ادویه‌ها و کش دائمی عکس";
-  $("sel").style.display = tab ? "block" : "none";
-  $("sel").innerHTML = Object.keys(LOC)
-    .map(p => `<option value="${p}" ${p === prov ? "selected" : ""}>استان ${p} (${LOC[p].length} غذا)</option>`)
-    .join("");
-  const cs = tab ? [] : Object.keys(MAIN);
-  $("chips").innerHTML = cs
-    .map(c => `<button class="chip ${c === cat ? "on" : ""}" data-c="${c}">${c}</button>`)
-    .join("");
-  $("chips").style.display = tab ? "none" : "flex";
-}
-
-function getAllItems() {
-  const all = [];
-  for (const k in MAIN) {
-    MAIN[k].forEach(s => all.push(parse(s, `غذاهای اصیل · ${k}`)));
-  }
-  for (const p in LOC) {
-    LOC[p].forEach(s => all.push(parse(s, `استان ${p}`)));
-  }
-  return all;
-}
-
-function items() {
-  const q = term.trim().toLowerCase();
-  if (q) {
-    return getAllItems().filter(d =>
-      d.n.toLowerCase().includes(q) ||
-      d.p.toLowerCase().includes(q) ||
-      d.i.some(x => x.toLowerCase().includes(q))
-    );
-  }
-  if (tab) {
-    return (LOC[prov] || []).map(s => parse(s, `استان ${prov}`));
-  }
-  return (MAIN[cat] || []).map(s => parse(s, cat));
-}
-
-const lazyObserver = new IntersectionObserver((entries) => {
-  entries.forEach(entry => {
-    if (!entry.isIntersecting) return;
-    const card = entry.target;
-    lazyObserver.unobserve(card);
-    const q = card.dataset.q;
-    const name = card.dataset.n;
-    const ph = card.querySelector(".ph");
-    if (!ph || !q) return;
-
-    getCachedFoodImage(q, 320).then(u => {
-      if (u) {
-        ph.classList.add("ok");
-        ph.innerHTML = `<img alt="${name}" loading="lazy" decoding="async" referrerpolicy="no-referrer" src="${u}">`;
-      } else {
-        ph.classList.add("no");
-        ph.innerHTML = "";
-      }
-    });
-  });
-}, { rootMargin: "120px" });
-
-function render() {
-  lazyObserver.disconnect();
-  const g = $("grid");
-  g.innerHTML = "";
-  const list = items();
-
-  list.forEach(d => {
-    const c = document.createElement("button");
-    c.className = "card";
-    c.dataset.q = d.q;
-    c.dataset.n = d.n;
-    c.innerHTML = `<div class="ph"></div><h3>${d.n}</h3><div class="meta">${d.p}</div>`;
-    c.onclick = () => openSheet(d, true);
-    g.appendChild(c);
-    lazyObserver.observe(c);
-  });
-
-  if (!list.length) {
-    g.innerHTML = '<p style="grid-column:1/-1;text-align:center;padding:40px;color:var(--tx2)">غذایی با این مشخصات پیدا نشد. عبارت دیگری را جستجو کنید.</p>';
-  }
-}
-
-function hideSheetVisual() {
-  sheetOpen = false;
-  hasPushedSheetState = false;
-  $("sheet").classList.remove("open");
-  notifyHostSheetState(false);
-}
-
-async function openSheet(d, pushHist = true) {
-  if (!sheetOpen) {
-    try {
-      if (!history.state || !history.state.foodAppBase) {
-        history.replaceState({ ...(history.state || {}), foodAppBase: true }, "");
-      }
-      if (pushHist) {
-        history.pushState({ foodSheetOpen: true, foodName: d.n }, "");
-        hasPushedSheetState = true;
-      }
-    } catch (_) {
-      hasPushedSheetState = false;
-    }
-  }
-  sheetOpen = true;
-  notifyHostSheetState(true);
-
-  const hero = $("hero");
-  hero.classList.remove("empty-banner");
-  hero.innerHTML = `<span class="banner-status">در حال بارگذاری تصویر…</span>`;
-
-  $("bd").innerHTML = `
-    <h2>${d.n}</h2>
-    <div class="origin">${d.p} · برای علامت‌زدن هر مورد لمس کنید</div>
-    <h4>مواد لازم</h4>
-    <div class="ing">${d.i.map(x => `<span>${x}</span>`).join("")}</div>
-    <h4>دستور پخت مرحله‌به‌مرحله و کامل</h4>
-    <ol>${d.s.map(x => `<li>${x}</li>`).join("")}</ol>
-    <div class="tip-box">نکته: روی هر ماده اولیه یا مرحله پخت بزنید تا هنگام آشپزی تیک بخورد.</div>
-  `;
-
-  $("bd").querySelectorAll(".ing span, ol li").forEach(el => {
-    el.onclick = () => el.classList.toggle("done");
-  });
-
-  $("sheet").classList.add("open");
-  $("sheet").querySelector(":scope > div").scrollTop = 0;
-
-  const u = await getCachedFoodImage(d.q, 480);
-  if (!sheetOpen) return;
-  if (u) {
-    hero.classList.remove("empty-banner");
-    hero.innerHTML = `<img class="zoomout-img" alt="${d.n}" loading="eager" decoding="async" referrerpolicy="no-referrer" src="${u}">`;
-    const imgEl = hero.querySelector("img.zoomout-img");
-    if (imgEl) {
-      imgEl.onload = () => imgEl.classList.add("loaded");
-      if (imgEl.complete) imgEl.classList.add("loaded");
-    }
+  if (
+    window.AndroidApp &&
+    typeof window.AndroidApp.exitApp === "function"
+  ) {
+    window.AndroidApp.exitApp();
   } else {
-    hero.classList.add("empty-banner");
-    hero.innerHTML = `<span class="banner-status">تصویری برای این غذا پیدا نشد</span>`;
+    window.close();
   }
 }
 
-function closeSheet(fromPopState = false) {
-  if (!sheetOpen) return;
-  const shouldGoBack = !fromPopState && hasPushedSheetState;
-  hideSheetVisual();
-  if (shouldGoBack) {
-    try { history.back(); } catch (_) {}
+/* تبدیل پاسخ Release API گیت‌هاب به قالب یکسان اطلاعات آپدیت */
+function normalizeUpdateInfo(payload) {
+  if (!payload || typeof payload !== "object") return null;
+  if (typeof payload.tag_name === "string") {
+    if (payload.draft === true || payload.prerelease === true) return null;
+    const version = payload.tag_name.replace(/^v/i, "");
+    const assets = Array.isArray(payload.assets) ? payload.assets : [];
+    const apk = assets.find(asset =>
+      asset && typeof asset.name === "string" &&
+      /^library-.*\.apk$/i.test(asset.name) &&
+      typeof asset.browser_download_url === "string" &&
+      asset.browser_download_url.startsWith("https://")
+    );
+    if (!apk) return null;
+    return {
+      version, published: true, downloadUrl: apk.browser_download_url,
+      releaseNotes: payload.body || "نسخه جدید کتابخانه منتشر شده است.",
+      updatedAt: payload.published_at || payload.created_at || ""
+    };
   }
+  return payload;
 }
 
-window.addEventListener("popstate", () => {
-  if (sheetOpen) {
-    closeSheet(true);
-  }
-});
+/* دریافت اطلاعات به‌روزرسانی از Release API و چند آینه مستقل */
+async function fetchUpdateInfo() {
+  const candidates = [];
+  let lastError = null;
+  const stamp = Date.now();
+  const isHostedLibraryPage =
+    location.protocol === "https:" &&
+    location.hostname === "masoud73d.github.io" &&
+    (location.pathname === "/library" || location.pathname.startsWith("/library/"));
 
-// در صورت صدا زدن مستقیم از سمت کد اندروید در وب‌ویو
-window.handleAndroidBack = function() {
-  if (sheetOpen) {
-    closeSheet(false);
-    return true;
+  // On the hosted app, prefer its same-origin update file. The native bridge
+  // in older installed APKs may reject the hosted origin, so it must not be
+  // the only source of update information.
+  if (window.AndroidApp &&
+      typeof window.AndroidApp.getLatestUpdateInfo === "function") {
+    try {
+      const nativeInfo = window.AndroidApp.getLatestUpdateInfo();
+      if (nativeInfo) {
+        const info = JSON.parse(nativeInfo);
+        if (info.published === true &&
+            /^[0-9]+(\.[0-9]+)*$/.test(String(info.version || "")) &&
+            typeof info.downloadUrl === "string" &&
+            info.downloadUrl.startsWith("https://")) {
+          candidates.push(info);
+        }
+      }
+    } catch (error) {
+      lastError = error;
+    }
+  }
+
+  const releaseApiSource = "https://api.github.com/repos/masoud73d/library/releases/latest?nocache=" + stamp;
+  const pageSource = "./update.json?t=" + stamp;
+  const rawSource =
+    "https://raw.githubusercontent.com/masoud73d/library/main/update.json?nocache=" + stamp;
+  const cdnSource =
+    "https://cdn.jsdelivr.net/gh/masoud73d/library@main/update.json?nocache=" + stamp;
+  const pagesSource =
+    "https://masoud73d.github.io/library/update.json?nocache=" + stamp;
+  const isAndroidApp = !!(window.AndroidApp &&
+    typeof window.AndroidApp.getAppVersion === "function");
+  // Android must use live network endpoints only. Its packaged update.json is
+  // frozen at APK build time and can falsely claim that an old installation is current.
+  // Use independent hosts so a blocked or stale GitHub Raw response is not decisive.
+  const sources = isAndroidApp
+    ? [releaseApiSource, rawSource, cdnSource, pagesSource]
+    : (isHostedLibraryPage
+        ? [releaseApiSource, pageSource, rawSource, cdnSource]
+        : [releaseApiSource, rawSource, cdnSource, pagesSource, pageSource]);
+
+  const results = await Promise.all(sources.map(async source => {
+    try {
+      const response = await fetch(source, {
+        cache: "no-store",
+        headers: { "Cache-Control": "no-cache" }
+      });
+      if (!response.ok) throw new Error("Update source unavailable: " + response.status);
+      const payload = await response.json();
+      const info = normalizeUpdateInfo(payload);
+      if (!info) throw new Error("Unusable update metadata");
+      const validVersion = /^[0-9]+(\.[0-9]+)*$/.test(String(info.version || ""));
+      const validUrl = typeof info.downloadUrl === "string" &&
+        info.downloadUrl.startsWith("https://");
+      if (info.published === true && validVersion && validUrl) return info;
+      throw new Error("Invalid update metadata");
+    } catch (error) {
+      lastError = error;
+      return null;
+    }
+  }));
+
+  for (const info of results) {
+    if (info) candidates.push(info);
+  }
+
+  if (candidates.length) {
+    // CDN or Pages propagation can briefly leave sources on different versions.
+    // Always use the newest valid published version, not whichever source answered first.
+    candidates.sort((a, b) => {
+      if (isNewerVersion(a.version, b.version)) return -1;
+      if (isNewerVersion(b.version, a.version)) return 1;
+      return 0;
+    });
+    return candidates[0];
+  }
+
+  throw lastError || new Error("Update information unavailable");
+}
+
+/* مقایسه نسخه منتشرشده با نسخه نصب‌شده روی گوشی */
+function getInstalledAppVersion() {
+  try {
+    if (window.AndroidApp &&
+        typeof window.AndroidApp.getAppVersion === "function") {
+      return window.AndroidApp.getAppVersion();
+    }
+  } catch (error) {}
+  return null;
+}
+
+function isNewerVersion(latest, installed) {
+  if (latest == null || installed == null || latest === "" || installed === "") return false;
+
+  const normalize = value => {
+    const parts = String(value).trim().replace(/^v/i, "").split(".").map(Number);
+    if (!parts.length || parts.some(part => !Number.isInteger(part) || part < 0)) return null;
+
+    // Normalize bare Android versionCode values (e.g. "297") to this app's 1.0.N scheme.
+    // while update.json uses the matching versionName format ("1.0.297").
+    return parts.length === 1 ? [1, 0, parts[0]] : parts;
+  };
+
+  const latestParts = normalize(latest);
+  const installedParts = normalize(installed);
+  if (!latestParts || !installedParts) return false;
+
+  const count = Math.max(latestParts.length, installedParts.length);
+  for (let i = 0; i < count; i++) {
+    const a = latestParts[i] ?? 0;
+    const b = installedParts[i] ?? 0;
+    if (a > b) return true;
+    if (a < b) return false;
   }
   return false;
-};
+}
 
-$("cl").onclick = () => closeSheet(false);
-$("sheet").onclick = e => { if (e.target.id === "sheet") closeSheet(false); };
-$("chips").onclick = e => {
-  const c = e.target.closest(".chip");
-  if (c && c.dataset.c) { cat = c.dataset.c; ui(); render(); }
-};
-$("sel").onchange = e => { prov = e.target.value; render(); };
-$("q").oninput = e => { term = e.target.value; render(); };
-[0, 1].forEach(i => {
-  $("t" + i).onclick = () => { tab = i; ui(); render(); };
+/* بررسی نسخه جدید و نمایش اعلان فقط در صورت جدیدتر بودن آن */
+let updateBannerRetryCount = 0;
+let updateBannerRetryTimer = null;
+
+async function checkUpdateBanner() {
+  const banner = document.getElementById("updateBanner");
+  const version = document.getElementById("bannerVersion");
+  const download = document.getElementById("bannerDownload");
+
+  try {
+    const info = await fetchUpdateInfo();
+    const installedVersion = getInstalledAppVersion();
+    const validUrl = typeof info.downloadUrl === "string" &&
+      info.downloadUrl.startsWith("https://");
+
+    const isAndroidApp = !!(window.AndroidApp &&
+      typeof window.AndroidApp.exitApp === "function");
+    const needsUpdate = installedVersion
+      ? isNewerVersion(info.version, installedVersion)
+      : isAndroidApp;
+
+    if (info.published === true && validUrl && needsUpdate) {
+      version.textContent = "نسخه " + info.version;
+      download.href = info.downloadUrl;
+      banner.hidden = false;
+    } else {
+      banner.hidden = true;
+    }
+    updateBannerRetryCount = 0;
+    if (updateBannerRetryTimer) {
+      clearTimeout(updateBannerRetryTimer);
+      updateBannerRetryTimer = null;
+    }
+  } catch (error) {
+    banner.hidden = true;
+    // The app may have opened its offline copy before the connection was ready.
+    // Retry a few times, and also retry immediately when connectivity returns.
+    if (!updateBannerRetryTimer) {
+      updateBannerRetryCount += 1;
+      updateBannerRetryTimer = setTimeout(() => {
+        updateBannerRetryTimer = null;
+        checkUpdateBanner();
+      }, 30000);
+    }
+  }
+}
+
+window.addEventListener("online", () => {
+  updateBannerRetryCount = 0;
+  if (updateBannerRetryTimer) {
+    clearTimeout(updateBannerRetryTimer);
+    updateBannerRetryTimer = null;
+  }
+  checkUpdateBanner();
 });
 
-try {
-  if (!history.state || !history.state.foodAppBase) {
-    history.replaceState({ ...(history.state || {}), foodAppBase: true }, "");
-  }
-} catch (_) {}
+// Re-check after returning from the installer or switching back to the app.
+window.addEventListener("focus", checkUpdateBanner);
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "visible") checkUpdateBanner();
+});
+setInterval(() => {
+  if (document.visibilityState === "visible") checkUpdateBanner();
+}, 5 * 60 * 1000);
 
-ui();
-render();
+/* مدیریت صفحه شروع */
+async function finishStartup() {
+  const splash = document.getElementById("splashScreen");
+  const image = document.querySelector(".scene-image");
+  const startedAt = Date.now();
+
+  try {
+    if (image && typeof image.decode === "function") {
+      await image.decode();
+    } else if (image && !image.complete) {
+      await new Promise(resolve => {
+        image.addEventListener("load", resolve, { once: true });
+        image.addEventListener("error", resolve, { once: true });
+      });
+    }
+  } catch (error) {
+    // در صورت خطای تصویر، صفحه اصلی همچنان باز می‌شود.
+  }
+
+  const remaining = Math.max(
+    0,
+    700 - (Date.now() - startedAt)
+  );
+
+  setTimeout(() => {
+    splash.classList.add("hide");
+    document.body.style.overflow = "";
+
+    setTimeout(() => {
+      splash.remove();
+    }, 500);
+  }, remaining);
+}
+
+/* بازکردن ابزار؛ نسخه اندروید از فایل‌های بسته‌بندی‌شده داخل APK استفاده می‌کند. */
+/* Android Back: each tool starts with an isolated navigation stack. */
+function openBook(index) {
+  const book = books[index];
+  if (!book) return;
+  activeUrl = book.url;
+  let targetUrl = book.url;
+  try {
+    if (window.AndroidApp && index === 22) {
+      // The cooking encyclopedia is bundled as a standalone offline asset.
+      // Use its explicit file path; a directory URL is not resolved to index.html by WebViewAssetLoader.
+      targetUrl = "https://appassets.androidplatform.net/assets/offline/ashpazi/index.html";
+    } else if (window.AndroidApp && index >= 0 && index < 22) {
+      const localTools = ["jadval-tanavobi","darooshenas","taghvim","etela-ate-system-","azmayeshgah","ghoree-keshi","calculator","Khodshenasi-va-taghvim","adad-khan","Taas","Qr.Code","Colors","Text-reader","dictionary","motarjeme-ramzi","weather","Jaahaan-shenasi","markaz-zaman","fasle-yab","attari","daneshnameye-moein","iran-shenasi"];
+      if (localTools[index]) {
+        targetUrl = "https://appassets.androidplatform.net/assets/offline/tools/" +
+          localTools[index] + "/index.html";
+      }
+    }
+  } catch (error) {}
+  document.getElementById("appTitle").textContent = book.name;
+  const previousFrame = document.getElementById("appFrame");
+  // Every tool gets a fresh browsing context; history from the previous tool cannot leak.
+  const frame = previousFrame.cloneNode(false);
+  previousFrame.replaceWith(frame);
+  frame.dataset.backBase = "";
+  frame.onload = function () {
+    try {
+      const child = frame.contentWindow;
+      if (!child || child.location.href === "about:blank") return;
+      // Track real navigation depth; history.length never decreases after Back.
+      if (!child.__libraryHistoryTrackerInstalled) {
+        child.__libraryHistoryTrackerInstalled = true;
+        child.__libraryBackDepth = 0;
+        const originalPushState = child.history.pushState.bind(child.history);
+        child.history.pushState = function () {
+          const result = originalPushState.apply(child.history, arguments);
+          child.__libraryBackDepth++;
+          return result;
+        };
+        child.addEventListener("popstate", () => {
+          child.__libraryBackDepth = Math.max(0, child.__libraryBackDepth - 1);
+        });
+      }
+
+      // Add modal back entries to every tool, including tools with their own routes.
+      if (!child.__libraryBackShimInstalled) {
+        child.__libraryBackShimInstalled = true;
+          let modalBackEntry = false;
+          let closingViaBack = false;
+          const visibleLayers = () => {
+            const selector = "dialog[open],[role=dialog],[aria-modal=true],.modal,[id*=modal i],[class*=modal i],[id*=overlay i],[class*=overlay i],[class*=fixed][class*=inset-0]";
+            return Array.from(child.document.querySelectorAll(selector)).filter(el => {
+              const style = child.getComputedStyle(el);
+              const rect = el.getBoundingClientRect();
+              return style.display !== "none" && style.visibility !== "hidden" &&
+                Number(style.opacity) !== 0 && rect.width > 0 && rect.height > 0;
+            });
+          };
+          const closeVisibleLayer = () => {
+            const layers = visibleLayers();
+            const layer = layers[layers.length - 1];
+            if (!layer) return;
+            const buttons = Array.from(layer.querySelectorAll("button,[role=button]"));
+            const closeButton = buttons.reverse().find(btn => {
+              const label = ((btn.innerText || "") + " " +
+                (btn.getAttribute("aria-label") || "") + " " + (btn.title || "")).trim();
+              return /^(×|✕|✖|x|close|بستن|انصراف|بازگشت)$/i.test(label) ||
+                /close|بستن/i.test(label);
+            });
+            if (closeButton) closeButton.click();
+            else {
+              layer.dispatchEvent(new child.KeyboardEvent("keydown", {
+                key: "Escape", keyCode: 27, which: 27, bubbles: true
+              }));
+              child.document.dispatchEvent(new child.KeyboardEvent("keydown", {
+                key: "Escape", keyCode: 27, which: 27, bubbles: true
+              }));
+              child.dispatchEvent(new child.KeyboardEvent("keydown", {
+                key: "Escape", keyCode: 27, which: 27, bubbles: true
+              }));
+            }
+          };
+          child.addEventListener("popstate", () => {
+            if (!modalBackEntry) return;
+            modalBackEntry = false;
+            closingViaBack = true;
+            child.setTimeout(() => {
+              closeVisibleLayer();
+              closingViaBack = false;
+              syncModalHistory();
+            }, 0);
+          });
+          const syncModalHistory = () => {
+            if (closingViaBack) return;
+            const isOpen = visibleLayers().length > 0;
+            if (isOpen && !modalBackEntry) {
+              modalBackEntry = true;
+              try {
+                child.history.pushState({ __libraryBackModal: true }, "", child.location.href);
+              } catch (error) {
+                modalBackEntry = false;
+              }
+            } else if (!isOpen && modalBackEntry) {
+              modalBackEntry = false;
+              try {
+                if (child.history.state && child.history.state.__libraryBackModal) {
+                  child.history.back();
+                }
+              } catch (error) {}
+            }
+          };
+          const observer = new child.MutationObserver(syncModalHistory);
+          observer.observe(child.document.documentElement, {
+            subtree: true, childList: true, attributes: true,
+            attributeFilter: ["class", "style", "hidden", "aria-hidden", "open"]
+          });
+        child.setTimeout(syncModalHistory, 150);
+      }
+    } catch (error) {}
+  };
+  document.getElementById("appOverlay").classList.add("show");
+  document.body.style.overflow = "hidden";
+  frame.src = targetUrl;
+}
+
+/* بستن ابزار */
+function closeApp() {
+  const frame = document.getElementById("appFrame");
+  frame.onload = null;
+  frame.dataset.backBase = "";
+  document.getElementById("appOverlay").classList.remove("show");
+  frame.src = "about:blank";
+  document.body.style.overflow = "";
+}
+
+/* بازکردن ابزار در مرورگر */
+function openExternal() {
+  if (activeUrl) {
+    window.open(activeUrl, "_blank", "noopener,noreferrer");
+  }
+}
+
+/* فهرست */
+function showList() {
+  document.getElementById("listOverlay").classList.add("show");
+  document.body.style.overflow = "hidden";
+}
+
+function hideList() {
+  document.getElementById("listOverlay").classList.remove("show");
+  document.body.style.overflow = "";
+}
+
+/* پنجره به‌روزرسانی */
+function showUpdate() {
+  hideList();
+  document.getElementById("updateOverlay").classList.add("show");
+  document.body.style.overflow = "hidden";
+  loadUpdateInfo();
+}
+
+function hideUpdate() {
+  document.getElementById("updateOverlay").classList.remove("show");
+  document.body.style.overflow = "";
+}
+
+async function loadUpdateInfo() {
+  const status = document.getElementById("updateStatus");
+  const version = document.getElementById("updateVersion");
+  const notes = document.getElementById("updateNotes");
+  const download = document.getElementById("updateDownload");
+
+  status.textContent = "در حال بررسی نسخه‌های جدید...";
+  version.hidden = true;
+  notes.hidden = true;
+  download.hidden = true;
+  download.removeAttribute("href");
+
+  try {
+    const info = await fetchUpdateInfo();
+    const safeUrl = typeof info.downloadUrl === "string" &&
+      info.downloadUrl.startsWith("https://");
+
+    const installedVersion = getInstalledAppVersion();
+    const isAndroidApp = !!(window.AndroidApp &&
+      typeof window.AndroidApp.exitApp === "function");
+    const needsUpdate = installedVersion
+      ? isNewerVersion(info.version, installedVersion)
+      : isAndroidApp;
+    const hasNewVersion = info.published === true && safeUrl && needsUpdate;
+
+    if (hasNewVersion) {
+      status.textContent = "نسخه جدیدی برای دریافت منتشر شده است.";
+      version.textContent = "نسخه " + info.version;
+      version.hidden = false;
+
+      if (info.releaseNotes) {
+        notes.textContent = info.releaseNotes;
+        notes.hidden = false;
+      }
+
+      download.href = info.downloadUrl;
+      download.hidden = false;
+    } else if (installedVersion && info.version &&
+               !isNewerVersion(info.version, installedVersion)) {
+      status.textContent = "برنامه شما به‌روز است.";
+    } else {
+      status.textContent = "در حال حاضر به‌روزرسانی جدیدی منتشر نشده است.";
+    }
+  } catch (error) {
+    status.textContent = "بررسی به‌روزرسانی ممکن نشد. لطفاً بعداً دوباره تلاش کنید.";
+  }
+}
+
+/* درباره من */
+function showAbout() {
+  document.getElementById("aboutOverlay").classList.add("show");
+  document.body.style.overflow = "hidden";
+}
+
+function hideAbout() {
+  document.getElementById("aboutOverlay").classList.remove("show");
+  document.body.style.overflow = "";
+}
+
+/* بستن با لمس بیرون پنجره */
+function outsideClose(event, id) {
+  if (event.target.id === id) {
+    if (id === "appOverlay") closeApp();
+    if (id === "listOverlay") hideList();
+    if (id === "aboutOverlay") hideAbout();
+    if (id === "updateOverlay") hideUpdate();
+  }
+}
+
+/* ساخت فهرست کتاب‌ها */
+function renderList() {
+  const container = document.getElementById("bookList");
+
+  books.forEach((book, index) => {
+    const button = document.createElement("button");
+
+    button.className = "list-item";
+    button.type = "button";
+    button.textContent = book.name;
+
+    button.addEventListener("click", () => {
+      hideList();
+      openBook(index);
+    });
+
+    container.appendChild(button);
+  });
+}
+
+/* کلید برگشت */
+document.addEventListener("keydown", event => {
+  if (event.key === "Escape") {
+    closeApp();
+    hideList();
+    hideAbout();
+    hideExitConfirm();
+  }
+});
+
+/* شروع برنامه */
+renderList();
+checkUpdateBanner();
+finishStartup();
 </script>
+
 </body>
 </html>
-
