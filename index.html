@@ -85,6 +85,7 @@ main{
 .ph{height:154px;position:relative;overflow:hidden;display:grid;place-items:center;isolation:isolate;background:radial-gradient(ellipse at 50% 72%,#fff9ec 0%,#f1dfc4 48%,#d4b18a 100%)}
 .ph:before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(ellipse at 50% 8%,#fff 0%,transparent 62%),radial-gradient(circle at 14% 20%,#fff 0 1px,transparent 2px),radial-gradient(circle at 87% 76%,#fff 0 1px,transparent 2px);opacity:.85}
 .dish-art{width:100%;height:100%;display:block;object-fit:cover;object-position:center;background:#f8f6f1;filter:none;transform:none}.ph:has(.dish-art){background:#f7f5ef}.ph:has(.dish-art):before{display:none}.top-banner .dish-art{object-fit:contain;background:#f7f5ef} .dish-photo-missing{width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;color:#786b5d;background:radial-gradient(circle at 50% 38%,#fff 0,#f5efe5 65%,#e9dfd0 100%);font-size:13px}.dish-photo-missing span{font-size:30px;opacity:.65}
+.photo-credit{font-size:10.5px;line-height:1.6;color:var(--tx2);margin:-7px 0 14px;text-align:right}.photo-credit a{color:var(--pr);text-decoration:underline;text-underline-offset:2px}
 .dish-art .steam{transform-origin:center;animation:steam 3.2s ease-in-out infinite}
 .dish-art .shine{animation:shine 5s ease-in-out infinite}
 @keyframes shine{0%,100%{opacity:.22}50%{opacity:.55}}
@@ -922,7 +923,9 @@ const DISH_PHOTOS = [
  {re:/کباب.?کوبیده|چلو.?کباب/,file:"Kebab_koobideh_persian.jpg",credit:"تصویر: Amin",license:"CC BY-SA 4.0",page:"https://commons.wikimedia.org/wiki/File:Kebab_koobideh_persian.jpg",src:"https://commons.wikimedia.org/wiki/Special:FilePath/Kebab_koobideh_persian.jpg"},
  {re:/باقالی.?پلو|باقلا.?پلو/,file:"Baghala_polo.jpg",credit:"تصویر: مانفی",license:"CC BY-SA 4.0",page:"https://commons.wikimedia.org/wiki/File:Baghala_polo.jpg",src:"https://commons.wikimedia.org/wiki/Special:FilePath/Baghala_polo.jpg"},
  {re:/آش.?رشته/,file:"Ash_e_reshte.jpg",credit:"تصویر: Rye-96",license:"CC BY-SA 4.0",page:"https://commons.wikimedia.org/wiki/File:Ash_e_reshte.jpg",src:"https://commons.wikimedia.org/wiki/Special:FilePath/Ash_e_reshte.jpg"},
- {re:/میرزا.?قاسمی/,file:"Mirza-Qasemi_dish.jpg",credit:"تصویر: Diako1971",license:"CC BY-SA 3.0",page:"https://commons.wikimedia.org/wiki/File:Mirza-Qasemi_dish.jpg",src:"https://commons.wikimedia.org/wiki/Special:FilePath/Mirza-Qasemi_dish.jpg"}
+ {re:/میرزا.?قاسمی/,file:"Mirza-Qasemi_dish.jpg",credit:"تصویر: Diako1971",license:"CC BY-SA 3.0",page:"https://commons.wikimedia.org/wiki/File:Mirza-Qasemi_dish.jpg",src:"https://commons.wikimedia.org/wiki/Special:FilePath/Mirza-Qasemi_dish.jpg"},
+ {re:/قیمه/,file:"Gheymeh_stew.jpg",credit:"تصویر: Kalpase",license:"CC BY-SA 4.0",page:"https://commons.wikimedia.org/wiki/File:Gheymeh_stew.jpg",src:"https://commons.wikimedia.org/wiki/Special:FilePath/Gheymeh_stew.jpg"},
+ {re:/دلمه/,file:"Stuffed_grape_leaves_Dolma.jpg",credit:"تصویر: Armineaghayan (نمونه دلمه برگ مو)",license:"CC BY-SA 4.0",page:"https://commons.wikimedia.org/wiki/File:Stuffed_grape_leaves_(Dolma)_and_vegetables_in_a_pot.jpg",src:"https://commons.wikimedia.org/wiki/Special:FilePath/Stuffed_grape_leaves_(Dolma)_and_vegetables_in_a_pot.jpg"}
 ];
 function dishPhotoInfo(title){return DISH_PHOTOS.find(x=>x.re.test(title))||null}
 function dishIllustration(title){
