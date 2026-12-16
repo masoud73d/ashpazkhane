@@ -17,14 +17,20 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.x'
+      - name: Install image inspection library
+        run: python -m pip install --disable-pip-version-check Pillow
       - name: Download original dish photos and localize references
         run: |
           python - <<'PY'
-          import re, pathlib, urllib.request, time, sys
+          import re, pathlib, urllib.request, sys, time
+          from urllib.parse import quote, urlsplit, urlunsplit
+          from io import BytesIO
+          from PIL import Image, UnidentifiedImageError
+
           path = pathlib.Path('index.html')
           html = path.read_text(encoding='utf-8')
           start = html.index('const DISH_PHOTOS = [')
-          end = html.index('\n];', start) + 3
+          end = html.index('\\n];', start) + 3
           block = html[start:end]
           out = pathlib.Path('images/dishes')
           out.mkdir(parents=True, exist_ok=True)
@@ -36,53 +42,73 @@ jobs:
               if not fm:
                   continue
               filename = fm.group(1)
-              urls = ([sm.group(1)] if sm else []) + re.findall(r'"(https?://[^"]+)"', re.search(r'fallbacks:\[(.*?)\]', line).group(1)) if re.search(r'fallbacks:\[(.*?)\]', line) else ([sm.group(1)] if sm else [])
+              fallback_match = re.search(r'fallbacks:\\[(.*?)\\]', line)
+              fallbacks = re.findall(r'"(https?://[^"]+)"', fallback_match.group(1)) if fallback_match else []
+              urls = ([sm.group(1)] if sm else []) + fallbacks
               target = out / filename
               data = None
               errors = []
-              for url in urls:
+              chosen_size = None
+              for raw_url in urls:
                   try:
-                      req = urllib.request.Request(url, headers={'User-Agent':'Mozilla/5.0 (compatible; DishPhotoBundler/1.0)'})
-                      with urllib.request.urlopen(req, timeout=30) as resp:
+                      parts = urlsplit(raw_url)
+                      safe_url = urlunsplit((parts.scheme, parts.netloc, quote(parts.path, safe="/%:@!$&'()*+,;=-._~"), quote(parts.query, safe="=&%:@!$'()*+,;/?-._~"), parts.fragment))
+                      req = urllib.request.Request(safe_url, headers={
+                          'User-Agent':'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131 Safari/537.36',
+                          'Accept':'image/avif,image/webp,image/apng,image/svg+xml,image/*,*/*;q=0.8',
+                          'Referer': parts.scheme + '://' + parts.netloc + '/'
+                      })
+                      with urllib.request.urlopen(req, timeout=35) as resp:
                           blob = resp.read(25 * 1024 * 1024 + 1)
-                          ctype = resp.headers.get('Content-Type','').lower()
                       if len(blob) > 25 * 1024 * 1024:
-                          raise ValueError('image exceeds 25 MiB safety limit')
-                      if not (ctype.startswith('image/') or blob.startswith((b'\\xff\\xd8\\xff', b'\\x89PNG', b'GIF8', b'RIFF'))):
-                          raise ValueError('response is not an image')
-                      if not blob.startswith((b'\\xff\\xd8\\xff', b'\\x89PNG', b'GIF8', b'RIFF', b'BM')):
-                          raise ValueError('unrecognized image format')
+                          raise ValueError('image exceeds 25 MiB limit')
+                      try:
+                          im = Image.open(BytesIO(blob))
+                          im.load()
+                          width, height = im.size
+                          fmt = im.format
+                      except (UnidentifiedImageError, OSError) as exc:
+                          raise ValueError('downloaded response is not a readable image') from exc
+                      if fmt not in ('JPEG','PNG','WEBP','GIF','BMP','TIFF'):
+                          raise ValueError('unsupported image format: ' + str(fmt))
+                      if max(width, height) < 500:
+                          raise ValueError(f'low resolution {width}x{height}; trying another source')
                       data = blob
+                      chosen_size = (width, height, fmt)
                       break
-                  except Exception as e:
-                      errors.append(str(e))
+                  except Exception as exc:
+                      errors.append(f'{raw_url}: {type(exc).__name__}: {exc}')
+                  time.sleep(0.15)
               if data is None:
-                  failed.append((filename, urls[:1], errors[-1:] ))
+                  failed.append((filename, errors))
                   continue
               if filename in seen and seen[filename] != data:
-                  failed.append((filename, ['duplicate filename maps to different image bytes'], []))
+                  failed.append((filename, ['same target filename resolved to different image bytes']))
                   continue
               seen[filename] = data
               target.write_bytes(data)
-              # Replace only this entry's source and remove external fallback list.
               local = './images/dishes/' + filename
               newline = re.sub(r'src:"[^"]+"', 'src:"' + local + '"', line, count=1) if sm else line
-              newline = re.sub(r',fallbacks:\[.*?\]', '', newline)
+              newline = re.sub(r',fallbacks:\\[.*?\\]', '', newline)
               block = block.replace(line, newline, 1)
               ok += 1
+              print(f'OK {filename}: {chosen_size[0]}x{chosen_size[1]} {chosen_size[2]} ({len(data)} bytes)')
           if failed:
-              print('FAILED IMAGE DOWNLOADS:')
-              for item in failed:
-                  print(item)
-              sys.exit(f'{len(failed)} of {len(rows)} photo entries could not be bundled; no HTML changes committed')
+              print('FAILED / NEEDS MANUAL REVIEW:')
+              for filename, errors in failed:
+                  print('\\n' + filename)
+                  for error in errors:
+                      print('  - ' + error)
+              sys.exit(f'{len(failed)} of {len(rows)} entries failed quality/download checks; source HTML left unchanged')
           html = html[:start] + block + html[end:]
           path.write_text(html, encoding='utf-8')
-          print(f'Bundled {ok} photo entries; {len(seen)} unique original files; total bytes={sum(p.stat().st_size for p in out.iterdir() if p.is_file())}')
+          total = sum(p.stat().st_size for p in out.iterdir() if p.is_file())
+          print(f'COMPLETE: {ok} entries; {len(seen)} unique files; {total} bytes. Original downloaded bytes saved without resizing or recompression.')
           PY
       - name: Commit bundled photos
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add index.html images/dishes
-          git commit -m "Bundle dish photos locally without recompression" || exit 0
+          git commit -m "Bundle original dish photos locally without recompression" || exit 0
           git push
