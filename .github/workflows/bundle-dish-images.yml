@@ -36,7 +36,7 @@ jobs:
           out.mkdir(parents=True, exist_ok=True)
           rows = [line for line in block.splitlines() if '{re:/' in line]
           ok, failed, seen = 0, [], {}
-          for line in rows:
+          for row_index, line in enumerate(rows, 1):
               fm = re.search(r'file:"([^"]+)"', line)
               sm = re.search(r'src:"([^"]+)"', line)
               if not fm:
@@ -83,12 +83,14 @@ jobs:
                   failed.append((filename, errors))
                   continue
               if filename in seen and seen[filename] != data:
-                  failed.append((filename, ['same target filename resolved to different image bytes']))
-                  continue
+                  original = pathlib.Path(filename)
+                  filename = f"{original.stem}-{row_index}{original.suffix}"
+                  target = out / filename
               seen[filename] = data
               target.write_bytes(data)
               local = './images/dishes/' + filename
-              newline = re.sub(r'src:"[^"]+"', 'src:"' + local + '"', line, count=1) if sm else line
+              newline = re.sub(r'file:"[^"]+"', 'file:"' + filename + '"', line, count=1)
+              newline = re.sub(r'src:"[^"]+"', 'src:"' + local + '"', newline, count=1) if sm else newline
               newline = re.sub(r',fallbacks:\[.*?\]', '', newline)
               block = block.replace(line, newline, 1)
               ok += 1
