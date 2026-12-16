@@ -1388,6 +1388,22 @@ window.__libraryHandleAndroidBack = function(){
   return true;
 };
 
+// پل ارتباطی دکمه برگشت اندروید با پنجره جزئیات غذا
+window.addEventListener("message", function(event){
+  if (!event.data || event.data.type !== "LIBRARY_ANDROID_BACK") return;
+  let handled = false;
+  try {
+    handled = typeof window.__libraryHandleAndroidBack === "function"
+      ? window.__libraryHandleAndroidBack() === true
+      : false;
+  } catch (e) {
+    handled = false;
+  }
+  try {
+    window.parent.postMessage({ type: "LIBRARY_ANDROID_BACK_RESULT", handled: handled }, "*");
+  } catch (e) {}
+});
+
 $("sel").onchange = e => {
   search = "";
   $("q").value = "";
