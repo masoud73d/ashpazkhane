@@ -1,0 +1,88 @@
+name: Bundle dish photos
+
+on:
+  push:
+    paths:
+      - '.github/workflows/bundle-dish-images.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  bundle:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+      - name: Download original dish photos and localize references
+        run: |
+          python - <<'PY'
+          import re, pathlib, urllib.request, time, sys
+          path = pathlib.Path('index.html')
+          html = path.read_text(encoding='utf-8')
+          start = html.index('const DISH_PHOTOS = [')
+          end = html.index('\n];', start) + 3
+          block = html[start:end]
+          out = pathlib.Path('images/dishes')
+          out.mkdir(parents=True, exist_ok=True)
+          rows = [line for line in block.splitlines() if '{re:/' in line]
+          ok, failed, seen = 0, [], {}
+          for line in rows:
+              fm = re.search(r'file:"([^"]+)"', line)
+              sm = re.search(r'src:"([^"]+)"', line)
+              if not fm:
+                  continue
+              filename = fm.group(1)
+              urls = ([sm.group(1)] if sm else []) + re.findall(r'"(https?://[^"]+)"', re.search(r'fallbacks:\[(.*?)\]', line).group(1)) if re.search(r'fallbacks:\[(.*?)\]', line) else ([sm.group(1)] if sm else [])
+              target = out / filename
+              data = None
+              errors = []
+              for url in urls:
+                  try:
+                      req = urllib.request.Request(url, headers={'User-Agent':'Mozilla/5.0 (compatible; DishPhotoBundler/1.0)'})
+                      with urllib.request.urlopen(req, timeout=30) as resp:
+                          blob = resp.read(25 * 1024 * 1024 + 1)
+                          ctype = resp.headers.get('Content-Type','').lower()
+                      if len(blob) > 25 * 1024 * 1024:
+                          raise ValueError('image exceeds 25 MiB safety limit')
+                      if not (ctype.startswith('image/') or blob.startswith((b'\\xff\\xd8\\xff', b'\\x89PNG', b'GIF8', b'RIFF'))):
+                          raise ValueError('response is not an image')
+                      if not blob.startswith((b'\\xff\\xd8\\xff', b'\\x89PNG', b'GIF8', b'RIFF', b'BM')):
+                          raise ValueError('unrecognized image format')
+                      data = blob
+                      break
+                  except Exception as e:
+                      errors.append(str(e))
+              if data is None:
+                  failed.append((filename, urls[:1], errors[-1:] ))
+                  continue
+              if filename in seen and seen[filename] != data:
+                  failed.append((filename, ['duplicate filename maps to different image bytes'], []))
+                  continue
+              seen[filename] = data
+              target.write_bytes(data)
+              # Replace only this entry's source and remove external fallback list.
+              local = './images/dishes/' + filename
+              newline = re.sub(r'src:"[^"]+"', 'src:"' + local + '"', line, count=1) if sm else line
+              newline = re.sub(r',fallbacks:\[.*?\]', '', newline)
+              block = block.replace(line, newline, 1)
+              ok += 1
+          if failed:
+              print('FAILED IMAGE DOWNLOADS:')
+              for item in failed:
+                  print(item)
+              sys.exit(f'{len(failed)} of {len(rows)} photo entries could not be bundled; no HTML changes committed')
+          html = html[:start] + block + html[end:]
+          path.write_text(html, encoding='utf-8')
+          print(f'Bundled {ok} photo entries; {len(seen)} unique original files; total bytes={sum(p.stat().st_size for p in out.iterdir() if p.is_file())}')
+          PY
+      - name: Commit bundled photos
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html images/dishes
+          git commit -m "Bundle dish photos locally without recompression" || exit 0
+          git push
