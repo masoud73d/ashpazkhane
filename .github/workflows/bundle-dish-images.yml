@@ -31,7 +31,7 @@ jobs:
           path = pathlib.Path('index.html')
           html = path.read_text(encoding='utf-8')
           start = html.index('const DISH_PHOTOS = [')
-          end = html.index('\\n];', start) + 3
+          end = html.index('\n];', start) + 3
           block = html[start:end]
           out = pathlib.Path('images/dishes')
           out.mkdir(parents=True, exist_ok=True)
