@@ -30,7 +30,7 @@ jobs:
           path = pathlib.Path('index.html')
           html = path.read_text(encoding='utf-8')
           start = html.index('const DISH_PHOTOS = [')
-          end = html.index('\\n];', start) + 3
+          end = html.index('\n];', start) + 3
           block = html[start:end]
           out = pathlib.Path('images/dishes')
           out.mkdir(parents=True, exist_ok=True)
@@ -42,7 +42,7 @@ jobs:
               if not fm:
                   continue
               filename = fm.group(1)
-              fallback_match = re.search(r'fallbacks:\\[(.*?)\\]', line)
+              fallback_match = re.search(r'fallbacks:\[(.*?)\]', line)
               fallbacks = re.findall(r'"(https?://[^"]+)"', fallback_match.group(1)) if fallback_match else []
               urls = ([sm.group(1)] if sm else []) + fallbacks
               target = out / filename
@@ -89,14 +89,14 @@ jobs:
               target.write_bytes(data)
               local = './images/dishes/' + filename
               newline = re.sub(r'src:"[^"]+"', 'src:"' + local + '"', line, count=1) if sm else line
-              newline = re.sub(r',fallbacks:\\[.*?\\]', '', newline)
+              newline = re.sub(r',fallbacks:\[.*?\]', '', newline)
               block = block.replace(line, newline, 1)
               ok += 1
               print(f'OK {filename}: {chosen_size[0]}x{chosen_size[1]} {chosen_size[2]} ({len(data)} bytes)')
           if failed:
               print('FAILED / NEEDS MANUAL REVIEW:')
               for filename, errors in failed:
-                  print('\\n' + filename)
+                  print('\n' + filename)
                   for error in errors:
                       print('  - ' + error)
               sys.exit(f'{len(failed)} of {len(rows)} entries failed quality/download checks; source HTML left unchanged')
