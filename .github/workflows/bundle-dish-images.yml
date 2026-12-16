@@ -22,11 +22,11 @@ jobs:
       - name: Download original dish photos and localize references
         run: |
           python - <<'PY'
-          import re, pathlib, urllib.request, sys, time
+          import re, pathlib, urllib.request, sys, time, subprocess, tempfile
           from urllib.parse import quote, urlsplit, urlunsplit
           from io import BytesIO
           from concurrent.futures import ThreadPoolExecutor, as_completed
-          from PIL import Image, UnidentifiedImageError
+          from PIL import Image
 
           path = pathlib.Path('index.html')
           html = path.read_text(encoding='utf-8')
@@ -36,6 +36,19 @@ jobs:
           out = pathlib.Path('images/dishes')
           out.mkdir(parents=True, exist_ok=True)
           rows = [line for line in block.splitlines() if '{re:/' in line]
+
+          def validate(blob):
+              if len(blob) > 25 * 1024 * 1024:
+                  raise ValueError('image exceeds 25 MiB limit')
+              im = Image.open(BytesIO(blob))
+              im.load()
+              width, height = im.size
+              fmt = im.format
+              if fmt not in ('JPEG','PNG','WEBP','GIF','BMP','TIFF'):
+                  raise ValueError('unsupported image format: ' + str(fmt))
+              if max(width, height) < 500:
+                  raise ValueError(f'low resolution {width}x{height}')
+              return width, height, fmt
 
           def download_one(item):
               row_index, line = item
@@ -49,13 +62,10 @@ jobs:
               urls = ([sm.group(1)] if sm else []) + fallbacks
               errors = []
               for raw_url in urls:
+                  parts = urlsplit(raw_url)
+                  safe_url = urlunsplit((parts.scheme, parts.netloc, quote(parts.path, safe="/%:@!$&'()*+,;=-._~"), quote(parts.query, safe="=&%:@!$'()*+,;/?-._~"), parts.fragment))
                   for attempt in range(3):
                       try:
-                          parts = urlsplit(raw_url)
-                          safe_url = urlunsplit((parts.scheme, parts.netloc, quote(parts.path, safe="/%:@!              for attempt in range(3):
-                      try:
-                          parts = urlsplit(raw_url)
-                          safe_url = urlunsplit((parts.scheme, parts.netloc, quote(parts.path, safe="/%:@!$&'()*+,;=-._~"), quote(parts.query, safe="=&%:@!$'()*+,;/?-._~"), parts.fragment))
                           req = urllib.request.Request(safe_url, headers={
                               'User-Agent':'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/131 Safari/537.36',
                               'Accept':'image/avif,image/webp,image/apng,image/*,*/*;q=0.8',
@@ -63,103 +73,15 @@ jobs:
                           })
                           with urllib.request.urlopen(req, timeout=18) as resp:
                               blob = resp.read(25 * 1024 * 1024 + 1)
-                          if len(blob) > 25 * 1024 * 1024:
-                              raise ValueError('image exceeds 25 MiB limit')
-                          im = Image.open(BytesIO(blob))
-                          im.load()
-                          width, height = im.size
-                          fmt = im.format
-                          if fmt not in ('JPEG','PNG','WEBP','GIF','BMP','TIFF'):
-                              raise ValueError('unsupported image format: ' + str(fmt))
-                          if max(width, height) < 500:
-                              raise ValueError(f'low resolution {width}x{height}')
+                          width, height, fmt = validate(blob)
                           return row_index, line, filename, (blob, width, height, fmt), errors
                       except Exception as exc:
                           errors.append(f'{raw_url} [try {attempt+1}]: {type(exc).__name__}: {exc}')
                           if attempt < 2:
                               time.sleep(1.0 * (attempt + 1))
-              return row_index, line, filename, None, errors'()*+,;=-._~"), quote(parts.query, safe="=&%:@!
-
-          results = []
-          with ThreadPoolExecutor(max_workers=12) as pool:
-              futures = [pool.submit(download_one, item) for item in enumerate(rows, 1)]
-              for future in as_completed(futures):
-                  results.append(future.result())
-                  row_index, _, filename, info, errors = results[-1]
-                  if info:
-                      print(f'OK {row_index}/{len(rows)} {filename}: {info[1]}x{info[2]} {info[3]}')
-                  else:
-                      print(f'WAIT/FAILED {row_index}/{len(rows)} {filename}: ' + ' | '.join(errors[-2:]))
-
-          results.sort(key=lambda x: x[0])
-          failed = [x for x in results if x[3] is None]
-          seen = {}
-          updated_by_index = {}
-          for row_index, line, filename, info, errors in results:
-              if info is None:
-                  continue
-              blob, width, height, fmt = info
-              original = pathlib.Path(filename)
-              if filename in seen and seen[filename] != blob:
-                  filename = f"{original.stem}-{row_index}{original.suffix}"
-              seen[filename] = blob
-              (out / filename).write_bytes(blob)
-              local = './images/dishes/' + filename
-              newline = re.sub(r'file:"[^"]+"', 'file:"' + filename + '"', line, count=1)
-              newline = re.sub(r'src:"[^"]+"', 'src:"' + local + '"', newline, count=1)
-              newline = re.sub(r',fallbacks:\\[.*?\\]', '', newline)
-              updated_by_index[row_index] = newline
-
-          if not updated_by_index:
-              sys.exit('No images passed download and quality checks; original project files left unchanged.')
-
-          row_counter = iter(range(1, len(rows) + 1))
-          def replace_row(match):
-              row_index = next(row_counter)
-              return updated_by_index.get(row_index, match.group(0))
-
-          block = re.sub(r'^.*\\{re:/.*$', replace_row, block, flags=re.M)
-          html = html[:start] + block + html[end:]
-          path.write_text(html, encoding='utf-8')
-          total = sum(p.stat().st_size for p in out.iterdir() if p.is_file())
-          print(f'PARTIAL SUCCESS: {len(updated_by_index)} of {len(rows)} entries now use local original files; {len(failed)} remain online. {len(seen)} unique files; {total} bytes. No resizing or recompression.')
-
-          PY
-      - name: Commit bundled photos
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add index.html images/dishes
-          git commit -m "Bundle original dish photos locally without recompression" || exit 0
-          git push
-()*+,;/?-._~"), parts.fragment))
-                          req = urllib.request.Request(safe_url, headers={
-                              'User-Agent':'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/131 Safari/537.36',
-                              'Accept':'image/avif,image/webp,image/apng,image/*,*/*;q=0.8',
-                              'Referer': parts.scheme + '://' + parts.netloc + '/'
-                          })
-                          with urllib.request.urlopen(req, timeout=18) as resp:
-                              blob = resp.read(25 * 1024 * 1024 + 1)
-                          if len(blob) > 25 * 1024 * 1024:
-                              raise ValueError('image exceeds 25 MiB limit')
-                          im = Image.open(BytesIO(blob))
-                          im.load()
-                          width, height = im.size
-                          fmt = im.format
-                          if fmt not in ('JPEG','PNG','WEBP','GIF','BMP','TIFF'):
-                              raise ValueError('unsupported image format: ' + str(fmt))
-                          if max(width, height) < 500:
-                              raise ValueError(f'low resolution {width}x{height}')
-                          return row_index, line, filename, (blob, width, height, fmt), errors
-                      except Exception as exc:
-                          errors.append(f'{raw_url} [try {attempt+1}]: {type(exc).__name__}: {exc}')
-                          if attempt < 2:
-                              time.sleep(1.0 * (attempt + 1))
-                  # Some hosts intermittently fail Python TLS handshakes; retry with curl/HTTP1.1.
+                  # Retry using curl and HTTP/1.1 for hosts with intermittent Python TLS failures.
                   try:
-                      import subprocess, tempfile
                       with tempfile.NamedTemporaryFile(suffix='.img') as tmp:
-                          parts = urlsplit(raw_url)
                           cmd = ['curl','--http1.1','-fLsS','--retry','5','--retry-all-errors',
                                  '--connect-timeout','25','--max-time','150',
                                  '-A','Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/131 Safari/537.36',
@@ -168,14 +90,9 @@ jobs:
                                  '-o',tmp.name,safe_url]
                           subprocess.run(cmd,check=True)
                           blob = pathlib.Path(tmp.name).read_bytes()
-                      if len(blob) > 25 * 1024 * 1024:
-                          raise ValueError('image exceeds 25 MiB limit')
-                      im = Image.open(BytesIO(blob)); im.load()
-                      width,height = im.size; fmt = im.format
-                      if fmt not in ('JPEG','PNG','WEBP','GIF','BMP','TIFF') or max(width,height) < 500:
-                          raise ValueError(f'image failed validation: {fmt} {width}x{height}')
+                      width, height, fmt = validate(blob)
                       print(f'CURL FALLBACK OK {filename}: {width}x{height} {fmt}')
-                      return row_index,line,filename,(blob,width,height,fmt),errors
+                      return row_index, line, filename, (blob, width, height, fmt), errors
                   except Exception as exc:
                       errors.append(f'{raw_url} [curl fallback]: {type(exc).__name__}: {exc}')
               return row_index, line, filename, None, errors
@@ -223,7 +140,6 @@ jobs:
           path.write_text(html, encoding='utf-8')
           total = sum(p.stat().st_size for p in out.iterdir() if p.is_file())
           print(f'PARTIAL SUCCESS: {len(updated_by_index)} of {len(rows)} entries now use local original files; {len(failed)} remain online. {len(seen)} unique files; {total} bytes. No resizing or recompression.')
-
           PY
       - name: Commit bundled photos
         run: |
