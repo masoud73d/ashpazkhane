@@ -57,7 +57,7 @@ jobs:
               if not fm:
                   return row_index, line, None, None, []
               filename = fm.group(1)
-              fallback_match = re.search(r'fallbacks:\\[(.*?)\\]', line)
+              fallback_match = re.search(r'fallbacks:\[(.*?)\]', line)
               fallbacks = re.findall(r'"(https?://[^"]+)"', fallback_match.group(1)) if fallback_match else []
               urls = ([sm.group(1)] if sm else []) + fallbacks
               errors = []
@@ -124,7 +124,7 @@ jobs:
               local = './images/dishes/' + filename
               newline = re.sub(r'file:"[^"]+"', 'file:"' + filename + '"', line, count=1)
               newline = re.sub(r'src:"[^"]+"', 'src:"' + local + '"', newline, count=1)
-              newline = re.sub(r',fallbacks:\\[.*?\\]', '', newline)
+              newline = re.sub(r',fallbacks:\[.*?\]', '', newline)
               updated_by_index[row_index] = newline
 
           if not updated_by_index:
@@ -147,4 +147,5 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add index.html images/dishes
           git commit -m "Bundle original dish photos locally without recompression" || exit 0
+          git pull --rebase origin main
           git push
