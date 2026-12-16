@@ -25,87 +25,97 @@ jobs:
           import re, pathlib, urllib.request, sys, time
           from urllib.parse import quote, urlsplit, urlunsplit
           from io import BytesIO
+          from concurrent.futures import ThreadPoolExecutor, as_completed
           from PIL import Image, UnidentifiedImageError
 
           path = pathlib.Path('index.html')
           html = path.read_text(encoding='utf-8')
           start = html.index('const DISH_PHOTOS = [')
-          end = html.index('\n];', start) + 3
+          end = html.index('\\n];', start) + 3
           block = html[start:end]
           out = pathlib.Path('images/dishes')
           out.mkdir(parents=True, exist_ok=True)
           rows = [line for line in block.splitlines() if '{re:/' in line]
-          ok, failed, seen = 0, [], {}
-          for row_index, line in enumerate(rows, 1):
+
+          def download_one(item):
+              row_index, line = item
               fm = re.search(r'file:"([^"]+)"', line)
               sm = re.search(r'src:"([^"]+)"', line)
               if not fm:
-                  continue
+                  return row_index, line, None, None, []
               filename = fm.group(1)
-              fallback_match = re.search(r'fallbacks:\[(.*?)\]', line)
+              fallback_match = re.search(r'fallbacks:\\[(.*?)\\]', line)
               fallbacks = re.findall(r'"(https?://[^"]+)"', fallback_match.group(1)) if fallback_match else []
               urls = ([sm.group(1)] if sm else []) + fallbacks
-              target = out / filename
-              data = None
               errors = []
-              chosen_size = None
               for raw_url in urls:
-                  try:
-                      parts = urlsplit(raw_url)
-                      safe_url = urlunsplit((parts.scheme, parts.netloc, quote(parts.path, safe="/%:@!$&'()*+,;=-._~"), quote(parts.query, safe="=&%:@!$'()*+,;/?-._~"), parts.fragment))
-                      req = urllib.request.Request(safe_url, headers={
-                          'User-Agent':'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131 Safari/537.36',
-                          'Accept':'image/avif,image/webp,image/apng,image/svg+xml,image/*,*/*;q=0.8',
-                          'Referer': parts.scheme + '://' + parts.netloc + '/'
-                      })
-                      with urllib.request.urlopen(req, timeout=35) as resp:
-                          blob = resp.read(25 * 1024 * 1024 + 1)
-                      if len(blob) > 25 * 1024 * 1024:
-                          raise ValueError('image exceeds 25 MiB limit')
+                  for attempt in range(3):
                       try:
+                          parts = urlsplit(raw_url)
+                          safe_url = urlunsplit((parts.scheme, parts.netloc, quote(parts.path, safe="/%:@!$&'()*+,;=-._~"), quote(parts.query, safe="=&%:@!$'()*+,;/?-._~"), parts.fragment))
+                          req = urllib.request.Request(safe_url, headers={
+                              'User-Agent':'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/131 Safari/537.36',
+                              'Accept':'image/avif,image/webp,image/apng,image/*,*/*;q=0.8',
+                              'Referer': parts.scheme + '://' + parts.netloc + '/'
+                          })
+                          with urllib.request.urlopen(req, timeout=18) as resp:
+                              blob = resp.read(25 * 1024 * 1024 + 1)
+                          if len(blob) > 25 * 1024 * 1024:
+                              raise ValueError('image exceeds 25 MiB limit')
                           im = Image.open(BytesIO(blob))
                           im.load()
                           width, height = im.size
                           fmt = im.format
-                      except (UnidentifiedImageError, OSError) as exc:
-                          raise ValueError('downloaded response is not a readable image') from exc
-                      if fmt not in ('JPEG','PNG','WEBP','GIF','BMP','TIFF'):
-                          raise ValueError('unsupported image format: ' + str(fmt))
-                      if max(width, height) < 500:
-                          raise ValueError(f'low resolution {width}x{height}; trying another source')
-                      data = blob
-                      chosen_size = (width, height, fmt)
-                      break
-                  except Exception as exc:
-                      errors.append(f'{raw_url}: {type(exc).__name__}: {exc}')
-                  time.sleep(0.15)
-              if data is None:
-                  failed.append((filename, errors))
-                  continue
-              if filename in seen and seen[filename] != data:
-                  original = pathlib.Path(filename)
+                          if fmt not in ('JPEG','PNG','WEBP','GIF','BMP','TIFF'):
+                              raise ValueError('unsupported image format: ' + str(fmt))
+                          if max(width, height) < 500:
+                              raise ValueError(f'low resolution {width}x{height}')
+                          return row_index, line, filename, (blob, width, height, fmt), errors
+                      except Exception as exc:
+                          errors.append(f'{raw_url} [try {attempt+1}]: {type(exc).__name__}: {exc}')
+                          if attempt < 2:
+                              time.sleep(1.0 * (attempt + 1))
+              return row_index, line, filename, None, errors
+
+          results = []
+          with ThreadPoolExecutor(max_workers=12) as pool:
+              futures = [pool.submit(download_one, item) for item in enumerate(rows, 1)]
+              for future in as_completed(futures):
+                  results.append(future.result())
+                  row_index, _, filename, info, errors = results[-1]
+                  if info:
+                      print(f'OK {row_index}/{len(rows)} {filename}: {info[1]}x{info[2]} {info[3]}')
+                  else:
+                      print(f'WAIT/FAILED {row_index}/{len(rows)} {filename}: ' + ' | '.join(errors[-2:]))
+
+          results.sort(key=lambda x: x[0])
+          failed = [x for x in results if x[3] is None]
+          if failed:
+              print(f'\\nFAILED: {len(failed)} of {len(rows)} entries. No HTML references changed; rerun will retry all sources.')
+              sys.exit(1)
+
+          seen = {}
+          updated_lines = []
+          for row_index, line, filename, info, errors in results:
+              blob, width, height, fmt = info
+              original = pathlib.Path(filename)
+              if filename in seen and seen[filename] != blob:
                   filename = f"{original.stem}-{row_index}{original.suffix}"
-                  target = out / filename
-              seen[filename] = data
-              target.write_bytes(data)
+              seen[filename] = blob
+              (out / filename).write_bytes(blob)
               local = './images/dishes/' + filename
               newline = re.sub(r'file:"[^"]+"', 'file:"' + filename + '"', line, count=1)
-              newline = re.sub(r'src:"[^"]+"', 'src:"' + local + '"', newline, count=1) if sm else newline
-              newline = re.sub(r',fallbacks:\[.*?\]', '', newline)
-              block = block.replace(line, newline, 1)
-              ok += 1
-              print(f'OK {filename}: {chosen_size[0]}x{chosen_size[1]} {chosen_size[2]} ({len(data)} bytes)')
-          if failed:
-              print('FAILED / NEEDS MANUAL REVIEW:')
-              for filename, errors in failed:
-                  print('\n' + filename)
-                  for error in errors:
-                      print('  - ' + error)
-              sys.exit(f'{len(failed)} of {len(rows)} entries failed quality/download checks; source HTML left unchanged')
+              newline = re.sub(r'src:"[^"]+"', 'src:"' + local + '"', newline, count=1)
+              newline = re.sub(r',fallbacks:\\[.*?\\]', '', newline)
+              updated_lines.append(newline)
+
+          iterator = iter(updated_lines)
+          block = re.sub(r'^.*\\{re:/.*$', lambda _: next(iterator), block, flags=re.M)
           html = html[:start] + block + html[end:]
           path.write_text(html, encoding='utf-8')
           total = sum(p.stat().st_size for p in out.iterdir() if p.is_file())
-          print(f'COMPLETE: {ok} entries; {len(seen)} unique files; {total} bytes. Original downloaded bytes saved without resizing or recompression.')
+          print(f'COMPLETE: {len(rows)} entries; {len(seen)} unique files; {total} bytes. Original downloaded bytes saved without resizing or recompression.')
+
           PY
       - name: Commit bundled photos
         run: |
