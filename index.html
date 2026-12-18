@@ -936,8 +936,10 @@ for (const p of ALL_PROVINCES) {
   );
 }
 
-let mode = 0, cat = Object.keys(MAIN)[0], prov = Object.keys(LOC)[0], search = "";
+let mode = 0, cat = Object.keys(MAIN)[0], prov = Object.keys(LOC)[0], search = new URLSearchParams(location.search).get("q") || "";
 const $ = id => document.getElementById(id);
+function normFoodSearch(s){return String(s||"").toLowerCase().replace(/[يى]/g,"ی").replace(/ك/g,"ک").replace(/[ۀة]/g,"ه").replace(/[\u064B-\u065F\u0670\u0640]/g,"").replace(/[\u200c\u200f\u200e]/g," ").replace(/[^\u0600-\u06FFa-z0-9 ]/gi," ").replace(/\s+/g," ").trim();}
+try{$("q").value=search;}catch(e){}
 
 function parse(raw){
   const [title, query, ing, steps] = raw.split("|");
@@ -1253,14 +1255,14 @@ document.addEventListener("error",function(event){
 },true);
 
 function list(){
-  const s = search.trim().toLowerCase();
+  const s = normFoodSearch(search);
   if(s){
     const out = [];
     for(const [c, arr] of Object.entries(MAIN)){
-      for(const r of arr) if(r.toLowerCase().includes(s)) out.push({r, tag: c, isLocal: false});
+      for(const r of arr) if(normFoodSearch(r).includes(s)) out.push({r, tag: c, isLocal: false});
     }
     for(const [pv, arr] of Object.entries(LOC)){
-      for(const r of arr) if(r.toLowerCase().includes(s)) out.push({r, tag: "محلی " + pv, isLocal: true});
+      for(const r of arr) if(normFoodSearch(r).includes(s)) out.push({r, tag: "محلی " + pv, isLocal: true});
     }
     return out;
   }
