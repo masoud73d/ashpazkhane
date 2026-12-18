@@ -1259,10 +1259,10 @@ function list(){
   if(s){
     const out = [];
     for(const [c, arr] of Object.entries(MAIN)){
-      for(const r of arr) if(normFoodSearch(r).includes(s)) out.push({r, tag: c, isLocal: false});
+      for(const r of arr) if(normFoodSearch(r).includes(s)||normFoodSearch(r).replace(/ /g,"").includes(s.replace(/ /g,""))) out.push({r, tag: c, isLocal: false});
     }
     for(const [pv, arr] of Object.entries(LOC)){
-      for(const r of arr) if(normFoodSearch(r).includes(s)) out.push({r, tag: "محلی " + pv, isLocal: true});
+      for(const r of arr) if(normFoodSearch(r).includes(s)||normFoodSearch(r).replace(/ /g,"").includes(s.replace(/ /g,""))) out.push({r, tag: "محلی " + pv, isLocal: true});
     }
     return out;
   }
