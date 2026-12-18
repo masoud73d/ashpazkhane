@@ -1438,6 +1438,7 @@ window.addEventListener("keydown", e => {
 });
 
 renderAll();
+if(search){const directMatches=list();if(directMatches.length===1){const item=directMatches[0];openSheet(item.r,item.tag,item.isLocal);}}
 </script>
 </body>
 </html>
