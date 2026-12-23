@@ -1985,9 +1985,7 @@ function openSheet(raw, tag, isLocal){
     <div class="ing">${d.ing.map(x=>`<span>${x}</span>`).join("")}</div>
     <h4>طرز تهیه گام‌به‌گام (${d.steps.length} مرحله)</h4>
     <ol>${d.steps.map(s=>`<li>${s}</li>`).join("")}</ol>
-    <div class="tip-box">
-      <strong>نکته پخت:</strong> روی هر ماده اولیه یا مرحله بزنید تا به عنوان انجام‌شده خط بخورد. برای بستن پنجره از دکمه ✕ یا کلید Esc استفاده کنید.
-    </div>`;
+`;
 
   $("bd").querySelectorAll(".ing span, ol li").forEach(el => {
     el.onclick = () => el.classList.toggle("done");
